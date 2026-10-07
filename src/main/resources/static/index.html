@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Resíduos eletrônicos</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topo">
+    <h1>Resíduos eletrônicos</h1>
+    <p>Cadastre itens para descarte e consulte o que já foi registrado em cada categoria.</p>
+</header>
+
+<main class="layout">
+    <section class="painel" aria-labelledby="titulo-cadastro">
+        <h2 id="titulo-cadastro">Cadastrar item</h2>
+
+        <form id="form-residuo" novalidate>
+            <label for="categoria">Categoria</label>
+            <select id="categoria" name="categoriaId" required>
+                <option value="" disabled selected>Escolha uma categoria</option>
+                <option value="0">Computadores e notebooks</option>
+                <option value="1">Celulares e tablets</option>
+                <option value="2">Cabos e periféricos</option>
+                <option value="3">Baterias e pilhas</option>
+                <option value="4">Outros eletrônicos</option>
+            </select>
+
+            <label for="nome">Nome</label>
+            <input id="nome" name="nome" type="text" placeholder="Ex.: Notebook Dell Inspiron" required>
+
+            <label for="quantidade">Quantidade</label>
+            <input id="quantidade" name="quantidade" type="number" min="1" value="1">
+
+            <button type="submit">Salvar item</button>
+            <p id="msg-form" class="mensagem" role="status"></p>
+        </form>
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-lista">
+        <h2 id="titulo-lista">Itens cadastrados</h2>
+
+        <nav id="abas" class="abas" aria-label="Categorias">
+            <button type="button" data-id="0" class="ativa">Computadores e notebooks</button>
+            <button type="button" data-id="1">Celulares e tablets</button>
+            <button type="button" data-id="2">Cabos e periféricos</button>
+            <button type="button" data-id="3">Baterias e pilhas</button>
+            <button type="button" data-id="4">Outros eletrônicos</button>
+        </nav>
+
+        <ul id="lista" class="lista"></ul>
+        <p id="msg-lista" class="mensagem" role="status"></p>
+    </section>
+</main>
+
+<script src="js/app.js"></script>
+</body>
+</html>
