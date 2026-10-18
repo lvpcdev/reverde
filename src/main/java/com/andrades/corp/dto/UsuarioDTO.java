@@ -1,6 +1,6 @@
 package com.andrades.corp.dto;
 
-public class UsuarioDTO {
+public final class UsuarioDTO {
     public record UsuarioRequestDTO(
             String nome,
             String telefone,
