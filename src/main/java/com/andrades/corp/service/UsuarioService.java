@@ -18,7 +18,6 @@ public class UsuarioService {
     public UsuarioResponseDTO cadastrarUsuario(UsuarioRequestDTO dto) {
         Usuario usuario = new Usuario();
         usuario.setNome(dto.nome());
-        usuario.setEmail(dto.email());
         usuario.setTelefone(dto.telefone());
         usuario.setSenha(dto.senha());
         return toDto(usuarioRepository.save(usuario));
@@ -32,7 +31,6 @@ public class UsuarioService {
     public UsuarioResponseDTO atualizarUsuario(UsuarioRequestDTO dto, Long codigo) {
         Usuario usuarioExistente = usuarioRepository.findById(codigo).orElseThrow(() -> new IllegalArgumentException("Usuario não encontrado."));
         usuarioExistente.setNome(dto.nome());
-        usuarioExistente.setEmail(dto.email());
         usuarioExistente.setTelefone(dto.telefone());
         usuarioExistente.setSenha(dto.senha());
         return toDto(usuarioRepository.save(usuarioExistente));
@@ -52,7 +50,6 @@ public class UsuarioService {
         return new UsuarioResponseDTO(
                 usuario.getCodigo(),
                 usuario.getNome(),
-                usuario.getEmail(),
                 usuario.getTelefone(),
                 usuario.getSenha()
         );
