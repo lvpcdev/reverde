@@ -1,5 +1,6 @@
 package com.andrades.corp.entities;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -10,7 +11,11 @@ public class Residuo {
 
     @Id
     private Long codigo;
+
+    @Column(nullable = false)
     private String nome;
+
+    @Column(nullable = false)
     private Integer quantidade;
 
     public Residuo(Long codigo, String nome, Integer quantidade) {
