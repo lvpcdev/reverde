@@ -1,0 +1,104 @@
+package com.andrades.corp.service;
+
+import com.andrades.corp.dto.PedidoColetaDTO.PedidoColetaItemRequestDTO;
+import com.andrades.corp.dto.PedidoColetaDTO.PedidoColetaItemResponseDTO;
+import com.andrades.corp.dto.PedidoColetaDTO.PedidoColetaRequestDTO;
+import com.andrades.corp.dto.PedidoColetaDTO.PedidoColetaResponseDTO;
+import com.andrades.corp.entities.PedidoColeta;
+import com.andrades.corp.entities.PedidoColeta.Status;
+import com.andrades.corp.entities.PedidoColetaItem;
+import com.andrades.corp.repository.PedidoColetaRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+
+@Service
+public class PedidoColetaService {
+
+    private final PedidoColetaRepository pedidoColetaRepository;
+
+    public PedidoColetaService(PedidoColetaRepository pedidoColetaRepository) {
+        this.pedidoColetaRepository = pedidoColetaRepository;
+    }
+
+    @Transactional
+    public PedidoColetaResponseDTO criar(PedidoColetaRequestDTO dto) {
+        PedidoColeta pedido = new PedidoColeta();
+        atualizarDados(pedido, dto);
+        pedido.setStatus(Status.PENDENTE);
+        return toDTO(pedidoColetaRepository.save(pedido));
+    }
+
+    @Transactional(readOnly = true)
+    public List<PedidoColetaResponseDTO> listar() {
+        return pedidoColetaRepository.findAll().stream().map(this::toDTO).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public PedidoColetaResponseDTO buscarPorId(Long id) {
+        return toDTO(buscarPedido(id));
+    }
+
+    @Transactional
+    public PedidoColetaResponseDTO atualizar(Long id, PedidoColetaRequestDTO dto) {
+        PedidoColeta pedido = buscarPedido(id);
+        Status statusAtual = pedido.getStatus();
+        atualizarDados(pedido, dto);
+        pedido.setStatus(dto.status() == null ? statusAtual : dto.status());
+        return toDTO(pedidoColetaRepository.save(pedido));
+    }
+
+    @Transactional
+    public void excluir(Long id) {
+        pedidoColetaRepository.delete(buscarPedido(id));
+    }
+
+    private PedidoColeta buscarPedido(Long id) {
+        return pedidoColetaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido de coleta não encontrado."));
+    }
+
+    private void atualizarDados(PedidoColeta pedido, PedidoColetaRequestDTO dto) {
+        pedido.setNomeSolicitante(dto.nomeSolicitante().trim());
+        pedido.setTelefone(dto.telefone());
+        pedido.setEndereco(dto.endereco().trim());
+        pedido.setDataDesejada(dto.dataDesejada());
+
+        List<PedidoColetaItem> itens = dto.itens().stream()
+                .map(this::criarItem)
+                .toList();
+        pedido.substituirItens(itens);
+    }
+
+    private PedidoColetaItem criarItem(PedidoColetaItemRequestDTO dto) {
+        PedidoColetaItem item = new PedidoColetaItem();
+        item.setDescricao(dto.descricao().trim());
+        item.setCategoriaId(dto.categoriaId());
+        item.setQuantidade(dto.quantidade());
+        return item;
+    }
+
+    private PedidoColetaResponseDTO toDTO(PedidoColeta pedido) {
+        List<PedidoColetaItemResponseDTO> itens = pedido.getItens().stream()
+                .map(item -> new PedidoColetaItemResponseDTO(
+                        item.getId(),
+                        item.getDescricao(),
+                        item.getCategoriaId(),
+                        item.getQuantidade()
+                ))
+                .toList();
+
+        return new PedidoColetaResponseDTO(
+                pedido.getId(),
+                pedido.getNomeSolicitante(),
+                pedido.getTelefone(),
+                pedido.getEndereco(),
+                pedido.getDataDesejada(),
+                pedido.getStatus(),
+                itens
+        );
+    }
+}
