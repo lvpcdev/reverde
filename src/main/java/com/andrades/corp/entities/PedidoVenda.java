@@ -103,6 +103,18 @@ public class PedidoVenda {
         PAGO,
         CANCELADO,
         ENVIADO,
-        ENTREGUE
+        ENTREGUE;
+
+        public boolean podeIrPara(Status proximo) {
+            if (proximo == this) return true;
+
+            return switch (this) {
+                case PENDENTE -> proximo == PAGO || proximo == CANCELADO;
+                case PAGO -> proximo == ENVIADO || proximo == ENTREGUE || proximo == CANCELADO;
+                case ENVIADO -> proximo == ENTREGUE || proximo == CANCELADO;
+                case ENTREGUE -> proximo == CANCELADO;
+                case CANCELADO -> false;
+            };
+        }
     }
 }

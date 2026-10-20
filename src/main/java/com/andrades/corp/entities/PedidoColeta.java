@@ -105,6 +105,17 @@ public class PedidoColeta {
         PENDENTE,
         AGENDADO,
         CONCLUIDO,
-        CANCELADO
+        CANCELADO;
+
+        public boolean podeIrPara(Status proximo) {
+            if (proximo == this) return true;
+
+            return switch (this) {
+                case PENDENTE -> proximo == AGENDADO || proximo == CONCLUIDO || proximo == CANCELADO;
+                case AGENDADO -> proximo == CONCLUIDO || proximo == CANCELADO;
+                case CONCLUIDO -> proximo == CANCELADO;
+                case CANCELADO -> false;
+            };
+        }
     }
 }

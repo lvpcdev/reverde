@@ -50,9 +50,13 @@ public class PedidoColetaService {
     public PedidoColetaResponseDTO atualizar(Long id, PedidoColetaRequestDTO dto) {
         PedidoColeta pedido = buscarPedido(id);
         Status statusAtual = pedido.getStatus();
+
+        if (!statusAtual.podeIrPara(dto.status()))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, String.format("Não é possível mudar o status de %s para %s.", statusAtual, dto.status()));
+
         atualizarDados(pedido, dto);
         pedido.setStatus(dto.status() == null ? statusAtual : dto.status());
-        aplicarEstoque(pedido,statusAtual, dto.status());
+        aplicarEstoque(pedido, statusAtual, dto.status());
         return toDTO(pedidoColetaRepository.save(pedido));
     }
 
@@ -75,6 +79,7 @@ public class PedidoColetaService {
             }
         }
     }
+
     private PedidoColeta buscarPedido(Long id) {
         return pedidoColetaRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido de coleta não encontrado."));
