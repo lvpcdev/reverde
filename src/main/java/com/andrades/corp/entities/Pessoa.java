@@ -9,7 +9,7 @@ public abstract class Pessoa {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    protected Long codigo;
+    protected Long id;
 
     @Column(nullable = false)
     @NotBlank(message = "O nome é obrigatório.")
@@ -21,8 +21,8 @@ public abstract class Pessoa {
 
     protected String endereco;
 
-    public Pessoa(Long codigo, String nome, String telefone, String endereco) {
-        this.codigo = codigo;
+    public Pessoa(Long id, String nome, String telefone, String endereco) {
+        this.id = id;
         this.nome = nome;
         this.telefone = telefone;
         this.endereco = endereco;
@@ -31,12 +31,12 @@ public abstract class Pessoa {
     protected Pessoa() {
     }
 
-    public Long getCodigo() {
-        return codigo;
+    public Long getId() {
+        return id;
     }
 
-    public void setCodigo(Long codigo) {
-        this.codigo = codigo;
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getNome() {

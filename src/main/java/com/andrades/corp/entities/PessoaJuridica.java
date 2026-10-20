@@ -10,11 +10,8 @@ import org.hibernate.validator.constraints.br.CNPJ;
 @Table(name = "pessoa_juridica")
 public class PessoaJuridica extends Pessoa {
     @Column(unique = true, nullable = false)
-    @NotBlank(message = "CNPJ é obrigatório.")
-    @CNPJ(message = "CNPJ está inválido.")
     private String cnpj;
     @Column(nullable = false)
-    @NotBlank(message = "A razão social é obrigatória.")
     private String razaoSocial;
 
     public PessoaJuridica(Long codigo, String nome, String telefone, String endereco, String cnpj, String razaoSocial) {

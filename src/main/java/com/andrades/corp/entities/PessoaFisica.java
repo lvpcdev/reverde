@@ -13,8 +13,6 @@ import java.time.LocalDate;
 public class PessoaFisica extends Pessoa {
 
     @Column(unique = true, nullable = false)
-    @NotBlank(message = "CPF é obrigatório.")
-    @CPF(message = "CPF inválido.")
     private String cpf;
     private LocalDate dataNascimento;
 
