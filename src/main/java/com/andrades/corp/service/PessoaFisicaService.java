@@ -37,7 +37,7 @@ public class PessoaFisicaService {
     public PessoaFisicaResponseDTO atualizar(PessoaFisicaRequestDTO dto, Long id) {
         PessoaFisica pessoaFisica = buscarPessoaFisica(id);
         String cpf = normalizarCpf(dto.cpf());
-        if (pessoaFisicaRepository.existsByCpfAndIDNot(cpf, id))
+        if (pessoaFisicaRepository.existsByCpfAndIdNot(cpf, id))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe uma pessoa física com este CPF.");
         atualizarDados(pessoaFisica, dto, cpf);
         return toDTO(pessoaFisicaRepository.save(pessoaFisica));
