@@ -4,7 +4,9 @@ import com.andrades.corp.dto.PedidoVendaDTO.*;
 import com.andrades.corp.entities.PedidoVendaItem;
 import com.andrades.corp.entities.PedidoVenda;
 import com.andrades.corp.entities.PedidoVenda.Status;
+import com.andrades.corp.entities.Residuo;
 import com.andrades.corp.repository.PedidoVendaRepository;
+import com.andrades.corp.repository.ResiduoRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,9 +19,11 @@ import java.util.List;
 public class PedidoVendaService {
 
     private final PedidoVendaRepository pedidoVendaRepository;
+    private final ResiduoRepository residuoRepository;
 
-    public PedidoVendaService(PedidoVendaRepository pedidoVendaRepository) {
+    public PedidoVendaService(PedidoVendaRepository pedidoVendaRepository, ResiduoRepository residuoRepository) {
         this.pedidoVendaRepository = pedidoVendaRepository;
+        this.residuoRepository = residuoRepository;
     }
 
     @Transactional
@@ -60,6 +64,11 @@ public class PedidoVendaService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido de venda não encontrado."));
     }
 
+    private Residuo buscarResiduo(Long id) {
+        return residuoRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Resíduo não encontrado."));
+    }
+
     private void atualizarDados(PedidoVenda pedido, PedidoVendaRequestDTO dto) {
         pedido.setClienteId(dto.clienteId());
 
@@ -79,7 +88,7 @@ public class PedidoVendaService {
         PedidoVendaItem item = new PedidoVendaItem();
         item.setSubtotal(dto.precoUnitario().multiply(BigDecimal.valueOf(dto.quantidade())));
         item.setQuantidade(dto.quantidade());
-        item.setProdutoId(dto.produtoId());
+        item.setResiduo(buscarResiduo(dto.residuoId()));
         item.setPrecoUnitario(dto.precoUnitario());
         return item;
     }
@@ -88,7 +97,7 @@ public class PedidoVendaService {
         List<PedidoVendaItemResponseDTO> itens = pedido.getItens().stream()
                 .map(item -> new PedidoVendaItemResponseDTO(
                         item.getId(),
-                        item.getProdutoId(),
+                        item.getResiduo().getId(),
                         item.getQuantidade(),
                         item.getPrecoUnitario(),
                         item.getSubtotal()

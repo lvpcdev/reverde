@@ -27,14 +27,14 @@ public final class PedidoVendaDTO{
 
         public record PedidoVendaItemRequestDTO(
                 @NotNull
-                Long produtoId,
+                Long residuoId,
 
-                @Positive
-                @NotNull
+                @Positive(message = "A quantidade deve ser positiva.")
+                @NotNull(message = "A quantidade é obrigatória.")
                 Integer quantidade,
 
-                @Positive
-                @NotNull
+                @Positive(message = "O preço deve ser positivo.")
+                @NotNull(message = "O preço é obrigatório.")
                 BigDecimal precoUnitario
         ) {}
 
@@ -49,7 +49,7 @@ public final class PedidoVendaDTO{
 
         public record PedidoVendaItemResponseDTO(
                 Long id,
-                Long produtoId,
+                Long residuoId,
                 Integer quantidade,
                 BigDecimal precoUnitario,
                 BigDecimal subtotal

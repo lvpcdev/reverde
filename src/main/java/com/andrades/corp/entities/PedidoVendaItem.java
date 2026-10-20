@@ -15,8 +15,9 @@ public class PedidoVendaItem {
     @JoinColumn(name = "pedido_venda_id", nullable = false)
     private PedidoVenda pedidoVenda;
 
-    @Column(nullable = false)
-    private Long produtoId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "residuo_id", nullable = false)
+    private Residuo residuo;
 
     @Column(nullable = false)
     private Integer quantidade;
@@ -30,10 +31,10 @@ public class PedidoVendaItem {
     public PedidoVendaItem() {
     }
 
-    public PedidoVendaItem(Long id, PedidoVenda pedidoVenda, Long produtoId, Integer quantidade, BigDecimal precoUnitario, BigDecimal subtotal) {
+    public PedidoVendaItem(Long id, PedidoVenda pedidoVenda, Residuo residuo, Integer quantidade, BigDecimal precoUnitario, BigDecimal subtotal) {
         this.id = id;
         this.pedidoVenda = pedidoVenda;
-        this.produtoId = produtoId;
+        this.residuo = residuo;
         this.quantidade = quantidade;
         this.precoUnitario = precoUnitario;
         this.subtotal = subtotal;
@@ -55,12 +56,12 @@ public class PedidoVendaItem {
         this.pedidoVenda = pedidoVenda;
     }
 
-    public Long getProdutoId() {
-        return produtoId;
+    public Residuo getResiduo() {
+        return residuo;
     }
 
-    public void setProdutoId(Long produtoId) {
-        this.produtoId = produtoId;
+    public void setResiduo(Residuo residuo) {
+        this.residuo = residuo;
     }
 
     public Integer getQuantidade() {
