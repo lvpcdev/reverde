@@ -25,11 +25,11 @@ public class ResiduoService {
         Residuo residuo = new Residuo();
         residuo.setNome(dto.nome());
         residuo.setQuantidade(dto.quantidade());
-        Long codigoAntigo = residuoRepository.buscarUltimoCodigoDaCategoria(categoriaId);
-        if (codigoAntigo == null) {
-            residuo.setCodigo(categoriaId.longValue());
+        Long idAntigo = residuoRepository.buscarUltimoIdDaCategoria(categoriaId);
+        if (idAntigo == null) {
+            residuo.setId(categoriaId.longValue());
         } else {
-            residuo.setCodigo(codigoAntigo + 5);
+            residuo.setId(idAntigo + 5);
         }
         return toDTO(residuoRepository.save(residuo));
     }
@@ -45,13 +45,13 @@ public class ResiduoService {
     }
 
     @Transactional(readOnly = true)
-    public ResiduoResponseDTO buscarPorCodigo(Long codigo) {
-        return toDTO(buscarResiduo(codigo));
+    public ResiduoResponseDTO buscarPorId(Long id) {
+        return toDTO(buscarResiduo(id));
     }
 
     @Transactional
-    public ResiduoResponseDTO atualizar(Long codigo, ResiduoRequestDTO dto) {
-        Residuo residuo = buscarResiduo(codigo);
+    public ResiduoResponseDTO atualizar(Long id, ResiduoRequestDTO dto) {
+        Residuo residuo = buscarResiduo(id);
         atualizarDados(residuo, dto);
         return toDTO(residuoRepository.save(residuo));
     }
@@ -61,14 +61,14 @@ public class ResiduoService {
         residuo.setNome(dto.nome());
     }
 
-    private Residuo buscarResiduo(Long codigo) {
-        return residuoRepository.findById(codigo)
+    private Residuo buscarResiduo(Long id) {
+        return residuoRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Resíduo não encontrado."));
     }
 
     private ResiduoResponseDTO toDTO(Residuo residuo) {
         return new ResiduoResponseDTO(
-                residuo.getCodigo(),
+                residuo.getId(),
                 residuo.getNome(),
                 residuo.getQuantidade()
         );

@@ -1,12 +1,13 @@
 package com.andrades.corp.controller;
 
+import com.andrades.corp.dto.UsuarioDTO;
 import com.andrades.corp.dto.UsuarioDTO.*;
 import com.andrades.corp.service.UsuarioService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Repository;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.List;
 
 @RestController
@@ -20,28 +21,23 @@ public class UsuarioController {
     }
 
     @PostMapping
-    public UsuarioResponseDTO cadastrarUsuario(@Valid @RequestBody UsuarioRequestDTO dto) {
-        return usuarioService.cadastrarUsuario(dto);
+    public ResponseEntity<UsuarioResponseDTO> criar(@Valid @RequestBody UsuarioRequestDTO dto) {
+        UsuarioDTO.UsuarioResponseDTO usuario = usuarioService.criar(dto);
+        return ResponseEntity.created(URI.create("/usuario/" + usuario.id())).body(usuario);
     }
 
-    @PutMapping("/{codigo}")
-    public UsuarioResponseDTO atualizarUsuario(@Valid @RequestBody UsuarioRequestDTO dto, @PathVariable Long codigo) {
-        return usuarioService.atualizarUsuario(dto, codigo);
+    @PutMapping("/{id}")
+    public UsuarioResponseDTO atualizar(@Valid @RequestBody UsuarioRequestDTO dto, @PathVariable Long id) {
+        return usuarioService.atualizar(dto, id);
     }
 
-    @DeleteMapping("/{codigo}")
-    public ResponseEntity<Void> deletarUsuario(@PathVariable Long codigo) {
-        usuarioService.removerUsuario(codigo);
-        return ResponseEntity.noContent().build();
-    }
-
-    @GetMapping("/{codigo}")
-    public UsuarioResponseDTO buscarUsuarioPorCodigo(@PathVariable Long codigo) {
-        return usuarioService.buscarUsuarioPorCodigo(codigo);
+    @GetMapping("/{id}")
+    public UsuarioResponseDTO buscarPorId(@PathVariable Long id) {
+        return usuarioService.buscarPorId(id);
     }
 
     @GetMapping
-    public List<UsuarioResponseDTO> listarUsuarios() {
-        return usuarioService.listarUsuarios();
+    public List<UsuarioResponseDTO> listarTodos() {
+        return usuarioService.listarTodos();
     }
 }

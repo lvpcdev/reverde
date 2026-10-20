@@ -23,12 +23,12 @@ public class ResiduoController {
     @PostMapping
     public ResponseEntity<ResiduoResponseDTO> criar(@Valid @RequestBody ResiduoRequestDTO dto, @RequestParam Integer categoriaId) {
         ResiduoResponseDTO residuo = residuoService.criar(dto, categoriaId);
-        return ResponseEntity.created(URI.create("/residuos/" + residuo.codigo())).body(residuo);
+        return ResponseEntity.created(URI.create("/residuos/" + residuo.id())).body(residuo);
     }
 
-    @GetMapping("/{codigo}")
-    public ResiduoResponseDTO buscarPorCodigo(@PathVariable Long codigo) {
-        return residuoService.buscarPorCodigo(codigo);
+    @GetMapping("/{id}")
+    public ResiduoResponseDTO buscarPorId(@PathVariable Long id) {
+        return residuoService.buscarPorId(id);
     }
 
     @GetMapping
@@ -37,8 +37,8 @@ public class ResiduoController {
         return residuoService.listarPorCategoria(categoriaId);
     }
 
-    @PutMapping("/{codigo}")
-    public ResiduoResponseDTO atualizar(@PathVariable Long codigo, @Valid @RequestBody ResiduoRequestDTO dto) {
-        return residuoService.atualizar(codigo, dto);
+    @PutMapping("/{id}")
+    public ResiduoResponseDTO atualizar(@PathVariable Long id, @Valid @RequestBody ResiduoRequestDTO dto) {
+        return residuoService.atualizar(id, dto);
     }
 }

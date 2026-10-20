@@ -10,7 +10,7 @@ public final class ResiduoDTO {
             Integer quantidade
     ) {}
     public record ResiduoResponseDTO(
-            Long codigo,
+            Long id,
             String nome,
             Integer quantidade
     ) {}

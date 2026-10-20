@@ -10,7 +10,7 @@ import jakarta.persistence.Table;
 public class Residuo {
 
     @Id
-    private Long codigo;
+    private Long id;
 
     @Column(nullable = false)
     private String nome;
@@ -18,8 +18,8 @@ public class Residuo {
     @Column(nullable = false)
     private Integer quantidade;
 
-    public Residuo(Long codigo, String nome, Integer quantidade) {
-        this.codigo = codigo;
+    public Residuo(Long id, String nome, Integer quantidade) {
+        this.id = id;
         this.nome = nome;
         this.quantidade = quantidade;
     }
@@ -27,12 +27,12 @@ public class Residuo {
     public Residuo() {
     }
 
-    public Long getCodigo() {
-        return codigo;
+    public Long getId() {
+        return id;
     }
 
-    public void setCodigo(Long codigo) {
-        this.codigo = codigo;
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getNome() {
