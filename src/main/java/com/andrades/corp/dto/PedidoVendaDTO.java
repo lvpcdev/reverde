@@ -1,6 +1,9 @@
 package com.andrades.corp.dto;
 
-import com.andrades.corp.entities.StatusPedido;
+
+
+import com.andrades.corp.entities.PedidoVenda.*;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -8,22 +11,47 @@ import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
 
-public record PedidoVendaDTO(
-        UUID id,
 
-        @NotNull(message = "O ID do cliente e obrigatorio")
-        UUID clienteId,
+public final class PedidoVendaDTO{
 
-        LocalDateTime dataCriacao,
+        public record PedidoVendaRequestDTO(
+                @NotNull
+                Long clienteId,
 
-        StatusPedido status,
+                Status status,
 
-        @NotEmpty(message = "O pedido deve ter pelo menos um item")
-        List<ItemPedidoVendaDTO> itens,
+                @NotEmpty
+                List<@Valid PedidoVendaItemRequestDTO> itens
+        ) {}
 
-        @NotNull(message = "O valor total e obrigatorio")
-        @Positive(message = "O valor total deve ser maior que zero")
-        BigDecimal valorTotal
-) {}
+        public record PedidoVendaItemRequestDTO(
+                @NotNull
+                Long produtoId,
+
+                @Positive
+                @NotNull
+                Integer quantidade,
+
+                @Positive
+                @NotNull
+                BigDecimal precoUnitario
+        ) {}
+
+        public record PedidoVendaResponseDTO(
+                Long id,
+                Long clienteId,
+                LocalDateTime dataCriacao,
+                Status status,
+                 List<PedidoVendaItemResponseDTO> itens,
+                BigDecimal valorTotal
+        ) {}
+
+        public record PedidoVendaItemResponseDTO(
+                Long id,
+                Long produtoId,
+                Integer quantidade,
+                BigDecimal precoUnitario,
+                BigDecimal subtotal
+        ) {}
+}

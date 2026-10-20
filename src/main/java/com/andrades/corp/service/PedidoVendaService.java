@@ -1,20 +1,18 @@
 package com.andrades.corp.service;
 
-import com.andrades.corp.dto.ItemPedidoVendaDTO;
-import com.andrades.corp.dto.PedidoVendaDTO;
-import com.andrades.corp.entities.ItemPedidoVendaEntity;
-import com.andrades.corp.entities.PedidoVendaEntity;
+import com.andrades.corp.dto.PedidoVendaDTO.*;
+import com.andrades.corp.entities.PedidoVendaItem;
+import com.andrades.corp.entities.PedidoVenda;
+import com.andrades.corp.entities.PedidoVenda.Status;
 import com.andrades.corp.repository.PedidoVendaRepository;
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
-
 @Service
 public class PedidoVendaService {
 
@@ -25,111 +23,85 @@ public class PedidoVendaService {
     }
 
     @Transactional
-    public PedidoVendaDTO salvar(PedidoVendaDTO dto) {
-        PedidoVendaEntity entity = dtoToEntity(dto);
-        entity = pedidoVendaRepository.save(entity);
-        return entityToDto(entity);
+    public PedidoVendaResponseDTO criar(PedidoVendaRequestDTO dto) {
+        PedidoVenda pedido = new PedidoVenda();
+        atualizarDados(pedido, dto);
+        pedido.setStatus(Status.PENDENTE);
+        pedido.setDataCriacao(LocalDateTime.now());
+        return toDTO(pedidoVendaRepository.save(pedido));
     }
 
     @Transactional(readOnly = true)
-    public PedidoVendaDTO buscarPorId(UUID id) {
-        PedidoVendaEntity entity = pedidoVendaRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Pedido de Venda nao encontrado"));
-        return entityToDto(entity);
+    public List<PedidoVendaResponseDTO> listar() {
+        return pedidoVendaRepository.findAll().stream().map(this::toDTO).toList();
     }
 
     @Transactional(readOnly = true)
-    public Page<PedidoVendaDTO> listarTodos(Pageable pageable) {
-        return pedidoVendaRepository.findAll(pageable)
-                .map(this::entityToDto);
+    public PedidoVendaResponseDTO buscarPorId(Long id) {
+        return toDTO(buscarPedido(id));
     }
 
     @Transactional
-    public PedidoVendaDTO atualizar(UUID id, PedidoVendaDTO dto) {
-        PedidoVendaEntity entity = pedidoVendaRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Pedido de Venda nao encontrado"));
-
-        entity.setClienteId(dto.clienteId());
-        if (dto.status() != null) {
-            entity.setStatus(dto.status());
-        }
-
-        entity.getItens().clear();
-        if (dto.itens() != null) {
-            for (ItemPedidoVendaDTO itemDto : dto.itens()) {
-                ItemPedidoVendaEntity itemEntity = itemDtoToEntity(itemDto);
-                entity.adicionarItem(itemEntity);
-            }
-        }
-
-        entity.setValorTotal(dto.valorTotal());
-        entity = pedidoVendaRepository.save(entity);
-        return entityToDto(entity);
+    public PedidoVendaResponseDTO atualizar(Long id, PedidoVendaRequestDTO dto) {
+        PedidoVenda pedido = buscarPedido(id);
+        Status statusAtual = pedido.getStatus();
+        atualizarDados(pedido, dto);
+        pedido.setStatus(dto.status() == null ? statusAtual : dto.status());
+        return toDTO(pedidoVendaRepository.save(pedido));
     }
 
     @Transactional
-    public void deletar(UUID id) {
-        if (!pedidoVendaRepository.existsById(id)) {
-            throw new EntityNotFoundException("Pedido de Venda nao encontrado");
-        }
-        pedidoVendaRepository.deleteById(id);
+    public void excluir(Long id) {
+        pedidoVendaRepository.delete(buscarPedido(id));
     }
 
-    private PedidoVendaEntity dtoToEntity(PedidoVendaDTO dto) {
-        PedidoVendaEntity entity = new PedidoVendaEntity();
-        entity.setId(dto.id());
-        entity.setClienteId(dto.clienteId());
-        entity.setStatus(dto.status());
-        entity.setValorTotal(dto.valorTotal());
-
-        if (dto.itens() != null) {
-            for (ItemPedidoVendaDTO itemDto : dto.itens()) {
-                ItemPedidoVendaEntity itemEntity = itemDtoToEntity(itemDto);
-                entity.adicionarItem(itemEntity);
-            }
-        }
-
-        return entity;
+    private PedidoVenda buscarPedido(Long id) {
+        return pedidoVendaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido de venda não encontrado."));
     }
 
-    private ItemPedidoVendaEntity itemDtoToEntity(ItemPedidoVendaDTO dto) {
-        ItemPedidoVendaEntity entity = new ItemPedidoVendaEntity();
-        entity.setId(dto.id());
-        entity.setProdutoId(dto.produtoId());
-        entity.setQuantidade(dto.quantidade());
-        entity.setPrecoUnitario(dto.precoUnitario());
+    private void atualizarDados(PedidoVenda pedido, PedidoVendaRequestDTO dto) {
+        pedido.setClienteId(dto.clienteId());
 
-        if (dto.quantidade() != null && dto.precoUnitario() != null) {
-            entity.setSubtotal(dto.precoUnitario().multiply(BigDecimal.valueOf(dto.quantidade())));
-        } else {
-            entity.setSubtotal(dto.subtotal());
+        List<PedidoVendaItem> itens = dto.itens().stream()
+                .map(this::criarItem)
+                .toList();
+        pedido.substituirItens(itens);
+
+        BigDecimal total = BigDecimal.ZERO;
+        for (PedidoVendaItem item : itens) {
+            total = total.add(item.getSubtotal());
         }
-
-        return entity;
+        pedido.setValorTotal(total);
     }
 
-    private PedidoVendaDTO entityToDto(PedidoVendaEntity entity) {
-        List<ItemPedidoVendaDTO> itensDto = entity.getItens().stream()
-                .map(this::itemEntityToDto)
+    private PedidoVendaItem criarItem(PedidoVendaItemRequestDTO dto) {
+        PedidoVendaItem item = new PedidoVendaItem();
+        item.setSubtotal(dto.precoUnitario().multiply(BigDecimal.valueOf(dto.quantidade())));
+        item.setQuantidade(dto.quantidade());
+        item.setProdutoId(dto.produtoId());
+        item.setPrecoUnitario(dto.precoUnitario());
+        return item;
+    }
+
+    private PedidoVendaResponseDTO toDTO(PedidoVenda pedido) {
+        List<PedidoVendaItemResponseDTO> itens = pedido.getItens().stream()
+                .map(item -> new PedidoVendaItemResponseDTO(
+                        item.getId(),
+                        item.getProdutoId(),
+                        item.getQuantidade(),
+                        item.getPrecoUnitario(),
+                        item.getSubtotal()
+                ))
                 .toList();
 
-        return new PedidoVendaDTO(
-                entity.getId(),
-                entity.getClienteId(),
-                entity.getDataCriacao(),
-                entity.getStatus(),
-                itensDto,
-                entity.getValorTotal()
-        );
-    }
-
-    private ItemPedidoVendaDTO itemEntityToDto(ItemPedidoVendaEntity entity) {
-        return new ItemPedidoVendaDTO(
-                entity.getId(),
-                entity.getProdutoId(),
-                entity.getQuantidade(),
-                entity.getPrecoUnitario(),
-                entity.getSubtotal()
+        return new PedidoVendaResponseDTO(
+                pedido.getId(),
+                pedido.getClienteId(),
+                pedido.getDataCriacao(),
+                pedido.getStatus(),
+                itens,
+                pedido.getValorTotal()
         );
     }
 }

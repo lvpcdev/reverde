@@ -5,65 +5,55 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 @Entity
-@Table(name = "tb_pedido_venda")
-public class PedidoVendaEntity {
+@Table(name = "pedido_venda")
+public class PedidoVenda {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     @Column(nullable = false)
-    private UUID clienteId;
+    private Long clienteId;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime dataCriacao;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private StatusPedido status;
+    private Status status = Status.PENDENTE;
 
     @OneToMany(mappedBy = "pedidoVenda", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<ItemPedidoVendaEntity> itens = new ArrayList<>();
+    private List<PedidoVendaItem> itens = new ArrayList<>();
 
-    @Column(nullable = false, precision = 10, scale = 2)
+    @Column(nullable = false)
     private BigDecimal valorTotal;
 
-    public PedidoVendaEntity() {
+    public PedidoVenda() {
     }
 
-    public PedidoVendaEntity(UUID id, UUID clienteId, LocalDateTime dataCriacao, StatusPedido status, List<ItemPedidoVendaEntity> itens, BigDecimal valorTotal) {
+    public PedidoVenda(Long id, Long clienteId, LocalDateTime dataCriacao, Status status, BigDecimal valorTotal) {
         this.id = id;
         this.clienteId = clienteId;
         this.dataCriacao = dataCriacao;
         this.status = status;
-        this.itens = itens;
         this.valorTotal = valorTotal;
     }
 
-    @PrePersist
-    public void prePersist() {
-        this.dataCriacao = LocalDateTime.now();
-        if (this.status == null) {
-            this.status = StatusPedido.PENDENTE;
-        }
-    }
-
-    public UUID getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(UUID id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
-    public UUID getClienteId() {
+    public Long getClienteId() {
         return clienteId;
     }
 
-    public void setClienteId(UUID clienteId) {
+    public void setClienteId(Long clienteId) {
         this.clienteId = clienteId;
     }
 
@@ -75,20 +65,16 @@ public class PedidoVendaEntity {
         this.dataCriacao = dataCriacao;
     }
 
-    public StatusPedido getStatus() {
+    public Status getStatus() {
         return status;
     }
 
-    public void setStatus(StatusPedido status) {
+    public void setStatus(Status status) {
         this.status = status;
     }
 
-    public List<ItemPedidoVendaEntity> getItens() {
+    public List<PedidoVendaItem> getItens() {
         return itens;
-    }
-
-    public void setItens(List<ItemPedidoVendaEntity> itens) {
-        this.itens = itens;
     }
 
     public BigDecimal getValorTotal() {
@@ -99,13 +85,24 @@ public class PedidoVendaEntity {
         this.valorTotal = valorTotal;
     }
 
-    public void adicionarItem(ItemPedidoVendaEntity item) {
+    public void adicionarItem(PedidoVendaItem item) {
         itens.add(item);
         item.setPedidoVenda(this);
     }
 
-    public void removerItem(ItemPedidoVendaEntity item) {
-        itens.remove(item);
-        item.setPedidoVenda(null);
+
+    public void substituirItens(List<PedidoVendaItem> novosItens) {
+        itens.clear();
+        for (PedidoVendaItem item : novosItens) {
+            adicionarItem(item);
+        }
+    }
+
+    public enum Status {
+        PENDENTE,
+        PAGO,
+        CANCELADO,
+        ENVIADO,
+        ENTREGUE
     }
 }

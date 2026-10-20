@@ -1,18 +1,17 @@
 package com.andrades.corp.controller;
 
-import com.andrades.corp.dto.PedidoVendaDTO;
+import com.andrades.corp.dto.PedidoVendaDTO.*;
 import com.andrades.corp.service.PedidoVendaService;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
-import java.util.UUID;
+
+import java.net.URI;
+import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/pedidos-venda")
+@RequestMapping("/pedidos-venda")
 public class PedidoVendaController {
 
     private final PedidoVendaService pedidoVendaService;
@@ -22,32 +21,30 @@ public class PedidoVendaController {
     }
 
     @PostMapping
-    public ResponseEntity<PedidoVendaDTO> criar(@RequestBody @Valid PedidoVendaDTO dto) {
-        PedidoVendaDTO novoPedido = pedidoVendaService.salvar(dto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(novoPedido);
+    public ResponseEntity<PedidoVendaResponseDTO> criar(@Valid @RequestBody PedidoVendaRequestDTO dto) {
+        PedidoVendaResponseDTO pedido = pedidoVendaService.criar(dto);
+        return ResponseEntity.created(URI.create("/pedidos-venda/" + pedido.id())).body(pedido);
+    }
+
+
+    @GetMapping
+    public List<PedidoVendaResponseDTO> listar() {
+        return pedidoVendaService.listar();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<PedidoVendaDTO> buscarPorId(@PathVariable UUID id) {
-        PedidoVendaDTO pedido = pedidoVendaService.buscarPorId(id);
-        return ResponseEntity.ok(pedido);
-    }
-
-    @GetMapping
-    public ResponseEntity<Page<PedidoVendaDTO>> listarTodos(Pageable pageable) {
-        Page<PedidoVendaDTO> pedidos = pedidoVendaService.listarTodos(pageable);
-        return ResponseEntity.ok(pedidos);
+    public PedidoVendaResponseDTO buscarPorId(@PathVariable Long id) {
+        return pedidoVendaService.buscarPorId(id);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<PedidoVendaDTO> atualizar(@PathVariable UUID id, @RequestBody @Valid PedidoVendaDTO dto) {
-        PedidoVendaDTO pedidoAtualizado = pedidoVendaService.atualizar(id, dto);
-        return ResponseEntity.ok(pedidoAtualizado);
+    public PedidoVendaResponseDTO atualizar(@PathVariable Long id, @Valid @RequestBody PedidoVendaRequestDTO dto) {
+        return pedidoVendaService.atualizar(id, dto);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletar(@PathVariable UUID id) {
-        pedidoVendaService.deletar(id);
+    public ResponseEntity<Void> excluir(@PathVariable Long id) {
+        pedidoVendaService.excluir(id);
         return ResponseEntity.noContent().build();
     }
 }

@@ -2,36 +2,35 @@ package com.andrades.corp.entities;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
-import java.util.UUID;
 
 @Entity
-@Table(name = "tb_item_pedido_venda")
-public class ItemPedidoVendaEntity {
+@Table(name = "item_pedido_venda")
+public class PedidoVendaItem {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "pedido_venda_id", nullable = false)
-    private PedidoVendaEntity pedidoVenda;
+    private PedidoVenda pedidoVenda;
 
     @Column(nullable = false)
-    private UUID produtoId;
+    private Long produtoId;
 
     @Column(nullable = false)
     private Integer quantidade;
 
-    @Column(nullable = false, precision = 10, scale = 2)
+    @Column(nullable = false)
     private BigDecimal precoUnitario;
 
-    @Column(nullable = false, precision = 10, scale = 2)
+    @Column(nullable = false)
     private BigDecimal subtotal;
 
-    public ItemPedidoVendaEntity() {
+    public PedidoVendaItem() {
     }
 
-    public ItemPedidoVendaEntity(UUID id, PedidoVendaEntity pedidoVenda, UUID produtoId, Integer quantidade, BigDecimal precoUnitario, BigDecimal subtotal) {
+    public PedidoVendaItem(Long id, PedidoVenda pedidoVenda, Long produtoId, Integer quantidade, BigDecimal precoUnitario, BigDecimal subtotal) {
         this.id = id;
         this.pedidoVenda = pedidoVenda;
         this.produtoId = produtoId;
@@ -40,27 +39,27 @@ public class ItemPedidoVendaEntity {
         this.subtotal = subtotal;
     }
 
-    public UUID getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(UUID id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
-    public PedidoVendaEntity getPedidoVenda() {
+    public PedidoVenda getPedidoVenda() {
         return pedidoVenda;
     }
 
-    public void setPedidoVenda(PedidoVendaEntity pedidoVenda) {
+    public void setPedidoVenda(PedidoVenda pedidoVenda) {
         this.pedidoVenda = pedidoVenda;
     }
 
-    public UUID getProdutoId() {
+    public Long getProdutoId() {
         return produtoId;
     }
 
-    public void setProdutoId(UUID produtoId) {
+    public void setProdutoId(Long produtoId) {
         this.produtoId = produtoId;
     }
 
