@@ -16,12 +16,11 @@ public class Residuo {
     private String nome;
 
     @Column(nullable = false)
-    private Integer quantidade;
+    private Integer quantidade = 0;
 
-    public Residuo(Long id, String nome, Integer quantidade) {
+    public Residuo(Long id, String nome) {
         this.id = id;
         this.nome = nome;
-        this.quantidade = quantidade;
     }
 
     public Residuo() {

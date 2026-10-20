@@ -24,7 +24,6 @@ public class ResiduoService {
     public ResiduoResponseDTO criar(ResiduoRequestDTO dto, Integer categoriaId) {
         Residuo residuo = new Residuo();
         residuo.setNome(dto.nome());
-        residuo.setQuantidade(dto.quantidade());
         Long idAntigo = residuoRepository.buscarUltimoIdDaCategoria(categoriaId);
         if (idAntigo == null) {
             residuo.setId(categoriaId.longValue());
