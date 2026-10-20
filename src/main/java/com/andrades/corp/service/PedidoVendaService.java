@@ -1,10 +1,8 @@
 package com.andrades.corp.service;
 
 import com.andrades.corp.dto.PedidoVendaDTO.*;
-import com.andrades.corp.entities.PedidoVendaItem;
-import com.andrades.corp.entities.PedidoVenda;
+import com.andrades.corp.entities.*;
 import com.andrades.corp.entities.PedidoVenda.Status;
-import com.andrades.corp.entities.Residuo;
 import com.andrades.corp.repository.PedidoVendaRepository;
 import com.andrades.corp.repository.ResiduoRepository;
 import org.springframework.http.HttpStatus;
@@ -15,6 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+
 @Service
 public class PedidoVendaService {
 
@@ -51,6 +50,7 @@ public class PedidoVendaService {
         Status statusAtual = pedido.getStatus();
         atualizarDados(pedido, dto);
         pedido.setStatus(dto.status() == null ? statusAtual : dto.status());
+        aplicarEstoque(pedido, statusAtual, dto.status());
         return toDTO(pedidoVendaRepository.save(pedido));
     }
 
@@ -58,6 +58,22 @@ public class PedidoVendaService {
     public void excluir(Long id) {
         pedidoVendaRepository.delete(buscarPedido(id));
     }
+
+    private void aplicarEstoque(PedidoVenda pedidoVenda, PedidoVenda.Status statusAntes, PedidoVenda.Status statusDepois) {
+        if (!statusAntes.equals(Status.ENTREGUE) && statusDepois.equals(Status.ENTREGUE)) {
+            for (PedidoVendaItem item : pedidoVenda.getItens()) {
+                item.getResiduo().removerEstoque(item.getQuantidade());
+            }
+            return;
+        }
+
+        if (statusAntes.equals(Status.ENTREGUE) && statusDepois.equals(PedidoVenda.Status.CANCELADO)) {
+            for (PedidoVendaItem item : pedidoVenda.getItens()) {
+                item.getResiduo().adicionarEstoque(item.getQuantidade());
+            }
+        }
+    }
+
 
     private PedidoVenda buscarPedido(Long id) {
         return pedidoVendaRepository.findById(id)
