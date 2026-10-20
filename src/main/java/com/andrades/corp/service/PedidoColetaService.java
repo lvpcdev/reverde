@@ -52,6 +52,7 @@ public class PedidoColetaService {
         Status statusAtual = pedido.getStatus();
         atualizarDados(pedido, dto);
         pedido.setStatus(dto.status() == null ? statusAtual : dto.status());
+        aplicarEstoque(pedido,statusAtual, dto.status());
         return toDTO(pedidoColetaRepository.save(pedido));
     }
 
@@ -60,6 +61,20 @@ public class PedidoColetaService {
         pedidoColetaRepository.delete(buscarPedido(id));
     }
 
+    private void aplicarEstoque(PedidoColeta pedidoColeta, Status statusAntes, Status statusDepois) {
+        if (!statusAntes.equals(Status.CONCLUIDO) && statusDepois.equals(Status.CONCLUIDO)) {
+            for (PedidoColetaItem item : pedidoColeta.getItens()) {
+                item.getResiduo().adicionarEstoque(item.getQuantidade());
+            }
+            return;
+        }
+
+        if (statusAntes.equals(Status.CONCLUIDO) && statusDepois.equals(Status.CANCELADO)) {
+            for (PedidoColetaItem item : pedidoColeta.getItens()) {
+                item.getResiduo().removerEstoque(item.getQuantidade());
+            }
+        }
+    }
     private PedidoColeta buscarPedido(Long id) {
         return pedidoColetaRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido de coleta não encontrado."));

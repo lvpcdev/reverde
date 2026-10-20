@@ -2,8 +2,6 @@ package com.andrades.corp.dto;
 
 import com.andrades.corp.entities.PedidoColeta.Status;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -15,20 +13,22 @@ import java.util.List;
 public final class PedidoColetaDTO {
 
     public record PedidoColetaRequestDTO(
-            @NotBlank
+            @NotBlank(message = "O nome do solicitante é obrigatório.")
             String nomeSolicitante,
 
             String telefone,
 
-            @NotBlank
+            @NotBlank(message = "O endereço é obrigatório.")
             String endereco,
 
-            @NotNull
+            @NotNull(message = "A data desejada é obrigatória.")
             LocalDate dataDesejada,
 
+            @NotNull(message = "O status do pedido de coleta é obrigatório.")
             Status status,
 
-            @NotEmpty List<@Valid PedidoColetaItemRequestDTO> itens
+            @NotEmpty(message = "A lista de itens não pode estar vazia.")
+            List<@Valid PedidoColetaItemRequestDTO> itens
     ) {}
 
     public record PedidoColetaItemRequestDTO(
@@ -36,7 +36,7 @@ public final class PedidoColetaDTO {
             Long residuoId,
 
             @NotNull(message = "A quantidade é obrigatória.")
-            @Positive(message = "A quantidade deve ser positiva")
+            @Positive(message = "A quantidade deve ser positiva.")
             Integer quantidade
     ) {}
 
