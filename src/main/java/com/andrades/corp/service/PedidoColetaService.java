@@ -7,7 +7,9 @@ import com.andrades.corp.dto.PedidoColetaDTO.PedidoColetaResponseDTO;
 import com.andrades.corp.entities.PedidoColeta;
 import com.andrades.corp.entities.PedidoColeta.Status;
 import com.andrades.corp.entities.PedidoColetaItem;
+import com.andrades.corp.entities.Residuo;
 import com.andrades.corp.repository.PedidoColetaRepository;
+import com.andrades.corp.repository.ResiduoRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,9 +21,11 @@ import java.util.List;
 public class PedidoColetaService {
 
     private final PedidoColetaRepository pedidoColetaRepository;
+    private final ResiduoRepository residuoRepository;
 
-    public PedidoColetaService(PedidoColetaRepository pedidoColetaRepository) {
+    public PedidoColetaService(PedidoColetaRepository pedidoColetaRepository, ResiduoRepository residuoRepository) {
         this.pedidoColetaRepository = pedidoColetaRepository;
+        this.residuoRepository = residuoRepository;
     }
 
     @Transactional
@@ -61,6 +65,11 @@ public class PedidoColetaService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido de coleta não encontrado."));
     }
 
+    private Residuo buscarResiduo(Long id) {
+        return residuoRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Resíduo não encontrado."));
+    }
+
     private void atualizarDados(PedidoColeta pedido, PedidoColetaRequestDTO dto) {
         pedido.setNomeSolicitante(dto.nomeSolicitante().trim());
         pedido.setTelefone(dto.telefone());
@@ -75,8 +84,7 @@ public class PedidoColetaService {
 
     private PedidoColetaItem criarItem(PedidoColetaItemRequestDTO dto) {
         PedidoColetaItem item = new PedidoColetaItem();
-        item.setDescricao(dto.descricao().trim());
-        item.setCategoriaId(dto.categoriaId());
+        item.setResiduo(buscarResiduo(dto.residuoId()));
         item.setQuantidade(dto.quantidade());
         return item;
     }
@@ -85,8 +93,7 @@ public class PedidoColetaService {
         List<PedidoColetaItemResponseDTO> itens = pedido.getItens().stream()
                 .map(item -> new PedidoColetaItemResponseDTO(
                         item.getId(),
-                        item.getDescricao(),
-                        item.getCategoriaId(),
+                        item.getResiduo().getId(),
                         item.getQuantidade()
                 ))
                 .toList();

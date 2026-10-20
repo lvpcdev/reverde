@@ -15,18 +15,29 @@ import java.util.List;
 public final class PedidoColetaDTO {
 
     public record PedidoColetaRequestDTO(
-            @NotBlank String nomeSolicitante,
+            @NotBlank
+            String nomeSolicitante,
+
             String telefone,
-            @NotBlank String endereco,
-            @NotNull LocalDate dataDesejada,
+
+            @NotBlank
+            String endereco,
+
+            @NotNull
+            LocalDate dataDesejada,
+
             Status status,
+
             @NotEmpty List<@Valid PedidoColetaItemRequestDTO> itens
     ) {}
 
     public record PedidoColetaItemRequestDTO(
-            @NotBlank String descricao,
-            @NotNull @Min(0) @Max(4) Integer categoriaId,
-            @NotNull @Positive Integer quantidade
+            @NotNull(message = "O Resíduo é obrigatório.")
+            Long residuoId,
+
+            @NotNull(message = "A quantidade é obrigatória.")
+            @Positive(message = "A quantidade deve ser positiva")
+            Integer quantidade
     ) {}
 
     public record PedidoColetaResponseDTO(
@@ -41,8 +52,7 @@ public final class PedidoColetaDTO {
 
     public record PedidoColetaItemResponseDTO(
             Long id,
-            String descricao,
-            Integer categoriaId,
+            Long residuoId,
             Integer quantidade
     ) {}
 }

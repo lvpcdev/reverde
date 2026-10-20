@@ -18,11 +18,9 @@ public class PedidoColetaItem {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
-    private String descricao;
-
-    @Column(nullable = false)
-    private Integer categoriaId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "residuo_id", nullable = false)
+    private Residuo residuo;
 
     @Column(nullable = false)
     private Integer quantidade;
@@ -31,28 +29,22 @@ public class PedidoColetaItem {
     @JoinColumn(name = "pedido_coleta_id", nullable = false)
     private PedidoColeta pedidoColeta;
 
+    public PedidoColetaItem() {
+    }
+
+    public PedidoColetaItem(Long id, Residuo residuo, Integer quantidade, PedidoColeta pedidoColeta) {
+        this.id = id;
+        this.residuo = residuo;
+        this.quantidade = quantidade;
+        this.pedidoColeta = pedidoColeta;
+    }
+
     public Long getId() {
         return id;
     }
 
     public void setId(Long id) {
         this.id = id;
-    }
-
-    public String getDescricao() {
-        return descricao;
-    }
-
-    public void setDescricao(String descricao) {
-        this.descricao = descricao;
-    }
-
-    public Integer getCategoriaId() {
-        return categoriaId;
-    }
-
-    public void setCategoriaId(Integer categoriaId) {
-        this.categoriaId = categoriaId;
     }
 
     public Integer getQuantidade() {
@@ -69,5 +61,13 @@ public class PedidoColetaItem {
 
     public void setPedidoColeta(PedidoColeta pedidoColeta) {
         this.pedidoColeta = pedidoColeta;
+    }
+
+    public Residuo getResiduo() {
+        return residuo;
+    }
+
+    public void setResiduo(Residuo residuo) {
+        this.residuo = residuo;
     }
 }
