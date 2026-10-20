@@ -4,6 +4,8 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @Entity
 @Table(name = "residuo_eletronico")
@@ -46,7 +48,20 @@ public class Residuo {
         return quantidade;
     }
 
-    public void setQuantidade(Integer quantidade) {
-        this.quantidade = quantidade;
+    public void adicionarEstoque(Integer quantidade) {
+        if (quantidade <= 0)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A quantidade deve ser maior que zero.");
+
+        this.quantidade += quantidade;
+    }
+
+    public void removerEstoque(Integer quantidade) {
+        if (quantidade <= 0)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A quantidade deve ser maior que zero.");
+
+        if (quantidade > this.quantidade)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, String.format("Estoque insuficiente de %s: disponível %d, solicitado %d.", nome, this.quantidade, quantidade));
+
+        this.quantidade -= quantidade;
     }
 }
