@@ -8,29 +8,36 @@ public class Usuario {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long codigo;
+    private Long id;
+
+    @Column(unique = true, nullable = false)
+    private String cpf;
+
+    @Column(nullable = false)
     private String nome;
-    @Column(unique = true)
+
     private String telefone;
+
+    @Column(nullable = false)
     private String senha;
 
-    public Usuario(Long codigo, String nome, String telefone, String senha) {
-        this.codigo = codigo;
+    public Usuario(Long id, String cpf, String nome, String telefone, String senha) {
+        this.id = id;
+        this.cpf = cpf;
         this.nome = nome;
         this.telefone = telefone;
         this.senha = senha;
     }
 
     public Usuario() {
-
     }
 
-    public Long getCodigo() {
-        return codigo;
+    public String getCpf() {
+        return cpf;
     }
 
-    public void setCodigo(Long codigo) {
-        this.codigo = codigo;
+    public void setCpf(String cpf) {
+        this.cpf = cpf;
     }
 
     public String getNome() {
@@ -56,5 +63,13 @@ public class Usuario {
 
     public void setSenha(String senha) {
         this.senha = senha;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 }

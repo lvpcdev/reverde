@@ -23,6 +23,6 @@ public interface ResiduoRepository extends JpaRepository<Residuo, Long> {
             + "FROM Residuo r "
             + "WHERE MOD(r.id, 5) = :categoriaId "
     )
-    Long buscarUltimoCodigoDaCategoria(@Param("categoriaId") Integer categoriaId);
+    Long buscarUltimoIdDaCategoria(@Param("categoriaId") Integer categoriaId);
 
 }

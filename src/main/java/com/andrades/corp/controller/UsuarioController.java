@@ -1,16 +1,17 @@
 package com.andrades.corp.controller;
 
+import com.andrades.corp.dto.UsuarioDTO;
 import com.andrades.corp.dto.UsuarioDTO.*;
 import com.andrades.corp.service.UsuarioService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Repository;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.List;
 
 @RestController
-@RequestMapping("/usuario")
+@RequestMapping("/usuarios")
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
@@ -20,8 +21,9 @@ public class UsuarioController {
     }
 
     @PostMapping
-    public UsuarioResponseDTO cadastrarUsuario(@Valid @RequestBody UsuarioRequestDTO dto) {
-        return usuarioService.cadastrarUsuario(dto);
+    public ResponseEntity<UsuarioResponseDTO> criar(@Valid @RequestBody UsuarioRequestDTO dto) {
+        UsuarioDTO.UsuarioResponseDTO usuario = usuarioService.criar(dto);
+        return ResponseEntity.created(URI.create("/usuario/" + usuario.id())).body(usuario);
     }
 
     @PutMapping("/{id}")
@@ -41,7 +43,7 @@ public class UsuarioController {
     }
 
     @GetMapping
-    public List<UsuarioResponseDTO> listarUsuarios() {
-        return usuarioService.listarUsuarios();
+    public List<UsuarioResponseDTO> listarTodos() {
+        return usuarioService.listarTodos();
     }
 }
