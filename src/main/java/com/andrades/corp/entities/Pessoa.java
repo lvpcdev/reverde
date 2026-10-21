@@ -1,7 +1,6 @@
 package com.andrades.corp.entities;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
@@ -12,11 +11,9 @@ public abstract class Pessoa {
     protected Long id;
 
     @Column(nullable = false)
-    @NotBlank(message = "O nome é obrigatório.")
     protected String nome;
 
     @Column(nullable = false)
-    @NotBlank(message = "O telefone é obrigatório.")
     protected String telefone;
 
     @Column(nullable = false)

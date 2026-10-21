@@ -24,14 +24,17 @@ public class PessoaJuridicaService {
     @Transactional
     public PessoaJuridicaResponseDTO criar(PessoaJuridicaRequestDTO dto) {
         String cnpj = normalizarCnpj(dto.cnpj());
+
         if (pessoaJuridicaRepository.existsByCnpj(cnpj))
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe uma pessoa jurídica com este CNPJ");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe uma pessoa jurídica com este CNPJ.");
+
         PessoaJuridica pessoaJuridica = new PessoaJuridica();
         pessoaJuridica.setNome(dto.nome());
         pessoaJuridica.setTelefone(dto.telefone());
         pessoaJuridica.setEndereco(dto.endereco());
         pessoaJuridica.setCnpj(cnpj);
         pessoaJuridica.setRazaoSocial(dto.razaoSocial());
+
         return toDTO(pessoaJuridicaRepository.save(pessoaJuridica));
     }
 

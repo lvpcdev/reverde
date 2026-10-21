@@ -14,6 +14,7 @@ public class PessoaFisica extends Pessoa {
 
     @Column(unique = true, nullable = false)
     private String cpf;
+
     private LocalDate dataNascimento;
 
     public PessoaFisica(Long codigo, String nome, String telefone, String endereco, String cpf, LocalDate dataNascimento) {

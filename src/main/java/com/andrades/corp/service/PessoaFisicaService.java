@@ -22,14 +22,17 @@ public class PessoaFisicaService {
     @Transactional
     public PessoaFisicaResponseDTO criar(PessoaFisicaRequestDTO dto) {
         String cpf = normalizarCpf(dto.cpf());
+
         if (pessoaFisicaRepository.existsByCpf(cpf))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe uma pessoa física com este CPF.");
+
         PessoaFisica pessoaFisica = new PessoaFisica();
         pessoaFisica.setNome(dto.nome());
         pessoaFisica.setTelefone(dto.telefone());
         pessoaFisica.setEndereco(dto.endereco());
         pessoaFisica.setCpf(cpf);
         pessoaFisica.setDataNascimento(dto.dataNascimento());
+
         return toDTO(pessoaFisicaRepository.save(pessoaFisica));
     }
 
