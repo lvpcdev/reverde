@@ -19,6 +19,7 @@ public abstract class Pessoa {
     @NotBlank(message = "O telefone é obrigatório.")
     protected String telefone;
 
+    @Column(nullable = false)
     protected String endereco;
 
     public Pessoa(Long id, String nome, String telefone, String endereco) {

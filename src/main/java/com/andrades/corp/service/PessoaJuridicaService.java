@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class PessoaJuridicaService {
@@ -39,7 +40,7 @@ public class PessoaJuridicaService {
         PessoaJuridica pessoaJuridica = buscarPessoaJuridica(id);
         String cnpj = normalizarCnpj(dto.cnpj());
         if (pessoaJuridicaRepository.existsByCnpjAndIdNot(cnpj, id))
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe uma pessoa jurídica com este CNPJ");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe uma pessoa jurídica com este CNPJ.");
         atualizarDados(pessoaJuridica, dto, cnpj);
         return toDTO(pessoaJuridicaRepository.save(pessoaJuridica));
     }
@@ -63,7 +64,7 @@ public class PessoaJuridicaService {
     }
 
     private PessoaJuridica buscarPessoaJuridica(Long id) {
-        return pessoaJuridicaRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pessoa jurídica não encontrada"));
+        return pessoaJuridicaRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pessoa jurídica não encontrada."));
     }
 
     private PessoaJuridicaResponseDTO toDTO(PessoaJuridica pessoaJuridica) {
@@ -78,6 +79,6 @@ public class PessoaJuridicaService {
     }
 
     private String normalizarCnpj(String cnpj) {
-        return cnpj.replaceAll("\\D", "");
+        return cnpj.replaceAll("[^0-9A-Za-z]", "").toUpperCase(Locale.ROOT);
     }
 }
