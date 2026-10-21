@@ -8,13 +8,17 @@ public final class PessoaJuridicaDTO {
             @NotBlank(message = "O nome não pode estar em branco.")
             String nome,
 
+            @NotBlank(message = "O telefone não pode estar em branco.")
             String telefone,
 
+            @NotBlank(message = "O endereço não pode estar em branco.")
             String endereco,
 
-            @NotBlank(message = "O CNPJ não pode estar vazio.")
-            @CNPJ(message = "O CNPJ deve ser válido.")
+            @NotBlank(message = "O CNPJ não pode estar em branco.")
+            @CNPJ(message = "CNPJ inválido.")
             String cnpj,
+
+            @NotBlank(message = "A razão social não pode estar em branco.")
             String razaoSocial
     ) {
     }

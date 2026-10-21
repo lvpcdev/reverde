@@ -1,0 +1,43 @@
+package com.andrades.corp.controller;
+
+import com.andrades.corp.dto.PessoaJuridicaDTO.PessoaJuridicaResponseDTO;
+import com.andrades.corp.dto.PessoaJuridicaDTO.PessoaJuridicaRequestDTO;
+import com.andrades.corp.service.PessoaJuridicaService;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.net.URI;
+import java.util.List;
+
+@RestController
+@RequestMapping("/pessoas/juridica")
+public class PessoaJuridicaController {
+
+    private final PessoaJuridicaService pessoaJuridicaService;
+
+    public PessoaJuridicaController(PessoaJuridicaService pessoaJuridicaService) {
+        this.pessoaJuridicaService = pessoaJuridicaService;
+    }
+
+    @PostMapping
+    public ResponseEntity<PessoaJuridicaResponseDTO> criar(@Valid @RequestBody PessoaJuridicaRequestDTO dto) {
+        PessoaJuridicaResponseDTO response = pessoaJuridicaService.criar(dto);
+        return ResponseEntity.created(URI.create("/pessoas/juridica/" + response.id())).body(response);
+    }
+
+    @PutMapping("/{id}")
+    public PessoaJuridicaResponseDTO atualizar(@Valid @RequestBody PessoaJuridicaRequestDTO dto, @PathVariable Long id) {
+        return pessoaJuridicaService.atualizar(dto, id);
+    }
+
+    @GetMapping("/{id}")
+    public PessoaJuridicaResponseDTO buscarPorId(@PathVariable Long id) {
+        return pessoaJuridicaService.buscarPorId(id);
+    }
+
+    @GetMapping
+    public List<PessoaJuridicaResponseDTO> listarTodos() {
+        return pessoaJuridicaService.listarTodos();
+    }
+}

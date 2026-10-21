@@ -10,8 +10,10 @@ public final class PessoaFisicaDTO {
             @NotBlank(message = "O nome não pode estar em branco.")
             String nome,
 
+            @NotBlank(message = "O telefone não pode estar em branco.")
             String telefone,
 
+            @NotBlank(message = "O endereço não pode estar em branco.")
             String endereco,
 
             @CPF(message = "O CPF deve ser válido.")
