@@ -1,6 +1,5 @@
 package com.andrades.corp.controller;
 
-import com.andrades.corp.dto.UsuarioDTO;
 import com.andrades.corp.dto.UsuarioDTO.*;
 import com.andrades.corp.service.UsuarioService;
 import jakarta.validation.Valid;
@@ -22,24 +21,18 @@ public class UsuarioController {
 
     @PostMapping
     public ResponseEntity<UsuarioResponseDTO> criar(@Valid @RequestBody UsuarioRequestDTO dto) {
-        UsuarioDTO.UsuarioResponseDTO usuario = usuarioService.criar(dto);
-        return ResponseEntity.created(URI.create("/usuario/" + usuario.id())).body(usuario);
+        UsuarioResponseDTO usuario = usuarioService.criar(dto);
+        return ResponseEntity.created(URI.create("/usuarios/" + usuario.id())).body(usuario);
     }
 
     @PutMapping("/{id}")
-    public UsuarioResponseDTO atualizarUsuario(@Valid @RequestBody UsuarioRequestDTO dto, @PathVariable Long codigo) {
-        return usuarioService.atualizarUsuario(dto, codigo);
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletarUsuario(@PathVariable Long codigo) {
-        usuarioService.removerUsuario(codigo);
-        return ResponseEntity.noContent().build();
+    public UsuarioResponseDTO atualizar(@PathVariable Long id, @Valid @RequestBody UsuarioRequestDTO dto) {
+        return usuarioService.atualizar(dto, id);
     }
 
     @GetMapping("/{id}")
-    public UsuarioResponseDTO buscarUsuarioPorCodigo(@PathVariable Long codigo) {
-        return usuarioService.buscarUsuarioPorCodigo(codigo);
+    public UsuarioResponseDTO buscarPorId(@PathVariable Long id) {
+        return usuarioService.buscarPorId(id);
     }
 
     @GetMapping
