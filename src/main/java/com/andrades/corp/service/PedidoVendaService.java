@@ -12,7 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.List;
+import java.util.*;
 
 @Service
 public class PedidoVendaService {
@@ -52,30 +52,23 @@ public class PedidoVendaService {
         if (!statusAtual.podeIrPara(dto.status()))
             throw new ResponseStatusException(HttpStatus.CONFLICT, String.format("Não é possível mudar o status de %s para %s.", statusAtual, dto.status()));
 
+        Map<Long, Integer> efeitosAntes = calcularEfeito(pedido);
+
         atualizarDados(pedido, dto);
-        pedido.setStatus(dto.status() == null ? statusAtual : dto.status());
-        aplicarEstoque(pedido, statusAtual, dto.status());
+        pedido.setStatus(dto.status());
+
+        Map<Long, Integer> efeitosDepois = calcularEfeito(pedido);
+
+        aplicarDiferenca(efeitosAntes, efeitosDepois);
         return toDTO(pedidoVendaRepository.save(pedido));
     }
 
     @Transactional
     public void excluir(Long id) {
+        PedidoVenda pedido = buscarPedido(id);
+        Map<Long, Integer> efeitoAtual = calcularEfeito(pedido);
+        aplicarDiferenca(efeitoAtual, Map.of());
         pedidoVendaRepository.delete(buscarPedido(id));
-    }
-
-    private void aplicarEstoque(PedidoVenda pedidoVenda, PedidoVenda.Status statusAntes, PedidoVenda.Status statusDepois) {
-        if (!statusAntes.equals(Status.ENTREGUE) && statusDepois.equals(Status.ENTREGUE)) {
-            for (PedidoVendaItem item : pedidoVenda.getItens()) {
-                item.getResiduo().removerEstoque(item.getQuantidade());
-            }
-            return;
-        }
-
-        if (statusAntes.equals(Status.ENTREGUE) && statusDepois.equals(PedidoVenda.Status.CANCELADO)) {
-            for (PedidoVendaItem item : pedidoVenda.getItens()) {
-                item.getResiduo().adicionarEstoque(item.getQuantidade());
-            }
-        }
     }
 
 
@@ -102,6 +95,32 @@ public class PedidoVendaService {
             total = total.add(item.getSubtotal());
         }
         pedido.setValorTotal(total);
+    }
+
+    private void aplicarDiferenca(Map<Long, Integer> efeitoAntes, Map<Long, Integer> efeitoDepois) {
+        Set<Long> chaves = new HashSet<>();
+        chaves.addAll(efeitoAntes.keySet());
+        chaves.addAll(efeitoDepois.keySet());
+
+        int diferenca;
+        for (Long chave : chaves) {
+            diferenca = efeitoDepois.getOrDefault(chave, 0) - efeitoAntes.getOrDefault(chave, 0);
+
+            if (diferenca > 0) buscarResiduo(chave).removerEstoque(diferenca);
+            if (diferenca < 0) buscarResiduo(chave).adicionarEstoque(Math.abs(diferenca));
+        }
+    }
+
+    private Map<Long, Integer> calcularEfeito(PedidoVenda pedido) {
+        Map<Long, Integer> dict = new HashMap<>();
+
+        if (!pedido.getStatus().equals(Status.ENTREGUE)) return dict;
+
+        for (PedidoVendaItem item : pedido.getItens()) {
+            dict.merge(item.getResiduo().getId(), item.getQuantidade(), Integer::sum);
+        }
+
+        return dict;
     }
 
     private PedidoVendaItem criarItem(PedidoVendaItemRequestDTO dto) {
