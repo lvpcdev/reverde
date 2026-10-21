@@ -6,6 +6,7 @@ import com.andrades.corp.entities.PedidoVenda.Status;
 import com.andrades.corp.repository.PedidoVendaRepository;
 import com.andrades.corp.repository.PessoaRepository;
 import com.andrades.corp.repository.ResiduoRepository;
+import com.andrades.corp.repository.UsuarioRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,11 +22,13 @@ public class PedidoVendaService {
     private final PedidoVendaRepository pedidoVendaRepository;
     private final ResiduoRepository residuoRepository;
     private final PessoaRepository pessoaRepository;
+    private final UsuarioRepository usuarioRepository;
 
-    public PedidoVendaService(PedidoVendaRepository pedidoVendaRepository, ResiduoRepository residuoRepository, PessoaRepository pessoaRepository) {
+    public PedidoVendaService(PedidoVendaRepository pedidoVendaRepository, ResiduoRepository residuoRepository, PessoaRepository pessoaRepository, UsuarioRepository usuarioRepository) {
         this.pedidoVendaRepository = pedidoVendaRepository;
         this.residuoRepository = residuoRepository;
         this.pessoaRepository = pessoaRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     @Transactional
@@ -90,8 +93,14 @@ public class PedidoVendaService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pessoa não encontrada."));
     }
 
+    private Usuario buscarUsuario(Long id) {
+        return usuarioRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado."));
+    }
+
     private void atualizarDados(PedidoVenda pedido, PedidoVendaRequestDTO dto) {
         pedido.setPessoa(buscarPessoa(dto.pessoaId()));
+        pedido.setUsuario(buscarUsuario(dto.usuarioId()));
 
         List<PedidoVendaItem> itens = dto.itens().stream()
                 .map(this::criarItem)
@@ -154,6 +163,7 @@ public class PedidoVendaService {
         return new PedidoVendaResponseDTO(
                 pedido.getId(),
                 pedido.getPessoa().getId(),
+                pedido.getUsuario().getId(),
                 pedido.getDataCriacao(),
                 pedido.getStatus(),
                 itens,

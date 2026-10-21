@@ -16,6 +16,9 @@ public final class PedidoColetaDTO {
             @NotNull(message = "A pessoa é obrigatória.")
             Long pessoaId,
 
+            @NotNull(message = "O usuário é obrigatório.")
+            Long usuarioId,
+
             @NotNull(message = "A data desejada é obrigatória.")
             LocalDate dataDesejada,
 
@@ -38,6 +41,7 @@ public final class PedidoColetaDTO {
     public record PedidoColetaResponseDTO(
             Long id,
             Long pessoaId,
+            Long usuarioId,
             LocalDate dataDesejada,
             Status status,
             List<PedidoColetaItemResponseDTO> itens

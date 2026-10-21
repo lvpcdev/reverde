@@ -3,8 +3,6 @@ package com.andrades.corp.entities;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.NotBlank;
-import org.hibernate.validator.constraints.br.CNPJ;
 
 @Entity
 @Table(name = "pessoa_juridica")

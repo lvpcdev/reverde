@@ -4,14 +4,12 @@ import com.andrades.corp.dto.PedidoColetaDTO.PedidoColetaItemRequestDTO;
 import com.andrades.corp.dto.PedidoColetaDTO.PedidoColetaItemResponseDTO;
 import com.andrades.corp.dto.PedidoColetaDTO.PedidoColetaRequestDTO;
 import com.andrades.corp.dto.PedidoColetaDTO.PedidoColetaResponseDTO;
-import com.andrades.corp.entities.PedidoColeta;
+import com.andrades.corp.entities.*;
 import com.andrades.corp.entities.PedidoColeta.Status;
-import com.andrades.corp.entities.PedidoColetaItem;
-import com.andrades.corp.entities.Pessoa;
-import com.andrades.corp.entities.Residuo;
 import com.andrades.corp.repository.PedidoColetaRepository;
 import com.andrades.corp.repository.PessoaRepository;
 import com.andrades.corp.repository.ResiduoRepository;
+import com.andrades.corp.repository.UsuarioRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,11 +23,13 @@ public class PedidoColetaService {
     private final PedidoColetaRepository pedidoColetaRepository;
     private final ResiduoRepository residuoRepository;
     private final PessoaRepository pessoaRepository;
+    private final UsuarioRepository usuarioRepository;
 
-    public PedidoColetaService(PedidoColetaRepository pedidoColetaRepository, ResiduoRepository residuoRepository, PessoaRepository pessoaRepository) {
+    public PedidoColetaService(PedidoColetaRepository pedidoColetaRepository, ResiduoRepository residuoRepository, PessoaRepository pessoaRepository, UsuarioRepository usuarioRepository) {
         this.pedidoColetaRepository = pedidoColetaRepository;
         this.residuoRepository = residuoRepository;
         this.pessoaRepository = pessoaRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     @Transactional
@@ -89,11 +89,17 @@ public class PedidoColetaService {
 
     private Pessoa buscarPessoa(Long id) {
         return pessoaRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pessoa não encontrada."));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pessoa não encontrado."));
+    }
+
+    private Usuario buscarUsuario(Long id) {
+        return usuarioRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrada."));
     }
 
     private void atualizarDados(PedidoColeta pedido, PedidoColetaRequestDTO dto) {
         pedido.setPessoa(buscarPessoa(dto.pessoaId()));
+        pedido.setUsuario(buscarUsuario(dto.usuarioId()));
         pedido.setDataDesejada(dto.dataDesejada());
 
         List<PedidoColetaItem> itens = dto.itens().stream()
@@ -147,6 +153,7 @@ public class PedidoColetaService {
         return new PedidoColetaResponseDTO(
                 pedido.getId(),
                 pedido.getPessoa().getId(),
+                pedido.getUsuario().getId(),
                 pedido.getDataDesejada(),
                 pedido.getStatus(),
                 itens

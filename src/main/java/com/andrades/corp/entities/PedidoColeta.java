@@ -18,6 +18,10 @@ public class PedidoColeta {
     @JoinColumn(name = "pessoa_id", nullable = false)
     private Pessoa pessoa;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "usuario_id", nullable = false)
+    private Usuario usuario;
+
     @Column(nullable = false)
     private LocalDate dataDesejada;
 
@@ -31,11 +35,20 @@ public class PedidoColeta {
     public PedidoColeta() {
     }
 
-    public PedidoColeta(Long id, Pessoa pessoa, LocalDate dataDesejada, Status status) {
+    public PedidoColeta(Long id, Pessoa pessoa, Usuario usuario, LocalDate dataDesejada, Status status) {
         this.id = id;
         this.pessoa = pessoa;
+        this.usuario = usuario;
         this.dataDesejada = dataDesejada;
         this.status = status;
+    }
+
+    public Usuario getUsuario() {
+        return usuario;
+    }
+
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
     }
 
     public Long getId() {

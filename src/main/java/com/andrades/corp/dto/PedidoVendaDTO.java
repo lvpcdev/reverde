@@ -18,6 +18,9 @@ public final class PedidoVendaDTO {
             @NotNull(message = "A pessoa é obrigatória.")
             Long pessoaId,
 
+            @NotNull(message = "O usuário é obrigatório.")
+            Long usuarioId,
+
             @NotNull(message = "O status é obrigatório.")
             Status status,
 
@@ -43,6 +46,7 @@ public final class PedidoVendaDTO {
     public record PedidoVendaResponseDTO(
             Long id,
             Long pessoaId,
+            Long usuarioId,
             LocalDateTime dataCriacao,
             Status status,
             List<PedidoVendaItemResponseDTO> itens,

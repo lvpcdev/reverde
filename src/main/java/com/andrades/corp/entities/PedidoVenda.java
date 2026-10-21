@@ -18,6 +18,10 @@ public class PedidoVenda {
     @JoinColumn(name = "pessoa_id", nullable = false)
     private Pessoa pessoa;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "usuario_id", nullable = false)
+    private Usuario usuario;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime dataCriacao;
 
@@ -34,9 +38,10 @@ public class PedidoVenda {
     public PedidoVenda() {
     }
 
-    public PedidoVenda(Long id, Pessoa pessoa, LocalDateTime dataCriacao, Status status,  BigDecimal valorTotal) {
+    public PedidoVenda(Long id, Pessoa pessoa, Usuario usuario, LocalDateTime dataCriacao, Status status, BigDecimal valorTotal) {
         this.id = id;
         this.pessoa = pessoa;
+        this.usuario = usuario;
         this.dataCriacao = dataCriacao;
         this.status = status;
         this.valorTotal = valorTotal;
@@ -56,6 +61,14 @@ public class PedidoVenda {
 
     public void setPessoa(Pessoa pessoa) {
         this.pessoa = pessoa;
+    }
+
+    public Usuario getUsuario() {
+        return usuario;
+    }
+
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
     }
 
     public LocalDateTime getDataCriacao() {
