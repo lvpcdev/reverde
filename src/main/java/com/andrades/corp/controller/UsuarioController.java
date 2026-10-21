@@ -24,18 +24,18 @@ public class UsuarioController {
         return usuarioService.cadastrarUsuario(dto);
     }
 
-    @PutMapping("/{codigo}")
+    @PutMapping("/{id}")
     public UsuarioResponseDTO atualizarUsuario(@Valid @RequestBody UsuarioRequestDTO dto, @PathVariable Long codigo) {
         return usuarioService.atualizarUsuario(dto, codigo);
     }
 
-    @DeleteMapping("/{codigo}")
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletarUsuario(@PathVariable Long codigo) {
         usuarioService.removerUsuario(codigo);
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/{codigo}")
+    @GetMapping("/{id}")
     public UsuarioResponseDTO buscarUsuarioPorCodigo(@PathVariable Long codigo) {
         return usuarioService.buscarUsuarioPorCodigo(codigo);
     }
