@@ -14,8 +14,9 @@ public class PedidoVenda {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
-    private Long clienteId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "pessoa_id", nullable = false)
+    private Pessoa pessoa;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime dataCriacao;
@@ -33,9 +34,9 @@ public class PedidoVenda {
     public PedidoVenda() {
     }
 
-    public PedidoVenda(Long id, Long clienteId, LocalDateTime dataCriacao, Status status, BigDecimal valorTotal) {
+    public PedidoVenda(Long id, Pessoa pessoa, LocalDateTime dataCriacao, Status status,  BigDecimal valorTotal) {
         this.id = id;
-        this.clienteId = clienteId;
+        this.pessoa = pessoa;
         this.dataCriacao = dataCriacao;
         this.status = status;
         this.valorTotal = valorTotal;
@@ -49,12 +50,12 @@ public class PedidoVenda {
         this.id = id;
     }
 
-    public Long getClienteId() {
-        return clienteId;
+    public Pessoa getPessoa() {
+        return pessoa;
     }
 
-    public void setClienteId(Long clienteId) {
-        this.clienteId = clienteId;
+    public void setPessoa(Pessoa pessoa) {
+        this.pessoa = pessoa;
     }
 
     public LocalDateTime getDataCriacao() {

@@ -4,6 +4,7 @@ import com.andrades.corp.dto.PedidoVendaDTO.*;
 import com.andrades.corp.entities.*;
 import com.andrades.corp.entities.PedidoVenda.Status;
 import com.andrades.corp.repository.PedidoVendaRepository;
+import com.andrades.corp.repository.PessoaRepository;
 import com.andrades.corp.repository.ResiduoRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -19,10 +20,12 @@ public class PedidoVendaService {
 
     private final PedidoVendaRepository pedidoVendaRepository;
     private final ResiduoRepository residuoRepository;
+    private final PessoaRepository pessoaRepository;
 
-    public PedidoVendaService(PedidoVendaRepository pedidoVendaRepository, ResiduoRepository residuoRepository) {
+    public PedidoVendaService(PedidoVendaRepository pedidoVendaRepository, ResiduoRepository residuoRepository, PessoaRepository pessoaRepository) {
         this.pedidoVendaRepository = pedidoVendaRepository;
         this.residuoRepository = residuoRepository;
+        this.pessoaRepository = pessoaRepository;
     }
 
     @Transactional
@@ -68,7 +71,7 @@ public class PedidoVendaService {
         PedidoVenda pedido = buscarPedido(id);
         Map<Long, Integer> efeitoAtual = calcularEfeito(pedido);
         aplicarDiferenca(efeitoAtual, Map.of());
-        pedidoVendaRepository.delete(buscarPedido(id));
+        pedidoVendaRepository.delete(pedido);
     }
 
 
@@ -82,8 +85,13 @@ public class PedidoVendaService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Resíduo não encontrado."));
     }
 
+    private Pessoa buscarPessoa(Long id) {
+        return pessoaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pessoa não encontrada."));
+    }
+
     private void atualizarDados(PedidoVenda pedido, PedidoVendaRequestDTO dto) {
-        pedido.setClienteId(dto.clienteId());
+        pedido.setPessoa(buscarPessoa(dto.pessoaId()));
 
         List<PedidoVendaItem> itens = dto.itens().stream()
                 .map(this::criarItem)
@@ -145,7 +153,7 @@ public class PedidoVendaService {
 
         return new PedidoVendaResponseDTO(
                 pedido.getId(),
-                pedido.getClienteId(),
+                pedido.getPessoa().getId(),
                 pedido.getDataCriacao(),
                 pedido.getStatus(),
                 itens,

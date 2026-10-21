@@ -1,15 +1,6 @@
 package com.andrades.corp.entities;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -23,13 +14,9 @@ public class PedidoColeta {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
-    private String nomeSolicitante;
-
-    private String telefone;
-
-    @Column(nullable = false)
-    private String endereco;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "pessoa_id", nullable = false)
+    private Pessoa pessoa;
 
     @Column(nullable = false)
     private LocalDate dataDesejada;
@@ -41,6 +28,16 @@ public class PedidoColeta {
     @OneToMany(mappedBy = "pedidoColeta", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PedidoColetaItem> itens = new ArrayList<>();
 
+    public PedidoColeta() {
+    }
+
+    public PedidoColeta(Long id, Pessoa pessoa, LocalDate dataDesejada, Status status) {
+        this.id = id;
+        this.pessoa = pessoa;
+        this.dataDesejada = dataDesejada;
+        this.status = status;
+    }
+
     public Long getId() {
         return id;
     }
@@ -49,28 +46,12 @@ public class PedidoColeta {
         this.id = id;
     }
 
-    public String getNomeSolicitante() {
-        return nomeSolicitante;
+    public Pessoa getPessoa() {
+        return pessoa;
     }
 
-    public void setNomeSolicitante(String nomeSolicitante) {
-        this.nomeSolicitante = nomeSolicitante;
-    }
-
-    public String getTelefone() {
-        return telefone;
-    }
-
-    public void setTelefone(String telefone) {
-        this.telefone = telefone;
-    }
-
-    public String getEndereco() {
-        return endereco;
-    }
-
-    public void setEndereco(String endereco) {
-        this.endereco = endereco;
+    public void setPessoa(Pessoa pessoa) {
+        this.pessoa = pessoa;
     }
 
     public LocalDate getDataDesejada() {

@@ -13,13 +13,8 @@ import java.util.List;
 public final class PedidoColetaDTO {
 
     public record PedidoColetaRequestDTO(
-            @NotBlank(message = "O nome do solicitante é obrigatório.")
-            String nomeSolicitante,
-
-            String telefone,
-
-            @NotBlank(message = "O endereço é obrigatório.")
-            String endereco,
+            @NotNull(message = "A pessoa é obrigatória.")
+            Long pessoaId,
 
             @NotNull(message = "A data desejada é obrigatória.")
             LocalDate dataDesejada,
@@ -42,9 +37,7 @@ public final class PedidoColetaDTO {
 
     public record PedidoColetaResponseDTO(
             Long id,
-            String nomeSolicitante,
-            String telefone,
-            String endereco,
+            Long pessoaId,
             LocalDate dataDesejada,
             Status status,
             List<PedidoColetaItemResponseDTO> itens

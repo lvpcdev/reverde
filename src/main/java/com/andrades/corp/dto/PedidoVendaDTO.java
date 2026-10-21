@@ -15,8 +15,8 @@ import java.util.List;
 public final class PedidoVendaDTO {
 
     public record PedidoVendaRequestDTO(
-            @NotNull(message = "O cliente é obrigatório.")
-            Long clienteId,
+            @NotNull(message = "A pessoa é obrigatória.")
+            Long pessoaId,
 
             @NotNull(message = "O status é obrigatório.")
             Status status,
@@ -42,7 +42,7 @@ public final class PedidoVendaDTO {
 
     public record PedidoVendaResponseDTO(
             Long id,
-            Long clienteId,
+            Long pessoaId,
             LocalDateTime dataCriacao,
             Status status,
             List<PedidoVendaItemResponseDTO> itens,
