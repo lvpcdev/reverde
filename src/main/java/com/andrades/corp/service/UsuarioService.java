@@ -3,6 +3,8 @@ package com.andrades.corp.service;
 import com.andrades.corp.dto.UsuarioDTO.*;
 import com.andrades.corp.entities.Usuario;
 import com.andrades.corp.repository.UsuarioRepository;
+import com.andrades.corp.security.Criptografia;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,21 +15,28 @@ import java.util.List;
 @Service
 public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
+    private final Criptografia criptografia;
+    private final int chave;
 
-    public UsuarioService(UsuarioRepository usuarioRepository) {
+    public UsuarioService(@Value("${app.criptografia.chave}") int chave, Criptografia criptografia, UsuarioRepository usuarioRepository) {
+        this.chave = chave;
+        this.criptografia = criptografia;
         this.usuarioRepository = usuarioRepository;
     }
 
     @Transactional
     public UsuarioResponseDTO criar(UsuarioRequestDTO dto) {
         String cpf = normalizarCpf(dto.cpf());
+
         if (usuarioRepository.existsByCpf(cpf))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe um usuário com este CPF.");
+
         Usuario usuario = new Usuario();
         usuario.setCpf(cpf);
         usuario.setNome(dto.nome());
         usuario.setTelefone(dto.telefone());
-        usuario.setSenha(dto.senha());
+        usuario.setSenha(criptografia.criptografar(dto.senha(),chave));
+
         return toDto(usuarioRepository.save(usuario));
     }
 
@@ -54,7 +63,7 @@ public class UsuarioService {
     private void atualizarDados(Usuario usuario, UsuarioRequestDTO dto, String cpf) {
         usuario.setCpf(cpf);
         usuario.setNome(dto.nome());
-        usuario.setSenha(dto.senha());
+        usuario.setSenha(criptografia.criptografar(dto.senha(),chave));
         usuario.setTelefone(dto.telefone());
     }
 
@@ -67,8 +76,7 @@ public class UsuarioService {
                 usuario.getId(),
                 usuario.getCpf(),
                 usuario.getNome(),
-                usuario.getTelefone(),
-                usuario.getSenha()
+                usuario.getTelefone()
         );
     }
 
