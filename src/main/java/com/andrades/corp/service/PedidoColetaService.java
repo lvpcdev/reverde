@@ -37,7 +37,7 @@ public class PedidoColetaService {
     }
 
     @Transactional(readOnly = true)
-    public List<PedidoColetaResponseDTO> listar() {
+    public List<PedidoColetaResponseDTO> listarTodos() {
         return pedidoColetaRepository.findAll().stream().map(this::toDTO).toList();
     }
 

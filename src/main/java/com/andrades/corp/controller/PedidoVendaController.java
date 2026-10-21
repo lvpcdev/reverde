@@ -28,8 +28,8 @@ public class PedidoVendaController {
 
 
     @GetMapping
-    public List<PedidoVendaResponseDTO> listar() {
-        return pedidoVendaService.listar();
+    public List<PedidoVendaResponseDTO> listarTodos() {
+        return pedidoVendaService.listarTodos();
     }
 
     @GetMapping("/{id}")

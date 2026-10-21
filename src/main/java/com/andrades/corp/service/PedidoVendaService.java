@@ -35,7 +35,7 @@ public class PedidoVendaService {
     }
 
     @Transactional(readOnly = true)
-    public List<PedidoVendaResponseDTO> listar() {
+    public List<PedidoVendaResponseDTO> listarTodos() {
         return pedidoVendaRepository.findAll().stream().map(this::toDTO).toList();
     }
 

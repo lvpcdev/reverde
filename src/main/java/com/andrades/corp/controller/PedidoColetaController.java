@@ -34,8 +34,8 @@ public class PedidoColetaController {
     }
 
     @GetMapping
-    public List<PedidoColetaResponseDTO> listar() {
-        return pedidoColetaService.listar();
+    public List<PedidoColetaResponseDTO> listarTodos() {
+        return pedidoColetaService.listarTodos();
     }
 
     @GetMapping("/{id}")
