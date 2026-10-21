@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
+import java.util.*;
 
 @Service
 public class PedidoColetaService {
@@ -54,30 +54,23 @@ public class PedidoColetaService {
         if (!statusAtual.podeIrPara(dto.status()))
             throw new ResponseStatusException(HttpStatus.CONFLICT, String.format("Não é possível mudar o status de %s para %s.", statusAtual, dto.status()));
 
+        Map<Long, Integer> efeitoAntes = calcularEfeito(pedido);
+
         atualizarDados(pedido, dto);
-        pedido.setStatus(dto.status() == null ? statusAtual : dto.status());
-        aplicarEstoque(pedido, statusAtual, dto.status());
+        pedido.setStatus(dto.status());
+
+        Map<Long, Integer> efeitoDepois = calcularEfeito(pedido);
+
+        aplicarDiferenca(efeitoAntes, efeitoDepois);
         return toDTO(pedidoColetaRepository.save(pedido));
     }
 
     @Transactional
     public void excluir(Long id) {
-        pedidoColetaRepository.delete(buscarPedido(id));
-    }
-
-    private void aplicarEstoque(PedidoColeta pedidoColeta, Status statusAntes, Status statusDepois) {
-        if (!statusAntes.equals(Status.CONCLUIDO) && statusDepois.equals(Status.CONCLUIDO)) {
-            for (PedidoColetaItem item : pedidoColeta.getItens()) {
-                item.getResiduo().adicionarEstoque(item.getQuantidade());
-            }
-            return;
-        }
-
-        if (statusAntes.equals(Status.CONCLUIDO) && statusDepois.equals(Status.CANCELADO)) {
-            for (PedidoColetaItem item : pedidoColeta.getItens()) {
-                item.getResiduo().removerEstoque(item.getQuantidade());
-            }
-        }
+        PedidoColeta pedido = buscarPedido(id);
+        Map<Long, Integer> efeitoAtual = calcularEfeito(pedido);
+        aplicarDiferenca(efeitoAtual, Map.of());
+        pedidoColetaRepository.delete(pedido);
     }
 
     private PedidoColeta buscarPedido(Long id) {
@@ -107,6 +100,32 @@ public class PedidoColetaService {
         item.setResiduo(buscarResiduo(dto.residuoId()));
         item.setQuantidade(dto.quantidade());
         return item;
+    }
+
+    private void aplicarDiferenca(Map<Long, Integer> efeitoAntes, Map<Long, Integer> efeitoDepois) {
+        Set<Long> chaves = new HashSet<>();
+        chaves.addAll(efeitoAntes.keySet());
+        chaves.addAll(efeitoDepois.keySet());
+
+        int diferenca;
+        for (Long chave : chaves) {
+            diferenca = efeitoDepois.getOrDefault(chave, 0) - efeitoAntes.getOrDefault(chave, 0);
+
+            if (diferenca > 0) buscarResiduo(chave).adicionarEstoque(diferenca);
+            if (diferenca < 0) buscarResiduo(chave).removerEstoque(Math.abs(diferenca));
+        }
+    }
+
+    private Map<Long, Integer> calcularEfeito(PedidoColeta pedido) {
+        Map<Long, Integer> dict = new HashMap<>();
+
+        if (!pedido.getStatus().equals(Status.CONCLUIDO)) return dict;
+
+        for (PedidoColetaItem item : pedido.getItens()) {
+            dict.merge(item.getResiduo().getId(), item.getQuantidade(), Integer::sum);
+        }
+
+        return dict;
     }
 
     private PedidoColetaResponseDTO toDTO(PedidoColeta pedido) {
