@@ -39,4 +39,9 @@ public class UsuarioController {
     public List<UsuarioResponseDTO> listarTodos() {
         return usuarioService.listarTodos();
     }
+
+    @PostMapping("/login")
+    public UsuarioResponseDTO autenticar(@Valid @RequestBody LoginRequestDTO dto) {
+        return usuarioService.autenticar(dto);
+    }
 }

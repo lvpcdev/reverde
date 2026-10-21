@@ -6,8 +6,7 @@ import jakarta.validation.constraints.Size;
 import org.hibernate.validator.constraints.br.CPF;
 
 public final class UsuarioDTO {
-    public record UsuarioRequestDTO
-            (
+    public record UsuarioRequestDTO(
             @CPF(message = "O CPF deve ser válido.")
             @NotBlank(message = "O CPF não pode estar em branco.")
             String cpf,
@@ -27,5 +26,13 @@ public final class UsuarioDTO {
             String cpf,
             String nome,
             String telefone
+    ){}
+    public record LoginRequestDTO(
+            @NotBlank(message = "O CPF é obrigatório.")
+            String cpf,
+
+            @NotBlank(message = "A senha é obrigatória.")
+            @Pattern(regexp = "[\\x20-\\x7E]+", message = "A senha só pode ter caracteres sem acento.")
+            String senha
     ){}
 }

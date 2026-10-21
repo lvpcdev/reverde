@@ -35,9 +35,9 @@ public class UsuarioService {
         usuario.setCpf(cpf);
         usuario.setNome(dto.nome());
         usuario.setTelefone(dto.telefone());
-        usuario.setSenha(criptografia.criptografar(dto.senha(),chave));
+        usuario.setSenha(criptografia.criptografar(dto.senha(), chave));
 
-        return toDto(usuarioRepository.save(usuario));
+        return toDTO(usuarioRepository.save(usuario));
     }
 
     @Transactional
@@ -47,23 +47,35 @@ public class UsuarioService {
         if (usuarioRepository.existsByCpfAndIdNot(cpf, id))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe um usuário com este CPF.");
         atualizarDados(usuario, dto, cpf);
-        return toDto(usuarioRepository.save(usuario));
+        return toDTO(usuarioRepository.save(usuario));
     }
 
     @Transactional(readOnly = true)
     public UsuarioResponseDTO buscarPorId(Long id) {
-        return toDto(buscarUsuario(id));
+        return toDTO(buscarUsuario(id));
     }
 
     @Transactional(readOnly = true)
     public List<UsuarioResponseDTO> listarTodos() {
-        return usuarioRepository.findAll().stream().map(this::toDto).toList();
+        return usuarioRepository.findAll().stream().map(this::toDTO).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public UsuarioResponseDTO autenticar(LoginRequestDTO dto) {
+        String cpf = normalizarCpf(dto.cpf());
+        Usuario usuario = usuarioRepository.findByCpf(cpf).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "CPF ou senha inválidos."));
+
+
+        if (!usuario.getSenha().equals(criptografia.criptografar(dto.senha(), chave)))
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "CPF ou senha inválidos.");
+
+        return toDTO(usuario);
     }
 
     private void atualizarDados(Usuario usuario, UsuarioRequestDTO dto, String cpf) {
         usuario.setCpf(cpf);
         usuario.setNome(dto.nome());
-        usuario.setSenha(criptografia.criptografar(dto.senha(),chave));
+        usuario.setSenha(criptografia.criptografar(dto.senha(), chave));
         usuario.setTelefone(dto.telefone());
     }
 
@@ -71,7 +83,7 @@ public class UsuarioService {
         return usuarioRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado."));
     }
 
-    private UsuarioResponseDTO toDto(Usuario usuario) {
+    private UsuarioResponseDTO toDTO(Usuario usuario) {
         return new UsuarioResponseDTO(
                 usuario.getId(),
                 usuario.getCpf(),
@@ -81,7 +93,7 @@ public class UsuarioService {
     }
 
     private String normalizarCpf(String cpf) {
-       return cpf.replaceAll("\\D", "");
+        return cpf.replaceAll("\\D", "");
     }
 
 }
