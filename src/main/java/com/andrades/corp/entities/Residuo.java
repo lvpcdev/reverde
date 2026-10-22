@@ -1,33 +1,39 @@
 package com.andrades.corp.entities;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @Entity
 @Table(name = "residuo_eletronico")
 public class Residuo {
 
     @Id
-    private Long codigo;
-    private String nome;
-    private Integer quantidade;
+    private Long id;
 
-    public Residuo(Long codigo, String nome, Integer quantidade) {
-        this.codigo = codigo;
+    @Column(nullable = false)
+    private String nome;
+
+    @Column(nullable = false)
+    private Integer quantidade = 0;
+
+    public Residuo(Long id, String nome) {
+        this.id = id;
         this.nome = nome;
-        this.quantidade = quantidade;
     }
 
     public Residuo() {
     }
 
-    public Long getCodigo() {
-        return codigo;
+    public Long getId() {
+        return id;
     }
 
-    public void setCodigo(Long codigo) {
-        this.codigo = codigo;
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getNome() {
@@ -42,7 +48,20 @@ public class Residuo {
         return quantidade;
     }
 
-    public void setQuantidade(Integer quantidade) {
-        this.quantidade = quantidade;
+    public void adicionarEstoque(Integer quantidade) {
+        if (quantidade <= 0)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A quantidade deve ser maior que zero.");
+
+        this.quantidade += quantidade;
+    }
+
+    public void removerEstoque(Integer quantidade) {
+        if (quantidade <= 0)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A quantidade deve ser maior que zero.");
+
+        if (quantidade > this.quantidade)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, String.format("Estoque insuficiente de %s: disponível %d, solicitado %d.", nome, this.quantidade, quantidade));
+
+        this.quantidade -= quantidade;
     }
 }

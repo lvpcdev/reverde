@@ -5,8 +5,10 @@ import com.andrades.corp.dto.ResiduoDTO.ResiduoRequestDTO;
 import com.andrades.corp.dto.ResiduoDTO.ResiduoResponseDTO;
 import com.andrades.corp.service.ResiduoService;
 import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.List;
 
 @RestController
@@ -19,12 +21,24 @@ public class ResiduoController {
     }
 
     @PostMapping
-    public ResiduoResponseDTO cadastrarResiduo(@Valid @RequestBody ResiduoRequestDTO dto, @RequestParam Integer categoriaId) {
-        return residuoService.cadastrarResiduo(dto, categoriaId);
+    public ResponseEntity<ResiduoResponseDTO> criar(@Valid @RequestBody ResiduoRequestDTO dto, @RequestParam Integer categoriaId) {
+        ResiduoResponseDTO residuo = residuoService.criar(dto, categoriaId);
+        return ResponseEntity.created(URI.create("/residuos/" + residuo.id())).body(residuo);
     }
 
-    @GetMapping()
-    public List<ResiduoResponseDTO> listarPorCategoria(@RequestParam Integer categoriaId) {
+    @GetMapping("/{id}")
+    public ResiduoResponseDTO buscarPorId(@PathVariable Long id) {
+        return residuoService.buscarPorId(id);
+    }
+
+    @GetMapping
+    public List<ResiduoResponseDTO> listarTodos(@RequestParam(required = false) Integer categoriaId) {
+        if (categoriaId == null) return residuoService.listarTodos();
         return residuoService.listarPorCategoria(categoriaId);
+    }
+
+    @PutMapping("/{id}")
+    public ResiduoResponseDTO atualizar(@PathVariable Long id, @Valid @RequestBody ResiduoRequestDTO dto) {
+        return residuoService.atualizar(id, dto);
     }
 }

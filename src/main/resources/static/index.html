@@ -3,57 +3,584 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Resíduos eletrônicos</title>
+    <meta name="color-scheme" content="light dark">
+    <title>Resíduos Eletrônicos</title>
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/app.js" defer></script>
 </head>
 <body>
-<header class="topo">
-    <h1>Resíduos eletrônicos</h1>
-    <p>Cadastre itens para descarte e consulte o que já foi registrado em cada categoria.</p>
+<a class="pular" id="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="cabecalho">
+    <div class="marca">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+            <rect class="logo-fundo" x="1" y="1" width="30" height="30" rx="8"/>
+            <rect class="logo-traco" x="10" y="10" width="12" height="12" rx="2"/>
+            <path class="logo-traco" d="M13 5.5v4.5M19 5.5v4.5M13 22v4.5M19 22v4.5M5.5 13H10M5.5 19H10M22 13h4.5M22 19h4.5"/>
+            <path class="logo-folha" d="M13.2 18.8c0-3.3 2.3-5.6 5.6-5.6 0 3.3-2.3 5.6-5.6 5.6z"/>
+        </svg>
+        <span class="marca-textos">
+      <span class="marca-nome">Resíduos Eletrônicos</span>
+      <span class="marca-descricao">Controle de estoque e pedidos</span>
+    </span>
+    </div>
+    <div class="cabecalho-acoes">
+    <span class="usuario-area" id="usuario-area" hidden>
+      <span class="avatar avatar-usuario" id="usuario-avatar" aria-hidden="true"></span>
+      <span class="usuario-textos">
+        <span class="sr-only">Usuário conectado: </span>
+        <span class="usuario-nome" id="usuario-nome"></span>
+      </span>
+    </span>
+        <button type="button" class="botao botao-cabecalho" id="botao-tema">Tema escuro</button>
+        <button type="button" class="botao botao-cabecalho" id="botao-sair" hidden>
+            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>
+            <span>Sair</span>
+        </button>
+    </div>
 </header>
 
-<main class="layout">
-    <section class="painel" aria-labelledby="titulo-cadastro">
-        <h2 id="titulo-cadastro">Cadastrar item</h2>
+<main class="acesso" id="acesso" tabindex="-1" hidden>
+    <div class="acesso-moldura">
+        <section class="acesso-marca" aria-labelledby="acesso-marca-titulo">
+            <svg class="logo logo-grande" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                <rect class="logo-fundo" x="1" y="1" width="30" height="30" rx="8"/>
+                <rect class="logo-traco" x="10" y="10" width="12" height="12" rx="2"/>
+                <path class="logo-traco" d="M13 5.5v4.5M19 5.5v4.5M13 22v4.5M19 22v4.5M5.5 13H10M5.5 19H10M22 13h4.5M22 19h4.5"/>
+                <path class="logo-folha" d="M13.2 18.8c0-3.3 2.3-5.6 5.6-5.6 0 3.3-2.3 5.6-5.6 5.6z"/>
+            </svg>
+            <h2 class="acesso-marca-titulo" id="acesso-marca-titulo">Gestão de lixo eletrônico</h2>
+            <p class="acesso-marca-texto">Cadastre pessoas e resíduos, registre coletas e vendas e acompanhe o estoque de cada categoria.</p>
+            <ul class="acesso-lista">
+                <li><span class="ponto" data-cat="0"></span>Coletas concluídas aumentam o estoque</li>
+                <li><span class="ponto" data-cat="2"></span>Vendas entregues reduzem o estoque</li>
+                <li><span class="ponto" data-cat="4"></span>Cinco categorias de resíduos</li>
+            </ul>
+        </section>
 
-        <form id="form-residuo" novalidate>
-            <label for="categoria">Categoria</label>
-            <select id="categoria" name="categoriaId" required>
-                <option value="" disabled selected>Escolha uma categoria</option>
-                <option value="0">Computadores e notebooks</option>
-                <option value="1">Celulares e tablets</option>
-                <option value="2">Cabos e periféricos</option>
-                <option value="3">Baterias e pilhas</option>
-                <option value="4">Outros eletrônicos</option>
-            </select>
+        <div class="acesso-caixa">
+            <div id="bloco-login">
+                <h1 id="titulo-login" tabindex="-1">Entrar</h1>
+                <p class="acesso-texto">Informe seu CPF e senha para acessar o sistema.</p>
+                <form id="form-login" novalidate>
+                    <p class="erro-form" role="alert" hidden></p>
+                    <div class="campo">
+                        <label for="login-cpf">CPF</label>
+                        <input id="login-cpf" name="cpf" type="text" inputmode="numeric" autocomplete="username" maxlength="14" placeholder="000.000.000-00">
+                    </div>
+                    <div class="campo">
+                        <label for="login-senha">Senha</label>
+                        <input id="login-senha" name="senha" type="password" autocomplete="current-password" maxlength="50">
+                    </div>
+                    <button type="submit" class="botao botao-primario botao-largo">Entrar</button>
+                </form>
+                <p class="acesso-alternar">Ainda não tem conta? <button type="button" class="link" id="ir-cadastro">Criar conta</button></p>
+            </div>
 
-            <label for="nome">Nome</label>
-            <input id="nome" name="nome" type="text" placeholder="Ex.: Notebook Dell Inspiron" required>
-
-            <label for="quantidade">Quantidade</label>
-            <input id="quantidade" name="quantidade" type="number" min="1" value="1">
-
-            <button type="submit">Salvar item</button>
-            <p id="msg-form" class="mensagem" role="status"></p>
-        </form>
-    </section>
-
-    <section class="painel" aria-labelledby="titulo-lista">
-        <h2 id="titulo-lista">Itens cadastrados</h2>
-
-        <nav id="abas" class="abas" aria-label="Categorias">
-            <button type="button" data-id="0" class="ativa">Computadores e notebooks</button>
-            <button type="button" data-id="1">Celulares e tablets</button>
-            <button type="button" data-id="2">Cabos e periféricos</button>
-            <button type="button" data-id="3">Baterias e pilhas</button>
-            <button type="button" data-id="4">Outros eletrônicos</button>
-        </nav>
-
-        <ul id="lista" class="lista"></ul>
-        <p id="msg-lista" class="mensagem" role="status"></p>
-    </section>
+            <div id="bloco-cadastro" hidden>
+                <h1 id="titulo-cadastro" tabindex="-1">Criar conta</h1>
+                <p class="acesso-texto">Preencha os dados para cadastrar um novo usuário.</p>
+                <form id="form-cadastro" novalidate>
+                    <p class="erro-form" role="alert" hidden></p>
+                    <div class="campo">
+                        <label for="cad-cpf">CPF</label>
+                        <input id="cad-cpf" name="cpf" type="text" inputmode="numeric" autocomplete="username" maxlength="14" placeholder="000.000.000-00">
+                    </div>
+                    <div class="campo">
+                        <label for="cad-nome">Nome</label>
+                        <input id="cad-nome" name="nome" type="text" autocomplete="name" maxlength="150">
+                    </div>
+                    <div class="campo">
+                        <label for="cad-telefone">Telefone</label>
+                        <input id="cad-telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" placeholder="(00) 00000-0000">
+                    </div>
+                    <div class="campo">
+                        <label for="cad-senha">Senha</label>
+                        <input id="cad-senha" name="senha" type="password" autocomplete="new-password" maxlength="50" aria-describedby="cad-senha-dica">
+                        <p class="dica" id="cad-senha-dica">De 6 a 50 caracteres, sem acentos.</p>
+                    </div>
+                    <div class="campo">
+                        <label for="cad-confirmar">Confirmar senha</label>
+                        <input id="cad-confirmar" name="confirmar" type="password" autocomplete="new-password" maxlength="50">
+                    </div>
+                    <button type="submit" class="botao botao-primario botao-largo">Criar conta</button>
+                </form>
+                <p class="acesso-alternar">Já tem conta? <button type="button" class="link" id="ir-login">Entrar</button></p>
+            </div>
+        </div>
+    </div>
 </main>
 
-<script src="js/app.js"></script>
+<div class="aplicacao" id="aplicacao" hidden>
+    <nav class="navegacao" aria-label="Navegação principal">
+        <p class="navegacao-titulo">Menu</p>
+        <ul>
+            <li>
+                <a href="#painel" data-tela="painel">
+                    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                    <span>Painel</span>
+                </a>
+            </li>
+            <li>
+                <a href="#residuos" data-tela="residuos">
+                    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></svg>
+                    <span>Resíduos</span>
+                </a>
+            </li>
+            <li>
+                <a href="#pessoas" data-tela="pessoas">
+                    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg>
+                    <span>Pessoas</span>
+                </a>
+            </li>
+            <li>
+                <a href="#coletas" data-tela="coletas">
+                    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+                    <span>Pedidos de coleta</span>
+                </a>
+            </li>
+            <li>
+                <a href="#vendas" data-tela="vendas">
+                    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
+                    <span>Pedidos de venda</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="conteudo" id="conteudo" tabindex="-1">
+        <section class="tela" id="tela-painel" data-tela="painel" aria-labelledby="titulo-painel" hidden>
+            <div class="tela-topo">
+                <div class="tela-titulo">
+                    <h1 id="titulo-painel" tabindex="-1">Painel</h1>
+                    <p class="tela-descricao" id="painel-saudacao">Resumo do estoque e dos pedidos.</p>
+                </div>
+                <button type="button" class="botao" id="atualizar-dados">
+                    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+                    <span class="botao-texto">Atualizar dados</span>
+                </button>
+            </div>
+            <dl class="indicadores" id="painel-indicadores"></dl>
+            <div class="painel-grade">
+                <section class="painel-bloco" aria-labelledby="titulo-estoque-categoria">
+                    <h2 id="titulo-estoque-categoria">Estoque por categoria</h2>
+                    <div class="tabela-rolagem">
+                        <table class="tabela">
+                            <thead>
+                            <tr>
+                                <th scope="col">Categoria</th>
+                                <th scope="col" class="num">Resíduos</th>
+                                <th scope="col" class="num">Itens</th>
+                                <th scope="col" class="col-barra">Participação</th>
+                            </tr>
+                            </thead>
+                            <tbody id="painel-estoque"></tbody>
+                            <tfoot id="painel-estoque-total"></tfoot>
+                        </table>
+                    </div>
+                </section>
+                <section class="painel-bloco" aria-labelledby="titulo-maiores">
+                    <h2 id="titulo-maiores">Maiores estoques</h2>
+                    <div class="tabela-rolagem">
+                        <table class="tabela">
+                            <thead>
+                            <tr>
+                                <th scope="col">Resíduo</th>
+                                <th scope="col" class="num">Itens</th>
+                            </tr>
+                            </thead>
+                            <tbody id="painel-maiores"></tbody>
+                        </table>
+                    </div>
+                </section>
+                <section class="painel-bloco" aria-labelledby="titulo-coleta-status">
+                    <h2 id="titulo-coleta-status">Pedidos de coleta por status</h2>
+                    <div class="tabela-rolagem">
+                        <table class="tabela">
+                            <thead>
+                            <tr>
+                                <th scope="col">Status</th>
+                                <th scope="col" class="num">Pedidos</th>
+                                <th scope="col" class="col-barra">Proporção</th>
+                            </tr>
+                            </thead>
+                            <tbody id="painel-coleta"></tbody>
+                            <tfoot id="painel-coleta-total"></tfoot>
+                        </table>
+                    </div>
+                </section>
+                <section class="painel-bloco" aria-labelledby="titulo-venda-status">
+                    <h2 id="titulo-venda-status">Pedidos de venda por status</h2>
+                    <div class="tabela-rolagem">
+                        <table class="tabela">
+                            <thead>
+                            <tr>
+                                <th scope="col">Status</th>
+                                <th scope="col" class="num">Pedidos</th>
+                                <th scope="col" class="num">Valor</th>
+                            </tr>
+                            </thead>
+                            <tbody id="painel-venda"></tbody>
+                            <tfoot id="painel-venda-total"></tfoot>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <section class="tela" id="tela-residuos" data-tela="residuos" aria-labelledby="titulo-residuos" hidden>
+            <div class="tela-topo">
+                <div class="tela-titulo">
+                    <h1 id="titulo-residuos" tabindex="-1">Resíduos</h1>
+                    <p class="tela-descricao">Itens do estoque, organizados por categoria.</p>
+                </div>
+                <button type="button" class="botao botao-primario" id="novo-residuo">
+                    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+                    <span class="botao-texto">Novo resíduo</span>
+                </button>
+            </div>
+            <div class="abas" role="tablist" aria-label="Categorias de resíduos" id="abas-residuos"></div>
+            <div role="tabpanel" id="painel-residuos" aria-labelledby="aba-residuos-todas">
+                <div class="filtros">
+                    <div class="campo campo-busca">
+                        <label for="busca-residuos">Buscar por nome</label>
+                        <div class="busca">
+                            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                            <input type="search" id="busca-residuos" autocomplete="off" placeholder="Nome do resíduo">
+                        </div>
+                    </div>
+                    <p class="contagem" id="contagem-residuos"></p>
+                </div>
+                <div class="tabela-rolagem">
+                    <table class="tabela">
+                        <caption class="sr-only">Resíduos em estoque</caption>
+                        <thead>
+                        <tr>
+                            <th scope="col" class="num">Código</th>
+                            <th scope="col">Nome</th>
+                            <th scope="col">Categoria</th>
+                            <th scope="col" class="num">Estoque</th>
+                            <th scope="col" class="col-acoes"><span class="sr-only">Ações</span></th>
+                        </tr>
+                        </thead>
+                        <tbody id="lista-residuos"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="tela" id="tela-pessoas" data-tela="pessoas" aria-labelledby="titulo-pessoas" hidden>
+            <div class="tela-topo">
+                <div class="tela-titulo">
+                    <h1 id="titulo-pessoas" tabindex="-1">Pessoas</h1>
+                    <p class="tela-descricao">Quem entrega ou compra resíduos: pessoas físicas e empresas.</p>
+                </div>
+                <button type="button" class="botao botao-primario" id="nova-pessoa">
+                    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+                    <span class="botao-texto">Nova pessoa física</span>
+                </button>
+            </div>
+            <div class="abas" role="tablist" aria-label="Tipo de pessoa" id="abas-pessoas">
+                <button type="button" class="aba" role="tab" id="aba-pessoas-fisica" data-valor="fisica" aria-controls="painel-pessoas" aria-selected="true"><span class="aba-rotulo">Pessoa física</span><span class="aba-contagem" id="contagem-aba-fisica"></span></button>
+                <button type="button" class="aba" role="tab" id="aba-pessoas-juridica" data-valor="juridica" aria-controls="painel-pessoas" aria-selected="false" tabindex="-1"><span class="aba-rotulo">Pessoa jurídica</span><span class="aba-contagem" id="contagem-aba-juridica"></span></button>
+            </div>
+            <div role="tabpanel" id="painel-pessoas" aria-labelledby="aba-pessoas-fisica">
+                <div class="filtros">
+                    <div class="campo campo-busca">
+                        <label for="busca-pessoas">Buscar por nome ou documento</label>
+                        <div class="busca">
+                            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                            <input type="search" id="busca-pessoas" autocomplete="off" placeholder="Nome, CPF ou CNPJ">
+                        </div>
+                    </div>
+                    <p class="contagem" id="contagem-pessoas"></p>
+                </div>
+                <div class="tabela-rolagem" id="tabela-fisica">
+                    <table class="tabela">
+                        <caption class="sr-only">Pessoas físicas</caption>
+                        <thead>
+                        <tr>
+                            <th scope="col" class="num">Código</th>
+                            <th scope="col">Nome</th>
+                            <th scope="col">CPF</th>
+                            <th scope="col">Telefone</th>
+                            <th scope="col">Endereço</th>
+                            <th scope="col">Nascimento</th>
+                            <th scope="col" class="col-acoes"><span class="sr-only">Ações</span></th>
+                        </tr>
+                        </thead>
+                        <tbody id="lista-fisica"></tbody>
+                    </table>
+                </div>
+                <div class="tabela-rolagem" id="tabela-juridica" hidden>
+                    <table class="tabela">
+                        <caption class="sr-only">Pessoas jurídicas</caption>
+                        <thead>
+                        <tr>
+                            <th scope="col" class="num">Código</th>
+                            <th scope="col">Nome</th>
+                            <th scope="col">Razão social</th>
+                            <th scope="col">CNPJ</th>
+                            <th scope="col">Telefone</th>
+                            <th scope="col">Endereço</th>
+                            <th scope="col" class="col-acoes"><span class="sr-only">Ações</span></th>
+                        </tr>
+                        </thead>
+                        <tbody id="lista-juridica"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="tela" id="tela-coletas" data-tela="coletas" aria-labelledby="titulo-coletas" hidden>
+            <div class="tela-topo">
+                <div class="tela-titulo">
+                    <h1 id="titulo-coletas" tabindex="-1">Pedidos de coleta</h1>
+                    <p class="tela-descricao">Resíduos recebidos. O estoque aumenta quando a coleta é concluída.</p>
+                </div>
+                <button type="button" class="botao botao-primario" id="novo-coleta">
+                    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+                    <span class="botao-texto">Novo pedido de coleta</span>
+                </button>
+            </div>
+            <div class="filtros">
+                <div class="campo campo-chips">
+                    <span class="rotulo" id="rotulo-status-coleta">Status</span>
+                    <div class="chips" role="group" aria-labelledby="rotulo-status-coleta" id="filtro-status-coleta"></div>
+                </div>
+                <div class="campo campo-busca">
+                    <label for="busca-coleta">Buscar por pessoa ou número</label>
+                    <div class="busca">
+                        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                        <input type="search" id="busca-coleta" autocomplete="off" placeholder="Nome ou nº do pedido">
+                    </div>
+                </div>
+                <p class="contagem" id="contagem-coleta"></p>
+            </div>
+            <div class="tabela-rolagem">
+                <table class="tabela">
+                    <caption class="sr-only">Pedidos de coleta</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col" class="num">Nº</th>
+                        <th scope="col">Pessoa</th>
+                        <th scope="col">Data desejada</th>
+                        <th scope="col">Itens</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Registrado por</th>
+                        <th scope="col" class="col-acoes"><span class="sr-only">Ações</span></th>
+                    </tr>
+                    </thead>
+                    <tbody id="lista-coleta"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="tela" id="tela-vendas" data-tela="vendas" aria-labelledby="titulo-vendas" hidden>
+            <div class="tela-topo">
+                <div class="tela-titulo">
+                    <h1 id="titulo-vendas" tabindex="-1">Pedidos de venda</h1>
+                    <p class="tela-descricao">Resíduos vendidos. O estoque diminui quando a venda é entregue.</p>
+                </div>
+                <button type="button" class="botao botao-primario" id="novo-venda">
+                    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+                    <span class="botao-texto">Novo pedido de venda</span>
+                </button>
+            </div>
+            <div class="filtros">
+                <div class="campo campo-chips">
+                    <span class="rotulo" id="rotulo-status-venda">Status</span>
+                    <div class="chips" role="group" aria-labelledby="rotulo-status-venda" id="filtro-status-venda"></div>
+                </div>
+                <div class="campo campo-busca">
+                    <label for="busca-venda">Buscar por pessoa ou número</label>
+                    <div class="busca">
+                        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                        <input type="search" id="busca-venda" autocomplete="off" placeholder="Nome ou nº do pedido">
+                    </div>
+                </div>
+                <p class="contagem" id="contagem-venda"></p>
+            </div>
+            <div class="tabela-rolagem">
+                <table class="tabela">
+                    <caption class="sr-only">Pedidos de venda</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col" class="num">Nº</th>
+                        <th scope="col">Pessoa</th>
+                        <th scope="col">Criado em</th>
+                        <th scope="col">Itens</th>
+                        <th scope="col" class="num">Total</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Registrado por</th>
+                        <th scope="col" class="col-acoes"><span class="sr-only">Ações</span></th>
+                    </tr>
+                    </thead>
+                    <tbody id="lista-venda"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+<dialog class="dialogo" id="dialogo-residuo" aria-labelledby="titulo-dialogo-residuo">
+    <form id="form-residuo" novalidate>
+        <div class="dialogo-cabecalho">
+            <h2 id="titulo-dialogo-residuo">Novo resíduo</h2>
+        </div>
+        <div class="dialogo-corpo">
+            <p class="erro-form" role="alert" hidden></p>
+            <div class="campo">
+                <label for="residuo-nome">Nome</label>
+                <input id="residuo-nome" type="text" maxlength="150" autocomplete="off">
+            </div>
+            <div class="campo">
+                <label for="residuo-categoria">Categoria</label>
+                <select id="residuo-categoria" aria-describedby="residuo-categoria-dica"></select>
+                <p class="dica" id="residuo-categoria-dica">A categoria não pode ser alterada depois do cadastro.</p>
+            </div>
+            <p class="nota">O estoque começa em zero e só muda por meio de pedidos.</p>
+        </div>
+        <div class="dialogo-rodape">
+            <button type="button" class="botao" data-fechar>Cancelar</button>
+            <button type="submit" class="botao botao-primario">Salvar</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="dialogo" id="dialogo-pessoa" aria-labelledby="titulo-dialogo-pessoa">
+    <form id="form-pessoa" novalidate>
+        <div class="dialogo-cabecalho">
+            <h2 id="titulo-dialogo-pessoa">Nova pessoa</h2>
+        </div>
+        <div class="dialogo-corpo">
+            <p class="erro-form" role="alert" hidden></p>
+            <div class="grade-campos">
+                <div class="campo campo-largo">
+                    <label for="pessoa-nome">Nome</label>
+                    <input id="pessoa-nome" type="text" maxlength="150" autocomplete="off">
+                </div>
+                <div class="campo">
+                    <label for="pessoa-telefone">Telefone</label>
+                    <input id="pessoa-telefone" type="tel" inputmode="tel" maxlength="15" placeholder="(00) 00000-0000" autocomplete="off">
+                </div>
+                <div class="campo grupo-fisica">
+                    <label for="pessoa-cpf">CPF</label>
+                    <input id="pessoa-cpf" type="text" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off">
+                </div>
+                <div class="campo grupo-juridica">
+                    <label for="pessoa-cnpj">CNPJ</label>
+                    <input id="pessoa-cnpj" type="text" maxlength="18" placeholder="00.000.000/0000-00" autocapitalize="characters" autocomplete="off" aria-describedby="pessoa-cnpj-dica">
+                    <p class="dica" id="pessoa-cnpj-dica">Aceita CNPJ numérico ou alfanumérico.</p>
+                </div>
+                <div class="campo campo-largo">
+                    <label for="pessoa-endereco">Endereço</label>
+                    <input id="pessoa-endereco" type="text" maxlength="255" autocomplete="off">
+                </div>
+                <div class="campo grupo-fisica">
+                    <label for="pessoa-nascimento">Data de nascimento <span class="opcional">(opcional)</span></label>
+                    <input id="pessoa-nascimento" type="date">
+                </div>
+                <div class="campo campo-largo grupo-juridica">
+                    <label for="pessoa-razao">Razão social</label>
+                    <input id="pessoa-razao" type="text" maxlength="255" autocomplete="off">
+                </div>
+            </div>
+        </div>
+        <div class="dialogo-rodape">
+            <button type="button" class="botao" data-fechar>Cancelar</button>
+            <button type="submit" class="botao botao-primario">Salvar</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="dialogo dialogo-largo" id="dialogo-pedido" aria-labelledby="titulo-dialogo-pedido">
+    <form id="form-pedido" novalidate data-tipo="coleta">
+        <div class="dialogo-cabecalho">
+            <h2 id="titulo-dialogo-pedido">Novo pedido</h2>
+            <p class="dialogo-subtitulo" id="pedido-info" hidden></p>
+        </div>
+        <div class="dialogo-corpo">
+            <p class="erro-form" role="alert" hidden></p>
+            <fieldset class="conjunto" id="pedido-campos">
+                <legend class="sr-only">Dados do pedido</legend>
+                <div class="grade-campos">
+                    <div class="campo campo-largo">
+                        <label for="pedido-pessoa">Pessoa</label>
+                        <select id="pedido-pessoa"></select>
+                    </div>
+                    <div class="campo" id="campo-pedido-data">
+                        <label for="pedido-data">Data desejada</label>
+                        <input id="pedido-data" type="date">
+                    </div>
+                    <div class="campo" id="campo-pedido-status">
+                        <label for="pedido-status">Status</label>
+                        <select id="pedido-status" aria-describedby="pedido-status-dica"></select>
+                        <p class="dica" id="pedido-status-dica">Só aparecem os status permitidos a partir do atual.</p>
+                    </div>
+                </div>
+                <div class="itens-cabecalho">
+                    <h3 id="titulo-itens">Itens</h3>
+                    <button type="button" class="botao botao-pequeno" id="adicionar-item">
+                        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+                        <span>Adicionar item</span>
+                    </button>
+                </div>
+                <div class="itens-lista" id="pedido-itens" role="group" aria-labelledby="titulo-itens"></div>
+                <div class="pedido-resumo" id="pedido-resumo" hidden>
+                    <span>Total estimado</span>
+                    <span class="pedido-total" id="pedido-total">R$ 0,00</span>
+                </div>
+                <p class="nota" id="pedido-estoque-dica"></p>
+            </fieldset>
+        </div>
+        <div class="dialogo-rodape">
+            <button type="button" class="botao" id="pedido-cancelar" data-fechar>Cancelar</button>
+            <button type="submit" class="botao botao-primario" id="pedido-salvar">Salvar</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="dialogo dialogo-estreito dialogo-perigo" id="dialogo-confirmar" aria-labelledby="titulo-confirmar" aria-describedby="mensagem-confirmar">
+    <form id="form-confirmar" novalidate>
+        <div class="dialogo-cabecalho">
+            <h2 id="titulo-confirmar">Confirmar</h2>
+        </div>
+        <div class="dialogo-corpo">
+            <p class="erro-form" role="alert" hidden></p>
+            <p class="confirmar-texto" id="mensagem-confirmar"></p>
+        </div>
+        <div class="dialogo-rodape">
+            <button type="button" class="botao" data-fechar>Cancelar</button>
+            <button type="submit" class="botao botao-perigo" id="confirmar-acao">Excluir</button>
+        </div>
+    </form>
+</dialog>
+
+<template id="modelo-item">
+    <div class="item-linha">
+        <span class="item-numero" aria-hidden="true"></span>
+        <div class="campo item-residuo">
+            <label>Resíduo</label>
+            <select></select>
+        </div>
+        <div class="campo item-quantidade">
+            <label>Quantidade</label>
+            <input type="number" min="1" step="1" inputmode="numeric">
+        </div>
+        <div class="campo item-preco">
+            <label>Preço unitário (R$)</label>
+            <input type="number" min="0.01" step="0.01" inputmode="decimal">
+        </div>
+        <button type="button" class="botao botao-discreto botao-pequeno item-remover">Remover</button>
+    </div>
+</template>
+
+<template id="icones">
+    <svg class="icone" data-icone="sucesso" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.8L16.2 9.6"/></svg>
+    <svg class="icone" data-icone="erro" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>
+</template>
+
+<div class="avisos" id="avisos" aria-live="polite"></div>
 </body>
 </html>

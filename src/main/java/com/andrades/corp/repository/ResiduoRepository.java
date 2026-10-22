@@ -14,15 +14,15 @@ public interface ResiduoRepository extends JpaRepository<Residuo, Long> {
     @Query (
             "SELECT r "
             + "FROM Residuo r "
-            + "WHERE MOD(r.codigo, 5) = :categoriaId"
+            + "WHERE MOD(r.id, 5) = :categoriaId"
     )
     List<Residuo> listarPorCategoria(@Param("categoriaId") Integer categoriaId);
 
     @Query (
-            "SELECT MAX(r.codigo) "
+            "SELECT MAX(r.id) "
             + "FROM Residuo r "
-            + "WHERE MOD(r.codigo, 5) = :categoriaId "
+            + "WHERE MOD(r.id, 5) = :categoriaId "
     )
-    Long buscarUltimoCodigoDaCategoria(@Param("categoriaId") Integer categoriaId);
+    Long buscarUltimoIdDaCategoria(@Param("categoriaId") Integer categoriaId);
 
 }
