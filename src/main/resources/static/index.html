@@ -61,7 +61,10 @@
 
 <main class="acesso" id="acesso" tabindex="-1" hidden>
     <div class="acesso-cena" aria-hidden="true">
+        <div class="ceu ceu-escuro"></div>
+        <div class="ceu ceu-claro"></div>
         <div class="ceu-brilho"></div>
+        <div class="sol"></div>
         <div class="raios"></div>
         <div class="camada camada-longe" data-floresta="longe"></div>
         <div class="nevoa nevoa-2"></div>
@@ -69,45 +72,52 @@
         <div class="nevoa nevoa-1"></div>
         <div class="camada camada-perto" data-floresta="perto"></div>
         <svg class="chao" viewBox="0 0 1600 300" preserveAspectRatio="none" focusable="false">
-            <path d="M0 120C200 60 380 110 560 90S920 40 1180 90 1480 70 1600 100V300H0Z" fill="#1c3023"/>
-            <path d="M0 190C260 140 520 200 800 170S1340 130 1600 175V300H0Z" fill="#223626"/>
-            <path d="M0 250C300 215 640 255 960 232S1450 215 1600 240V300H0Z" fill="#14221A"/>
+            <path d="M0 120C200 60 380 110 560 90S920 40 1180 90 1480 70 1600 100V300H0Z" style="fill:var(--solo-1)"/>
+            <path d="M0 190C260 140 520 200 800 170S1340 130 1600 175V300H0Z" style="fill:var(--solo-2)"/>
+            <path d="M0 250C300 215 640 255 960 232S1450 215 1600 240V300H0Z" style="fill:var(--solo-3)"/>
         </svg>
         <svg class="samambaia samambaia-esq" viewBox="0 0 600 520" focusable="false"></svg>
         <svg class="samambaia samambaia-dir" viewBox="0 0 600 520" focusable="false"></svg>
-        <!-- ponto de coleta: pessoas entregando TV, notebook e tablet (do styleguide) -->
+        <!-- ponto de coleta: 4 cenas que trocam a cada 10 s (família, atendimento, triagem, equipe).
+             A família está aqui; as outras são desenhadas pelo js/cena-login.js -->
         <div class="ponto-coleta">
             <svg viewBox="0 0 900 430" focusable="false">
                 <defs>
+                    <!-- pessoa com braços à frente; --colete mostra o colete refletivo, --sem-braco-dir esconde o braço direito (para acenar) -->
                     <symbol id="pc-pessoa-m" viewBox="0 0 60 160">
                         <rect x="17" y="94" width="11" height="54" rx="5" style="fill:var(--calca)"/><rect x="32" y="94" width="11" height="54" rx="5" style="fill:var(--calca)"/>
                         <ellipse cx="22" cy="150" rx="9" ry="4.5" fill="#1d1b19"/><ellipse cx="38" cy="150" rx="9" ry="4.5" fill="#1d1b19"/>
                         <rect x="13" y="30" width="34" height="68" rx="13" style="fill:var(--camisa)"/>
+                        <g style="display:var(--colete,none)"><path d="M16 31 25 31 30 47 35 31 44 31 45 94 15 94Z" fill="#c9ee3b"/><path d="M15 62H45M15.5 80H44.5" stroke="#eef2e4" stroke-width="4"/></g>
                         <rect x="26" y="22" width="8" height="12" rx="3" style="fill:var(--pele)"/>
                         <circle cx="30" cy="15" r="12" style="fill:var(--pele)"/>
                         <path d="M18 14c0-9 6-13 13-13s11 5 11 11c-3-4-8-5-12-5-5 0-9 2-12 7Z" style="fill:var(--cabelo)"/>
                         <path d="M15 40 13 66 28 78" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none" style="stroke:var(--camisa)"/>
-                        <path d="M45 40 47 66 32 78" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none" style="stroke:var(--camisa)"/>
-                        <path d="M13 66 28 78M47 66 32 78" stroke-width="6.5" stroke-linecap="round" fill="none" style="stroke:var(--pele)"/>
+                        <path d="M13 66 28 78" stroke-width="6.5" stroke-linecap="round" fill="none" style="stroke:var(--pele)"/>
+                        <g style="display:var(--sem-braco-dir,inline)"><path d="M45 40 47 66 32 78" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none" style="stroke:var(--camisa)"/>
+                            <path d="M47 66 32 78" stroke-width="6.5" stroke-linecap="round" fill="none" style="stroke:var(--pele)"/></g>
                     </symbol>
                     <symbol id="pc-pessoa-f" viewBox="0 0 60 160">
                         <path d="M16 12c-6 14-4 34 2 40l24 0c6-6 8-26 2-40Z" style="fill:var(--cabelo)"/>
                         <rect x="18" y="94" width="10" height="54" rx="5" style="fill:var(--calca)"/><rect x="32" y="94" width="10" height="54" rx="5" style="fill:var(--calca)"/>
                         <ellipse cx="23" cy="150" rx="8.5" ry="4.2" fill="#1d1b19"/><ellipse cx="37" cy="150" rx="8.5" ry="4.2" fill="#1d1b19"/>
                         <rect x="15" y="31" width="30" height="66" rx="13" style="fill:var(--camisa)"/>
+                        <g style="display:var(--colete,none)"><path d="M18 32 26 32 30 47 34 32 42 32 43 94 17 94Z" fill="#c9ee3b"/><path d="M17 62H43M17.5 80H42.5" stroke="#eef2e4" stroke-width="4"/></g>
                         <rect x="26" y="22" width="8" height="12" rx="3" style="fill:var(--pele)"/>
                         <circle cx="30" cy="15" r="11.5" style="fill:var(--pele)"/>
                         <path d="M18 15c0-9 5-14 12-14s12 5 12 13c-3-4-6-7-12-7s-9 3-12 8Z" style="fill:var(--cabelo)"/>
                         <path d="M17 40 15 66 28 78" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none" style="stroke:var(--camisa)"/>
-                        <path d="M43 40 45 66 32 78" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none" style="stroke:var(--camisa)"/>
-                        <path d="M15 66 28 78M45 66 32 78" stroke-width="6" stroke-linecap="round" fill="none" style="stroke:var(--pele)"/>
+                        <path d="M15 66 28 78" stroke-width="6" stroke-linecap="round" fill="none" style="stroke:var(--pele)"/>
+                        <g style="display:var(--sem-braco-dir,inline)"><path d="M43 40 45 66 32 78" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none" style="stroke:var(--camisa)"/>
+                            <path d="M45 66 32 78" stroke-width="6" stroke-linecap="round" fill="none" style="stroke:var(--pele)"/></g>
                     </symbol>
                     <linearGradient id="pc-grad-lixeira" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d6a45"/><stop offset="1" stop-color="#244a31"/></linearGradient>
                     <linearGradient id="pc-grad-teto" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#355a3d"/><stop offset="1" stop-color="#1f3a28"/></linearGradient>
                     <linearGradient id="pc-grad-tela" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#232a26"/><stop offset="1" stop-color="#0c100e"/></linearGradient>
                     <filter id="pc-brilho"><feGaussianBlur stdDeviation="4"/></filter>
                 </defs>
-                <ellipse cx="450" cy="408" rx="470" ry="22" fill="rgba(0,0,0,.35)"/>
+                <g class="cena-quadro ativa" data-cena="familia">
+                <ellipse class="sombra" cx="450" cy="408" rx="470" ry="22"/>
                 <!-- estrutura / cobertura -->
                 <g>
                     <rect x="430" y="38" width="460" height="66" rx="10" fill="url(#pc-grad-teto)"/>
@@ -128,9 +138,10 @@
                     <rect x="612" y="226" width="110" height="120" rx="10" fill="#2f5a3a"/><rect x="612" y="226" width="110" height="10" rx="5" fill="#1b2f21"/>
                     <g transform="translate(535 270)" fill="none" stroke="#F1EDE9" stroke-width="3" stroke-linecap="round"><circle r="20"/><path d="M-9 4 0 -10 9 4"/></g>
                 </g>
-                <!-- atendente -->
-                <g class="pessoa"><use href="#pc-pessoa-f" x="676" y="150" width="60" height="160" style="--camisa:#9BD24A;--calca:#223626;--pele:#E5B393;--cabelo:#2a1d16"/>
-                    <path d="M687 189 724 189" stroke="#F1EDE9" stroke-width="3" opacity=".75"/><path d="M689 214 722 214" stroke="#F1EDE9" stroke-width="3" opacity=".75"/></g>
+                <!-- atendente: inclina ao receber e mostra o ✓ -->
+                <g class="recebe"><g class="pessoa"><use href="#pc-pessoa-f" x="676" y="150" width="60" height="160" style="--camisa:#9BD24A;--calca:#223626;--pele:#E5B393;--cabelo:#2a1d16"/>
+                    <path d="M687 189 724 189" stroke="#F1EDE9" stroke-width="3" opacity=".75"/><path d="M689 214 722 214" stroke="#F1EDE9" stroke-width="3" opacity=".75"/></g></g>
+                <g class="confirma"><circle cx="706" cy="128" r="13" fill="#6CF29A"/><path d="M699 128l5 5 10-11" stroke="#14221A" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
                 <!-- balcão com LED -->
                 <rect x="610" y="300" width="290" height="104" rx="8" fill="url(#pc-grad-lixeira)"/>
                 <rect x="610" y="300" width="290" height="12" rx="6" fill="#d6e2d5" opacity=".9"/>
@@ -138,27 +149,26 @@
                 <rect x="618" y="388" width="274" height="5" rx="2.5" fill="#6CF29A" opacity=".7" filter="url(#pc-brilho)" class="led"/>
                 <!-- eletroportátil sobre o balcão -->
                 <g transform="translate(822 262)"><rect width="38" height="40" rx="6" fill="#2b2f2d"/><rect x="6" y="6" width="26" height="14" rx="3" fill="#6b7a70"/><rect x="-6" y="14" width="10" height="22" rx="4" fill="#1a1d1b"/></g>
-                <!-- homem com TV -->
-                <g class="pessoa">
-                    <use href="#pc-pessoa-m" x="40" y="132" width="85" height="227" style="--camisa:#6E8F63;--calca:#2f3f4f;--pele:#C98F6B;--cabelo:#2a1d16"/>
-                    <g transform="rotate(-8 82 232)"><rect x="-10" y="198" width="190" height="102" rx="6" fill="url(#pc-grad-tela)" stroke="#0a0d0b" stroke-width="3"/><path d="M-4 204 100 204 60 296 -4 296Z" fill="rgba(255,255,255,.07)"/></g>
-                    <circle cx="62" cy="240" r="5.5" fill="#C98F6B"/><circle cx="104" cy="240" r="5.5" fill="#C98F6B"/>
-                </g>
-                <!-- mulher -->
-                <g class="pessoa">
-                    <use href="#pc-pessoa-f" x="180" y="142" width="80" height="213" style="--camisa:#E9E2D4;--calca:#4d5f7a;--pele:#D9A47F;--cabelo:#3b2518"/>
-                </g>
-                <!-- criança com notebook -->
-                <g class="pessoa">
-                    <use href="#pc-pessoa-m" x="268" y="208" width="58" height="154" style="--camisa:#2C5C8F;--calca:#3b3b3b;--pele:#C98F6B;--cabelo:#3a2418"/>
-                    <rect x="258" y="262" width="76" height="48" rx="4" fill="#cfd3d6" transform="rotate(-6 296 286)"/><rect x="258" y="262" width="76" height="6" rx="3" fill="#aeb4b8" transform="rotate(-6 296 286)"/>
-                </g>
-                <!-- criança com tablet -->
-                <g class="pessoa">
+                <!-- clientes: cada um anda até o balcão e entrega o aparelho (menina, menino, mulher, homem) -->
+                <g class="caminha" style="animation-name:pc-anda-0"><g class="pessoa">
                     <use href="#pc-pessoa-f" x="346" y="218" width="54" height="144" style="--camisa:#F0B8B0;--calca:#6a7aa0;--pele:#D9A47F;--cabelo:#4a2c1d"/>
-                    <rect x="360" y="262" width="30" height="40" rx="4" fill="#1a1d1b" transform="rotate(8 375 282)"/><rect x="363" y="266" width="24" height="32" rx="2" fill="#2f5a3a" transform="rotate(8 375 282)"/>
+                    <g class="aparelho" style="animation-name:pc-entrega-0"><rect x="360" y="262" width="30" height="40" rx="4" fill="#1a1d1b" transform="rotate(8 375 282)"/><rect x="363" y="266" width="24" height="32" rx="2" fill="#2f5a3a" transform="rotate(8 375 282)"/></g>
+                </g></g>
+                <g class="caminha" style="animation-name:pc-anda-1"><g class="pessoa" style="animation-delay:-1.2s">
+                    <use href="#pc-pessoa-m" x="268" y="208" width="58" height="154" style="--camisa:#2C5C8F;--calca:#3b3b3b;--pele:#C98F6B;--cabelo:#3a2418"/>
+                    <g class="aparelho" style="animation-name:pc-entrega-1"><rect x="258" y="262" width="76" height="48" rx="4" fill="#cfd3d6" transform="rotate(-6 296 286)"/><rect x="258" y="262" width="76" height="6" rx="3" fill="#aeb4b8" transform="rotate(-6 296 286)"/></g>
+                </g></g>
+                <g class="caminha" style="animation-name:pc-anda-2"><g class="pessoa" style="animation-delay:-2.4s">
+                    <use href="#pc-pessoa-f" x="180" y="142" width="80" height="213" style="--camisa:#E9E2D4;--calca:#4d5f7a;--pele:#D9A47F;--cabelo:#3b2518"/>
+                    <g class="aparelho" style="animation-name:pc-entrega-2"><rect x="198" y="240" width="44" height="14" rx="3" fill="#2b2f2d"/><path d="M206 240 202 224M236 240 240 224" stroke="#2b2f2d" stroke-width="3" stroke-linecap="round"/><circle cx="212" cy="247" r="2" fill="#6CF29A"/></g>
+                </g></g>
+                <g class="caminha" style="animation-name:pc-anda-3"><g class="pessoa" style="animation-delay:-3.6s">
+                    <use href="#pc-pessoa-m" x="40" y="132" width="85" height="227" style="--camisa:#6E8F63;--calca:#2f3f4f;--pele:#C98F6B;--cabelo:#2a1d16"/>
+                    <g class="aparelho" style="animation-name:pc-entrega-3"><g transform="rotate(-8 82 232)"><rect x="-10" y="198" width="190" height="102" rx="6" fill="url(#pc-grad-tela)" stroke="#0a0d0b" stroke-width="3"/><path d="M-4 204 100 204 60 296 -4 296Z" fill="rgba(255,255,255,.07)"/></g>
+                        <circle cx="62" cy="240" r="5.5" fill="#C98F6B"/><circle cx="104" cy="240" r="5.5" fill="#C98F6B"/></g>
+                </g></g>
+                <rect class="linha-chao" x="-30" y="404" width="960" height="6" rx="3"/>
                 </g>
-                <rect x="-30" y="404" width="960" height="6" rx="3" fill="#0f1a13" opacity=".6"/>
             </svg>
         </div>
         <div class="vaga-lumes">
@@ -175,6 +185,7 @@
         </div>
         <div class="folhas"></div>
         <div class="granulado"></div>
+        <div class="cena-indicador"><i class="ativa"></i><i></i><i></i><i></i></div>
     </div>
 
     <div class="acesso-moldura">
