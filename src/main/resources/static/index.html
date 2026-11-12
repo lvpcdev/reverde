@@ -4,21 +4,40 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#14221A">
     <title>Resíduos Eletrônicos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <script src="js/app.js" defer></script>
+    <script src="js/cena-login.js" defer></script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+        <symbol id="simbolo-logo" viewBox="0 0 48 48">
+            <path d="M24 3C12 6 6 16 8 30c1.5 9 9 15 16 15s14.5-6 16-15C42 16 36 6 24 3Z" fill="currentColor"/>
+            <path d="M24 42V24m0 0-8-7m8 7 7-9m-7 9 6 5" stroke="var(--logo-veio, #14221A)" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <circle cx="16" cy="17" r="2.4" fill="var(--logo-veio, #14221A)"/>
+            <circle cx="31" cy="15" r="2.4" fill="var(--logo-veio, #14221A)"/>
+            <circle cx="30" cy="29" r="2.4" fill="var(--logo-veio, #14221A)"/>
+        </symbol>
+        <symbol id="simbolo-folha" viewBox="0 0 40 20">
+            <path d="M0 10C8 0 26-2 40 10 26 22 8 20 0 10Z" fill="currentColor"/>
+            <path d="M2 10h34" stroke="rgba(0,0,0,.22)" stroke-width="1.2"/>
+        </symbol>
+        <symbol id="simbolo-seta" viewBox="0 0 20 19">
+            <path d="M16.17 10.49 8.85 17.62l1.41 1.38L20 9.5 10.27 0 8.86 1.38l7.3 7.12H0v1.99h16.17Z" fill="currentColor"/>
+        </symbol>
+    </defs>
+</svg>
+
 <a class="pular" id="pular" href="#conteudo">Pular para o conteúdo</a>
 
 <header class="cabecalho">
     <div class="marca">
-        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-            <rect class="logo-fundo" x="1" y="1" width="30" height="30" rx="8"/>
-            <rect class="logo-traco" x="10" y="10" width="12" height="12" rx="2"/>
-            <path class="logo-traco" d="M13 5.5v4.5M19 5.5v4.5M13 22v4.5M19 22v4.5M5.5 13H10M5.5 19H10M22 13h4.5M22 19h4.5"/>
-            <path class="logo-folha" d="M13.2 18.8c0-3.3 2.3-5.6 5.6-5.6 0 3.3-2.3 5.6-5.6 5.6z"/>
-        </svg>
+        <svg class="logo" aria-hidden="true" focusable="false"><use href="#simbolo-logo"/></svg>
         <span class="marca-textos">
       <span class="marca-nome">Resíduos Eletrônicos</span>
       <span class="marca-descricao">Controle de estoque e pedidos</span>
@@ -41,25 +60,53 @@
 </header>
 
 <main class="acesso" id="acesso" tabindex="-1" hidden>
+    <div class="acesso-cena" aria-hidden="true">
+        <div class="ceu-brilho"></div>
+        <div class="raios"></div>
+        <div class="camada camada-longe" data-floresta="longe"></div>
+        <div class="nevoa nevoa-2"></div>
+        <div class="camada camada-meio" data-floresta="meio"></div>
+        <div class="nevoa nevoa-1"></div>
+        <div class="camada camada-perto" data-floresta="perto"></div>
+        <svg class="chao" viewBox="0 0 1600 300" preserveAspectRatio="none" focusable="false">
+            <path d="M0 120C200 60 380 110 560 90S920 40 1180 90 1480 70 1600 100V300H0Z" fill="#1c3023"/>
+            <path d="M0 190C260 140 520 200 800 170S1340 130 1600 175V300H0Z" fill="#223626"/>
+            <path d="M0 250C300 215 640 255 960 232S1450 215 1600 240V300H0Z" fill="#14221A"/>
+        </svg>
+        <div class="vaga-lumes">
+            <i style="left:8%;top:62%;--t:9s;--dl:-2s;--dx:30px;--dy:-40px"></i>
+            <i style="left:17%;top:38%;--t:12s;--dl:-6s;--dx:-24px;--dy:-60px"></i>
+            <i style="left:26%;top:80%;--t:8s;--dl:-1s;--dx:18px;--dy:-30px"></i>
+            <i style="left:38%;top:55%;--t:11s;--dl:-8s;--dx:-36px;--dy:-50px"></i>
+            <i style="left:47%;top:30%;--t:13s;--dl:-4s;--dx:28px;--dy:-20px"></i>
+            <i style="left:58%;top:72%;--t:10s;--dl:-9s;--dx:-20px;--dy:-64px"></i>
+            <i style="left:66%;top:44%;--t:7s;--dl:-3s;--dx:40px;--dy:-34px"></i>
+            <i style="left:74%;top:86%;--t:12s;--dl:-7s;--dx:-30px;--dy:-44px"></i>
+            <i style="left:83%;top:34%;--t:9s;--dl:-5s;--dx:22px;--dy:-56px"></i>
+            <i style="left:91%;top:66%;--t:14s;--dl:-10s;--dx:-26px;--dy:-38px"></i>
+        </div>
+        <svg class="samambaia samambaia-esq" viewBox="0 0 600 520" focusable="false"></svg>
+        <svg class="samambaia samambaia-dir" viewBox="0 0 600 520" focusable="false"></svg>
+        <div class="folhas"></div>
+        <div class="granulado"></div>
+    </div>
+
     <div class="acesso-moldura">
         <section class="acesso-marca" aria-labelledby="acesso-marca-titulo">
-            <svg class="logo logo-grande" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-                <rect class="logo-fundo" x="1" y="1" width="30" height="30" rx="8"/>
-                <rect class="logo-traco" x="10" y="10" width="12" height="12" rx="2"/>
-                <path class="logo-traco" d="M13 5.5v4.5M19 5.5v4.5M13 22v4.5M19 22v4.5M5.5 13H10M5.5 19H10M22 13h4.5M22 19h4.5"/>
-                <path class="logo-folha" d="M13.2 18.8c0-3.3 2.3-5.6 5.6-5.6 0 3.3-2.3 5.6-5.6 5.6z"/>
-            </svg>
-            <h2 class="acesso-marca-titulo" id="acesso-marca-titulo">Gestão de lixo eletrônico</h2>
+            <svg class="logo logo-grande" aria-hidden="true" focusable="false"><use href="#simbolo-logo"/></svg>
+            <span class="eyebrow">Gestão de lixo eletrônico</span>
+            <h2 class="acesso-marca-titulo" id="acesso-marca-titulo">A tecnologia que acaba <em>volta a circular.</em></h2>
             <p class="acesso-marca-texto">Cadastre pessoas e resíduos, registre coletas e vendas e acompanhe o estoque de cada categoria.</p>
             <ul class="acesso-lista">
-                <li><span class="ponto" data-cat="0"></span>Coletas concluídas aumentam o estoque</li>
-                <li><span class="ponto" data-cat="2"></span>Vendas entregues reduzem o estoque</li>
-                <li><span class="ponto" data-cat="4"></span>Cinco categorias de resíduos</li>
+                <li><span class="acesso-num">01</span><span><b>Coletas concluídas</b>aumentam o estoque</span></li>
+                <li><span class="acesso-num">02</span><span><b>Vendas entregues</b>reduzem o estoque</span></li>
+                <li><span class="acesso-num">03</span><span><b>Cinco categorias</b>de resíduos</span></li>
             </ul>
         </section>
 
         <div class="acesso-caixa">
             <div id="bloco-login">
+                <span class="eyebrow">Acesso ao sistema</span>
                 <h1 id="titulo-login" tabindex="-1">Entrar</h1>
                 <p class="acesso-texto">Informe seu CPF e senha para acessar o sistema.</p>
                 <form id="form-login" novalidate>
@@ -72,12 +119,13 @@
                         <label for="login-senha">Senha</label>
                         <input id="login-senha" name="senha" type="password" autocomplete="current-password" maxlength="50">
                     </div>
-                    <button type="submit" class="botao botao-primario botao-largo">Entrar</button>
+                    <button type="submit" class="botao botao-primario botao-largo"><span class="botao-texto">Entrar</span><svg class="seta" aria-hidden="true" focusable="false"><use href="#simbolo-seta"/></svg></button>
                 </form>
                 <p class="acesso-alternar">Ainda não tem conta? <button type="button" class="link" id="ir-cadastro">Criar conta</button></p>
             </div>
 
             <div id="bloco-cadastro" hidden>
+                <span class="eyebrow">Novo usuário</span>
                 <h1 id="titulo-cadastro" tabindex="-1">Criar conta</h1>
                 <p class="acesso-texto">Preencha os dados para cadastrar um novo usuário.</p>
                 <form id="form-cadastro" novalidate>
@@ -103,7 +151,7 @@
                         <label for="cad-confirmar">Confirmar senha</label>
                         <input id="cad-confirmar" name="confirmar" type="password" autocomplete="new-password" maxlength="50">
                     </div>
-                    <button type="submit" class="botao botao-primario botao-largo">Criar conta</button>
+                    <button type="submit" class="botao botao-primario botao-largo"><span class="botao-texto">Criar conta</span><svg class="seta" aria-hidden="true" focusable="false"><use href="#simbolo-seta"/></svg></button>
                 </form>
                 <p class="acesso-alternar">Já tem conta? <button type="button" class="link" id="ir-login">Entrar</button></p>
             </div>
@@ -152,6 +200,7 @@
         <section class="tela" id="tela-painel" data-tela="painel" aria-labelledby="titulo-painel" hidden>
             <div class="tela-topo">
                 <div class="tela-titulo">
+                    <span class="eyebrow">01 · Visão geral</span>
                     <h1 id="titulo-painel" tabindex="-1">Painel</h1>
                     <p class="tela-descricao" id="painel-saudacao">Resumo do estoque e dos pedidos.</p>
                 </div>
@@ -231,6 +280,7 @@
         <section class="tela" id="tela-residuos" data-tela="residuos" aria-labelledby="titulo-residuos" hidden>
             <div class="tela-topo">
                 <div class="tela-titulo">
+                    <span class="eyebrow">02 · Estoque</span>
                     <h1 id="titulo-residuos" tabindex="-1">Resíduos</h1>
                     <p class="tela-descricao">Itens do estoque, organizados por categoria.</p>
                 </div>
@@ -272,6 +322,7 @@
         <section class="tela" id="tela-pessoas" data-tela="pessoas" aria-labelledby="titulo-pessoas" hidden>
             <div class="tela-topo">
                 <div class="tela-titulo">
+                    <span class="eyebrow">03 · Cadastros</span>
                     <h1 id="titulo-pessoas" tabindex="-1">Pessoas</h1>
                     <p class="tela-descricao">Quem entrega ou compra resíduos: pessoas físicas e empresas.</p>
                 </div>
@@ -335,6 +386,7 @@
         <section class="tela" id="tela-coletas" data-tela="coletas" aria-labelledby="titulo-coletas" hidden>
             <div class="tela-topo">
                 <div class="tela-titulo">
+                    <span class="eyebrow">04 · Entradas</span>
                     <h1 id="titulo-coletas" tabindex="-1">Pedidos de coleta</h1>
                     <p class="tela-descricao">Resíduos recebidos. O estoque aumenta quando a coleta é concluída.</p>
                 </div>
@@ -379,6 +431,7 @@
         <section class="tela" id="tela-vendas" data-tela="vendas" aria-labelledby="titulo-vendas" hidden>
             <div class="tela-topo">
                 <div class="tela-titulo">
+                    <span class="eyebrow">05 · Saídas</span>
                     <h1 id="titulo-vendas" tabindex="-1">Pedidos de venda</h1>
                     <p class="tela-descricao">Resíduos vendidos. O estoque diminui quando a venda é entregue.</p>
                 </div>
