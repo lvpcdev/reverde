@@ -39,8 +39,8 @@
     <div class="marca">
         <svg class="logo" aria-hidden="true" focusable="false"><use href="#simbolo-logo"/></svg>
         <span class="marca-textos">
-      <span class="marca-nome">Resíduos Eletrônicos</span>
-      <span class="marca-descricao">Controle de estoque e pedidos</span>
+      <span class="marca-nome">Reverde</span>
+      <span class="marca-descricao">Andrades's Corporation</span>
     </span>
     </div>
     <div class="cabecalho-acoes">
@@ -73,6 +73,94 @@
             <path d="M0 190C260 140 520 200 800 170S1340 130 1600 175V300H0Z" fill="#223626"/>
             <path d="M0 250C300 215 640 255 960 232S1450 215 1600 240V300H0Z" fill="#14221A"/>
         </svg>
+        <svg class="samambaia samambaia-esq" viewBox="0 0 600 520" focusable="false"></svg>
+        <svg class="samambaia samambaia-dir" viewBox="0 0 600 520" focusable="false"></svg>
+        <!-- ponto de coleta: pessoas entregando TV, notebook e tablet (do styleguide) -->
+        <div class="ponto-coleta">
+            <svg viewBox="0 0 900 430" focusable="false">
+                <defs>
+                    <symbol id="pc-pessoa-m" viewBox="0 0 60 160">
+                        <rect x="17" y="94" width="11" height="54" rx="5" style="fill:var(--calca)"/><rect x="32" y="94" width="11" height="54" rx="5" style="fill:var(--calca)"/>
+                        <ellipse cx="22" cy="150" rx="9" ry="4.5" fill="#1d1b19"/><ellipse cx="38" cy="150" rx="9" ry="4.5" fill="#1d1b19"/>
+                        <rect x="13" y="30" width="34" height="68" rx="13" style="fill:var(--camisa)"/>
+                        <rect x="26" y="22" width="8" height="12" rx="3" style="fill:var(--pele)"/>
+                        <circle cx="30" cy="15" r="12" style="fill:var(--pele)"/>
+                        <path d="M18 14c0-9 6-13 13-13s11 5 11 11c-3-4-8-5-12-5-5 0-9 2-12 7Z" style="fill:var(--cabelo)"/>
+                        <path d="M15 40 13 66 28 78" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none" style="stroke:var(--camisa)"/>
+                        <path d="M45 40 47 66 32 78" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none" style="stroke:var(--camisa)"/>
+                        <path d="M13 66 28 78M47 66 32 78" stroke-width="6.5" stroke-linecap="round" fill="none" style="stroke:var(--pele)"/>
+                    </symbol>
+                    <symbol id="pc-pessoa-f" viewBox="0 0 60 160">
+                        <path d="M16 12c-6 14-4 34 2 40l24 0c6-6 8-26 2-40Z" style="fill:var(--cabelo)"/>
+                        <rect x="18" y="94" width="10" height="54" rx="5" style="fill:var(--calca)"/><rect x="32" y="94" width="10" height="54" rx="5" style="fill:var(--calca)"/>
+                        <ellipse cx="23" cy="150" rx="8.5" ry="4.2" fill="#1d1b19"/><ellipse cx="37" cy="150" rx="8.5" ry="4.2" fill="#1d1b19"/>
+                        <rect x="15" y="31" width="30" height="66" rx="13" style="fill:var(--camisa)"/>
+                        <rect x="26" y="22" width="8" height="12" rx="3" style="fill:var(--pele)"/>
+                        <circle cx="30" cy="15" r="11.5" style="fill:var(--pele)"/>
+                        <path d="M18 15c0-9 5-14 12-14s12 5 12 13c-3-4-6-7-12-7s-9 3-12 8Z" style="fill:var(--cabelo)"/>
+                        <path d="M17 40 15 66 28 78" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none" style="stroke:var(--camisa)"/>
+                        <path d="M43 40 45 66 32 78" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none" style="stroke:var(--camisa)"/>
+                        <path d="M15 66 28 78M45 66 32 78" stroke-width="6" stroke-linecap="round" fill="none" style="stroke:var(--pele)"/>
+                    </symbol>
+                    <linearGradient id="pc-grad-lixeira" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d6a45"/><stop offset="1" stop-color="#244a31"/></linearGradient>
+                    <linearGradient id="pc-grad-teto" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#355a3d"/><stop offset="1" stop-color="#1f3a28"/></linearGradient>
+                    <linearGradient id="pc-grad-tela" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#232a26"/><stop offset="1" stop-color="#0c100e"/></linearGradient>
+                    <filter id="pc-brilho"><feGaussianBlur stdDeviation="4"/></filter>
+                </defs>
+                <ellipse cx="450" cy="408" rx="470" ry="22" fill="rgba(0,0,0,.35)"/>
+                <!-- estrutura / cobertura -->
+                <g>
+                    <rect x="430" y="38" width="460" height="66" rx="10" fill="url(#pc-grad-teto)"/>
+                    <rect x="430" y="38" width="460" height="6" rx="3" fill="#6CF29A" opacity=".55" class="led"/>
+                    <text x="660" y="79" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="25" letter-spacing="4" fill="#F1EDE9">PONTO DE COLETA</text>
+                    <use href="#simbolo-logo" x="466" y="52" width="38" height="38" style="color:#8CBF5A;--logo-veio:#1f3a28"/>
+                    <rect x="444" y="104" width="10" height="300" fill="#1b2f21"/><rect x="866" y="104" width="10" height="300" fill="#1b2f21"/>
+                    <!-- placa lateral com ícones -->
+                    <rect x="740" y="130" width="124" height="190" rx="10" fill="#1f3a28" stroke="#3d6a45"/>
+                    <g fill="none" stroke="#F1EDE9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".92">
+                        <rect x="760" y="146" width="34" height="24" rx="3"/><path d="M770 176h14"/>
+                        <rect x="760" y="196" width="34" height="22" rx="3"/><path d="M754 224h46"/>
+                        <path d="M770 252v-12h14v12M777 240v-8m-6 40h12a3 3 0 0 0 3-3v-4h-18v4a3 3 0 0 0 3 3Z"/>
+                    </g>
+                    <g font-family="DM Sans,sans-serif" font-size="11" fill="#B6CBB6"><text x="804" y="162">Eletrônicos</text><text x="804" y="212">Informática</text><text x="804" y="262">Pequenos</text></g>
+                    <!-- contêineres atrás do balcão -->
+                    <rect x="470" y="196" width="130" height="150" rx="10" fill="url(#pc-grad-lixeira)"/><rect x="470" y="196" width="130" height="10" rx="5" fill="#1b2f21"/>
+                    <rect x="612" y="226" width="110" height="120" rx="10" fill="#2f5a3a"/><rect x="612" y="226" width="110" height="10" rx="5" fill="#1b2f21"/>
+                    <g transform="translate(535 270)" fill="none" stroke="#F1EDE9" stroke-width="3" stroke-linecap="round"><circle r="20"/><path d="M-9 4 0 -10 9 4"/></g>
+                </g>
+                <!-- atendente -->
+                <g class="pessoa"><use href="#pc-pessoa-f" x="676" y="150" width="60" height="160" style="--camisa:#9BD24A;--calca:#223626;--pele:#E5B393;--cabelo:#2a1d16"/>
+                    <path d="M687 189 724 189" stroke="#F1EDE9" stroke-width="3" opacity=".75"/><path d="M689 214 722 214" stroke="#F1EDE9" stroke-width="3" opacity=".75"/></g>
+                <!-- balcão com LED -->
+                <rect x="610" y="300" width="290" height="104" rx="8" fill="url(#pc-grad-lixeira)"/>
+                <rect x="610" y="300" width="290" height="12" rx="6" fill="#d6e2d5" opacity=".9"/>
+                <rect x="618" y="388" width="274" height="5" rx="2.5" fill="#6CF29A" class="led"/>
+                <rect x="618" y="388" width="274" height="5" rx="2.5" fill="#6CF29A" opacity=".7" filter="url(#pc-brilho)" class="led"/>
+                <!-- eletroportátil sobre o balcão -->
+                <g transform="translate(822 262)"><rect width="38" height="40" rx="6" fill="#2b2f2d"/><rect x="6" y="6" width="26" height="14" rx="3" fill="#6b7a70"/><rect x="-6" y="14" width="10" height="22" rx="4" fill="#1a1d1b"/></g>
+                <!-- homem com TV -->
+                <g class="pessoa">
+                    <use href="#pc-pessoa-m" x="40" y="132" width="85" height="227" style="--camisa:#6E8F63;--calca:#2f3f4f;--pele:#C98F6B;--cabelo:#2a1d16"/>
+                    <g transform="rotate(-8 82 232)"><rect x="-10" y="198" width="190" height="102" rx="6" fill="url(#pc-grad-tela)" stroke="#0a0d0b" stroke-width="3"/><path d="M-4 204 100 204 60 296 -4 296Z" fill="rgba(255,255,255,.07)"/></g>
+                    <circle cx="62" cy="240" r="5.5" fill="#C98F6B"/><circle cx="104" cy="240" r="5.5" fill="#C98F6B"/>
+                </g>
+                <!-- mulher -->
+                <g class="pessoa">
+                    <use href="#pc-pessoa-f" x="180" y="142" width="80" height="213" style="--camisa:#E9E2D4;--calca:#4d5f7a;--pele:#D9A47F;--cabelo:#3b2518"/>
+                </g>
+                <!-- criança com notebook -->
+                <g class="pessoa">
+                    <use href="#pc-pessoa-m" x="268" y="208" width="58" height="154" style="--camisa:#2C5C8F;--calca:#3b3b3b;--pele:#C98F6B;--cabelo:#3a2418"/>
+                    <rect x="258" y="262" width="76" height="48" rx="4" fill="#cfd3d6" transform="rotate(-6 296 286)"/><rect x="258" y="262" width="76" height="6" rx="3" fill="#aeb4b8" transform="rotate(-6 296 286)"/>
+                </g>
+                <!-- criança com tablet -->
+                <g class="pessoa">
+                    <use href="#pc-pessoa-f" x="346" y="218" width="54" height="144" style="--camisa:#F0B8B0;--calca:#6a7aa0;--pele:#D9A47F;--cabelo:#4a2c1d"/>
+                    <rect x="360" y="262" width="30" height="40" rx="4" fill="#1a1d1b" transform="rotate(8 375 282)"/><rect x="363" y="266" width="24" height="32" rx="2" fill="#2f5a3a" transform="rotate(8 375 282)"/>
+                </g>
+                <rect x="-30" y="404" width="960" height="6" rx="3" fill="#0f1a13" opacity=".6"/>
+            </svg>
+        </div>
         <div class="vaga-lumes">
             <i style="left:8%;top:62%;--t:9s;--dl:-2s;--dx:30px;--dy:-40px"></i>
             <i style="left:17%;top:38%;--t:12s;--dl:-6s;--dx:-24px;--dy:-60px"></i>
@@ -85,8 +173,6 @@
             <i style="left:83%;top:34%;--t:9s;--dl:-5s;--dx:22px;--dy:-56px"></i>
             <i style="left:91%;top:66%;--t:14s;--dl:-10s;--dx:-26px;--dy:-38px"></i>
         </div>
-        <svg class="samambaia samambaia-esq" viewBox="0 0 600 520" focusable="false"></svg>
-        <svg class="samambaia samambaia-dir" viewBox="0 0 600 520" focusable="false"></svg>
         <div class="folhas"></div>
         <div class="granulado"></div>
     </div>
@@ -96,12 +182,6 @@
             <svg class="logo logo-grande" aria-hidden="true" focusable="false"><use href="#simbolo-logo"/></svg>
             <span class="eyebrow">Gestão de lixo eletrônico</span>
             <h2 class="acesso-marca-titulo" id="acesso-marca-titulo">A tecnologia que acaba <em>volta a circular.</em></h2>
-            <p class="acesso-marca-texto">Cadastre pessoas e resíduos, registre coletas e vendas e acompanhe o estoque de cada categoria.</p>
-            <ul class="acesso-lista">
-                <li><span class="acesso-num">01</span><span><b>Coletas concluídas</b>aumentam o estoque</span></li>
-                <li><span class="acesso-num">02</span><span><b>Vendas entregues</b>reduzem o estoque</span></li>
-                <li><span class="acesso-num">03</span><span><b>Cinco categorias</b>de resíduos</span></li>
-            </ul>
         </section>
 
         <div class="acesso-caixa">

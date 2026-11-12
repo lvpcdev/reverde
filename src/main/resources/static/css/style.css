@@ -721,7 +721,7 @@ select[aria-invalid="true"] {
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: calc(100vh - 68px);
+    min-height: max(calc(100vh - 68px), 760px);
     padding: 64px 24px 96px;
     overflow: hidden;
     isolation: isolate;
@@ -837,6 +837,39 @@ select[aria-invalid="true"] {
     transform: translate3d(calc(var(--mx, 0) * var(--d) * 1px), 0, 0) scaleX(-1);
 }
 
+/* ponto de coleta com pessoas entregando eletrônicos (fica à esquerda, atrás do título) */
+.ponto-coleta {
+    position: absolute;
+    left: max(2vw, 0px);
+    bottom: 0;
+    width: min(52vw, 820px);
+    --d: -10;
+    transform: translate3d(calc(var(--mx, 0) * var(--d) * 1px), 0, 0);
+    transition: transform .25s ease-out;
+}
+
+.ponto-coleta svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.ponto-coleta .pessoa {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: respirar 4.8s ease-in-out infinite;
+}
+
+.ponto-coleta .pessoa:nth-of-type(2) { animation-delay: -1.2s; }
+.ponto-coleta .pessoa:nth-of-type(3) { animation-delay: -2.4s; }
+.ponto-coleta .pessoa:nth-of-type(4) { animation-delay: -3.6s; }
+.ponto-coleta .pessoa:nth-of-type(5) { animation-delay: -.6s; }
+
+.ponto-coleta .led {
+    animation: pulso 3s ease-in-out infinite;
+}
+
 .folhas {
     position: absolute;
     inset: 0;
@@ -882,6 +915,7 @@ select[aria-invalid="true"] {
 .acesso-marca {
     display: flex;
     flex-direction: column;
+    align-self: start;
     gap: 18px;
 }
 
@@ -902,45 +936,6 @@ select[aria-invalid="true"] {
 
 .acesso-marca-titulo em,
 .acesso-caixa em {
-    color: var(--leaf);
-}
-
-.acesso-marca-texto {
-    max-width: 52ch;
-    font-size: 1.1rem;
-    color: rgba(241, 237, 233, .78);
-}
-
-.acesso-lista {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px 28px;
-    margin: 18px 0 0;
-    padding: 0;
-    list-style: none;
-}
-
-.acesso-lista li {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    padding-left: 14px;
-    font-size: .82rem;
-    color: rgba(241, 237, 233, .75);
-    border-left: 1px solid rgba(182, 203, 182, .4);
-}
-
-.acesso-lista b {
-    display: block;
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    font-weight: 400;
-    color: var(--sage);
-}
-
-.acesso-num {
-    font-family: var(--font-display);
-    font-style: italic;
     color: var(--leaf);
 }
 
@@ -1871,6 +1866,14 @@ select[aria-invalid="true"] {
     100% { opacity: 0; transform: translate(calc(var(--dx) * -.6), calc(var(--dy) * 1.4)); }
 }
 
+@keyframes respirar {
+    50% { transform: translateY(-3px); }
+}
+
+@keyframes pulso {
+    50% { opacity: .45; }
+}
+
 @keyframes queda {
     0% { transform: translate(0, -40px) rotate(0); }
     50% { transform: translate(var(--dx), 55vh) rotate(180deg); }
@@ -1894,8 +1897,16 @@ select[aria-invalid="true"] {
         grid-template-columns: minmax(0, 1fr);
     }
 
+    /* cena centralizada abaixo do cartão; o espaço inferior reserva a altura dela */
     .acesso {
         align-items: flex-start;
+        padding-bottom: calc(min(110vw, 680px) * .478 + 24px);
+    }
+
+    .ponto-coleta {
+        left: 50%;
+        width: min(110vw, 680px);
+        margin-left: calc(min(110vw, 680px) / -2);
     }
 
     .acesso-moldura {
@@ -1950,12 +1961,9 @@ select[aria-invalid="true"] {
     }
 
     .acesso {
-        padding: 40px 16px 72px;
-    }
-
-    .acesso-marca-texto,
-    .acesso-lista {
-        display: none;
+        padding-top: 40px;
+        padding-left: 16px;
+        padding-right: 16px;
     }
 
     .acesso-marca-titulo {
