@@ -3,6 +3,7 @@ package com.andrades.corp.service;
 import com.andrades.corp.dto.PontoColetaDTO.*;
 import com.andrades.corp.entities.PontoColeta;
 import com.andrades.corp.repository.PontoColetaRepository;
+import com.andrades.corp.utils.ArvoreAVL;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -21,11 +22,13 @@ public class PontoColetaService {
     @Transactional
     public PontoColetaResponseDTO criar(PontoColetaRequestDTO dto){
 
-        if(pontoColetaRepository.existsByNome(dto.nome())){
+        String nome = normalizarNome(dto.nome());
+
+        if(pontoColetaRepository.existsByNomeIgnoreCase(nome)){
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Já Existe um ponto com esse nome.");
         }
         PontoColeta pontoColeta = new PontoColeta();
-        pontoColeta.setNome(dto.nome());
+        pontoColeta.setNome(nome);
         pontoColeta.setEndereco(dto.endereco());
 
         return toDTO(pontoColetaRepository.save(pontoColeta));
@@ -33,8 +36,10 @@ public class PontoColetaService {
 
     @Transactional
     public PontoColetaResponseDTO atualizar(PontoColetaRequestDTO dto, Long id){
+
+        String nome = normalizarNome(dto.nome());
         PontoColeta pontoColeta = buscarPontoColeta(id);
-        if(pontoColetaRepository.existsByNomeAndIdNot(dto.nome(), id)){
+        if(pontoColetaRepository.existsByNomeIgnoreCaseAndIdNot(nome, id)){
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe um Ponto de Coleta com este Nome.");
         }
         atualizarDados(pontoColeta, dto);
@@ -49,16 +54,31 @@ public class PontoColetaService {
 
     @Transactional(readOnly = true)
     public List<PontoColetaResponseDTO> listarTodos(){
-        return pontoColetaRepository.findAll().stream().map(this::toDTO).toList();
+
+        ArvoreAVL<PontoColeta> arvore = new ArvoreAVL<>();
+        List<PontoColeta> pontos = pontoColetaRepository.findAll();
+
+        for (PontoColeta ponto : pontos) {
+            arvore.inserir(ponto);
+        }
+
+        List<PontoColeta> ordenados = arvore.emOrdem();
+
+        return ordenados.stream().map(this::toDTO).toList();
     }
 
     private void atualizarDados(PontoColeta pontoColeta, PontoColetaRequestDTO dto){
-        pontoColeta.setNome(dto.nome());
+        String nome = normalizarNome(dto.nome());
+        pontoColeta.setNome(nome);
         pontoColeta.setEndereco(dto.endereco());
     }
 
     private PontoColeta buscarPontoColeta(Long id){
         return pontoColetaRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ponto de Coleta não encontrado."));
+    }
+
+    private String normalizarNome(String nome) {
+        return nome.trim();
     }
 
     private PontoColetaResponseDTO toDTO(PontoColeta pontoColeta){
