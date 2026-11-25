@@ -6,6 +6,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface PontoColetaRepository extends JpaRepository <PontoColeta, Long> {
-    boolean existsByNome(String nome);
-    boolean existsByNomeAndIdNot(String nome, Long id);
+    boolean existsByNomeIgnoreCase(String nome);
+    boolean existsByNomeIgnoreCaseAndIdNot(String nome, Long id);
 }

@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "ponto_coleta")
-public class PontoColeta {
+public class PontoColeta implements Comparable<PontoColeta>{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -40,5 +40,10 @@ public class PontoColeta {
     }
     public void setEndereco(String endereco) {
         this.endereco = endereco;
+    }
+
+    @Override
+    public int compareTo(PontoColeta o) {
+        return nome.compareToIgnoreCase(o.nome);
     }
 }

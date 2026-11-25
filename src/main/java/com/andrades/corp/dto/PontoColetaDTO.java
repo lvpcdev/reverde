@@ -1,10 +1,11 @@
 package com.andrades.corp.dto;
 
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 
 public final class PontoColetaDTO {
     public record PontoColetaRequestDTO(
-            @NotEmpty(message = "O nome é obrigatório")
+            @NotBlank(message = "O nome é obrigatório")
             String nome,
 
             @NotEmpty(message = "O ponto deve ter endereço")

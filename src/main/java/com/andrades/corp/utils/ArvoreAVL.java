@@ -3,6 +3,9 @@ package com.andrades.corp.utils;
 import com.andrades.corp.exceptions.ElementoDuplicadoException;
 import com.andrades.corp.exceptions.ElementoNaoEncontradoException;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class ArvoreAVL<T extends Comparable<T>> {
     private No<T> raiz;
 
@@ -46,6 +49,19 @@ public class ArvoreAVL<T extends Comparable<T>> {
 
     public int altura() {
         return altura(raiz);
+    }
+
+    public List<T> emOrdem() {
+        List<T> elementos = new ArrayList<>();
+        emOrdem(raiz, elementos);
+        return elementos;
+    }
+
+    private void emOrdem(No<T> no, List<T> lista) {
+        if (no == null) return;
+        emOrdem(no.getEsquerda(), lista);
+        lista.add(no.getValor());
+        emOrdem(no.getDireita(), lista);
     }
 
     private int altura(No<T> no) {
