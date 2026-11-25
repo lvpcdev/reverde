@@ -45,14 +45,14 @@ public class TratadorGlobalDeExcecoes {
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ErroResposta> tratarStatus(ResponseStatusException ex) {
 
-        String motivo = ex.getReason() != null ? ex.getReason() : "Erro ao processar a requsição.";
+        String motivo = ex.getReason() != null ? ex.getReason() : "Erro ao processar a requisição.";
 
         return montar(ex.getStatusCode(), motivo);
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErroResposta> tratarGenerica(Exception ex) {
-        logger.error("Erro inesperad ao processar a requisição", ex);
+        logger.error("Erro inesperado ao processar a requisição", ex);
 
         return montar(HttpStatus.INTERNAL_SERVER_ERROR,"Erro interno.");
     }
@@ -74,6 +74,11 @@ public class TratadorGlobalDeExcecoes {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ErroResposta> tratarMetodoNaoSuportado(HttpRequestMethodNotSupportedException ex) {
         return montar(HttpStatus.METHOD_NOT_ALLOWED, "Método não suportado para este endereço.");
+    }
+
+    @ExceptionHandler(TransicaoInvalidaException.class)
+    public ResponseEntity<ErroResposta> tratarTransicaoInvalida(TransicaoInvalidaException ex) {
+        return montar(HttpStatus.CONFLICT, ex.getMessage());
     }
 
     private ResponseEntity<ErroResposta> montar (HttpStatusCode status, String mensagem) {
