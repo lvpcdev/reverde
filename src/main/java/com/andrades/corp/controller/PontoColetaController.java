@@ -35,6 +35,11 @@ public class PontoColetaController {
         return pontoColetaService.buscarPorId(id);
     }
 
+    @GetMapping("/buscar")
+    public PontoColetaResponseDTO buscarPorNome(@RequestParam String nome) {
+        return pontoColetaService.buscarPorNome(nome);
+    }
+
     @GetMapping
     public List<PontoColetaResponseDTO> listarTodos(){
         return pontoColetaService.listarTodos();
