@@ -1,0 +1,43 @@
+package com.andrades.corp.controller;
+
+import com.andrades.corp.dto.PontoColetaDTO.*;
+import com.andrades.corp.service.PontoColetaService;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.net.URI;
+import java.util.List;
+
+@RestController
+@RequestMapping("/pontos-coleta")
+public class PontoColetaController {
+
+    private final PontoColetaService pontoColetaService;
+
+    public PontoColetaController(PontoColetaService pontoColetaService){
+        this.pontoColetaService = pontoColetaService;
+    }
+
+    @PostMapping
+    public ResponseEntity<PontoColetaResponseDTO> criar(@Valid @RequestBody PontoColetaRequestDTO dto){
+        PontoColetaResponseDTO pontoColeta = pontoColetaService.criar(dto);
+        return ResponseEntity.created(URI.create("/pontos-coleta/" + pontoColeta.id())).body(pontoColeta);
+    }
+
+    @PutMapping("/{id}")
+    public PontoColetaResponseDTO atualizar(@PathVariable Long id, @Valid @RequestBody PontoColetaRequestDTO dto){
+        return pontoColetaService.atualizar(dto, id);
+    }
+
+    @GetMapping("/{id}")
+    public PontoColetaResponseDTO buscarPorId(@PathVariable Long id){
+        return pontoColetaService.buscarPorId(id);
+    }
+
+    @GetMapping
+    public List<PontoColetaResponseDTO> listarTodos(){
+        return pontoColetaService.listarTodos();
+    }
+
+}
