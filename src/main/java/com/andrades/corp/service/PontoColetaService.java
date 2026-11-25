@@ -34,7 +34,7 @@ public class PontoColetaService {
     @Transactional
     public PontoColetaResponseDTO atualizar(PontoColetaRequestDTO dto, Long id){
         PontoColeta pontoColeta = buscarPontoColeta(id);
-        if(pontoColetaRepository.existsByNameAndIdNot(dto.nome(), id)){
+        if(pontoColetaRepository.existsByNomeAndIdNot(dto.nome(), id)){
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe um Ponto de Coleta com este Nome.");
         }
         atualizarDados(pontoColeta, dto);

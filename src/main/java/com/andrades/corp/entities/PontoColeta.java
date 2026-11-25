@@ -3,7 +3,7 @@ package com.andrades.corp.entities;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "ponto-de-coleta")
+@Table(name = "ponto_coleta")
 public class PontoColeta {
 
     @Id
