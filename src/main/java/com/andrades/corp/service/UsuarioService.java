@@ -116,7 +116,8 @@ public class UsuarioService {
                 usuario.getId(),
                 usuario.getCpf(),
                 usuario.getNome(),
-                usuario.getTelefone()
+                usuario.getTelefone(),
+                usuario.getPerfil()
         );
     }
 
