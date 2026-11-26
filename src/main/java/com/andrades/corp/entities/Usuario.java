@@ -1,6 +1,10 @@
 package com.andrades.corp.entities;
 
+import com.andrades.corp.enums.Perfil;
+import com.andrades.corp.exceptions.TransicaoInvalidaException;
 import jakarta.persistence.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @Entity
 @Table(name = "usuario")
@@ -21,15 +25,15 @@ public class Usuario extends EntidadeComSituacao{
     @Column(nullable = false)
     private String senha;
 
-    public Usuario(Long id, String cpf, String nome, String telefone, String senha) {
-        this.id = id;
-        this.cpf = cpf;
-        this.nome = nome;
-        this.telefone = telefone;
-        this.senha = senha;
-    }
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, columnDefinition = "varchar(20) default 'FUNCIONARIO'")
+    private Perfil perfil;
+
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean contaDoSistema;
 
     public Usuario() {
+        perfil = Perfil.FUNCIONARIO;
     }
 
     public String getCpf() {
@@ -69,8 +73,23 @@ public class Usuario extends EntidadeComSituacao{
         return id;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    public Perfil getPerfil() {
+        return perfil;
+    }
+
+    public void alterarPerfil(Perfil novoPerfil) {
+        if (contaDoSistema) throw new TransicaoInvalidaException("O perfil da conta padrão do sistema não pode ser alterado.");
+        if (!estaAtivo()) throw new TransicaoInvalidaException("Não é possível alterar o perfil de uma conta inativa.");
+        if (perfil == novoPerfil) throw new TransicaoInvalidaException("O usuário já possui esse perfil.");
+        perfil = novoPerfil;
+    }
+
+    public boolean isContaDoSistema() {
+        return contaDoSistema;
+    }
+
+    public void setContaDoSistema(boolean contaDoSistema) {
+        this.contaDoSistema = contaDoSistema;
     }
 
     @Override
@@ -79,5 +98,17 @@ public class Usuario extends EntidadeComSituacao{
         nome = "ANONIMIZADO";
         telefone = null;
         senha = "ANON-" + id;
+    }
+
+    @Override
+    public void inativar() {
+        if (contaDoSistema) throw new TransicaoInvalidaException("A conta padrão do sistema não pode ser inativada.");
+        super.inativar();
+    }
+
+    @Override
+    public void anonimizar() {
+        if (contaDoSistema) throw new TransicaoInvalidaException("A conta padrão do sistema não pode ser anonimizada.");
+        super.anonimizar();
     }
 }

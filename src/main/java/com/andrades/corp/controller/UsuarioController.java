@@ -57,9 +57,14 @@ public class UsuarioController {
         return ResponseEntity.noContent().build();
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> excluir(@PathVariable Long id) {
-        usuarioService.excluir(id);
+    @PostMapping("/{id}/anonimizar")
+    public ResponseEntity<Void> anonimizar(@PathVariable Long id, @Valid @RequestBody AnonimizarRequestDTO dto) {
+        usuarioService.anonimizar(id, dto);
         return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/perfil")
+    public UsuarioResponseDTO alterarPerfil(@PathVariable Long id, @Valid @RequestBody AlterarPerfilRequestDTO dto) {
+        return usuarioService.alterarPerfil(id, dto);
     }
 }
