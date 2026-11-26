@@ -62,4 +62,9 @@ public class UsuarioController {
         usuarioService.anonimizar(id, dto);
         return ResponseEntity.noContent().build();
     }
+
+    @PatchMapping("/{id}/perfil")
+    public UsuarioResponseDTO alterarPerfil(@PathVariable Long id, @Valid @RequestBody AlterarPerfilRequestDTO dto) {
+        return usuarioService.alterarPerfil(id, dto);
+    }
 }

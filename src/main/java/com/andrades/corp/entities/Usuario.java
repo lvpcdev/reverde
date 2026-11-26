@@ -3,6 +3,8 @@ package com.andrades.corp.entities;
 import com.andrades.corp.enums.Perfil;
 import com.andrades.corp.exceptions.TransicaoInvalidaException;
 import jakarta.persistence.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @Entity
 @Table(name = "usuario")
@@ -75,8 +77,11 @@ public class Usuario extends EntidadeComSituacao{
         return perfil;
     }
 
-    public void setPerfil(Perfil perfil) {
-        this.perfil = perfil;
+    public void alterarPerfil(Perfil novoPerfil) {
+        if (contaDoSistema) throw new TransicaoInvalidaException("O perfil da conta padrão do sistema não pode ser alterado.");
+        if (!estaAtivo()) throw new TransicaoInvalidaException("Não é possível alterar o perfil de uma conta inativa.");
+        if (perfil == novoPerfil) throw new TransicaoInvalidaException("O usuário já possui esse perfil.");
+        perfil = novoPerfil;
     }
 
     public boolean isContaDoSistema() {

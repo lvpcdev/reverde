@@ -53,4 +53,16 @@ public final class UsuarioDTO {
             @NotBlank(message = "A senha é obrigatória.")
             String senha
     ){}
+
+    public record AlterarPerfilRequestDTO(
+            @NotBlank(message = "O CPF é obrigatório.")
+            String cpf,
+
+            @NotBlank(message = "A senha é obrigatória.")
+            String senha,
+
+            @NotNull(message = "O perfil é obrigatório.")
+            Perfil perfil
+
+    ){}
 }

@@ -32,7 +32,7 @@ public class AdministradorInicial {
         usuario.setCpf(cpf);
         usuario.setSenha(passwordEncoder.encode(senha));
         usuario.setNome(nome);
-        usuario.setPerfil(Perfil.ADMINISTRADOR);
+        usuario.alterarPerfil(Perfil.ADMINISTRADOR);
         usuario.setContaDoSistema(true);
         usuarioRepository.save(usuario);
     }

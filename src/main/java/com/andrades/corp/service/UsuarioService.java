@@ -100,6 +100,16 @@ public class UsuarioService {
         usuarioRepository.save(usuario);
     }
 
+    @Transactional
+    public UsuarioResponseDTO alterarPerfil(Long id, AlterarPerfilRequestDTO dto) {
+        Usuario usuarioAdministrador = exigirAdministrador(dto.cpf(), dto.senha());
+        if (usuarioAdministrador.getId().equals(id)) throw new ResponseStatusException(HttpStatus.CONFLICT, "O administrador não pode mudar a própria conta.");
+
+        Usuario usuario = buscarUsuario(id);
+        usuario.alterarPerfil(dto.perfil());
+        return toDTO(usuarioRepository.save(usuario));
+    }
+
     private void atualizarDados(Usuario usuario, UsuarioRequestDTO dto, String cpf) {
         if (!usuario.estaAtivo()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Só é possível alterar usuários ativos.");
         usuario.setCpf(cpf);
