@@ -3,6 +3,7 @@ package com.andrades.corp.controller;
 
 import com.andrades.corp.dto.ResiduoDTO.ResiduoRequestDTO;
 import com.andrades.corp.dto.ResiduoDTO.ResiduoResponseDTO;
+import com.andrades.corp.enums.Categoria;
 import com.andrades.corp.service.ResiduoService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -21,8 +22,8 @@ public class ResiduoController {
     }
 
     @PostMapping
-    public ResponseEntity<ResiduoResponseDTO> criar(@Valid @RequestBody ResiduoRequestDTO dto, @RequestParam Integer categoriaId) {
-        ResiduoResponseDTO residuo = residuoService.criar(dto, categoriaId);
+    public ResponseEntity<ResiduoResponseDTO> criar(@Valid @RequestBody ResiduoRequestDTO dto) {
+        ResiduoResponseDTO residuo = residuoService.criar(dto);
         return ResponseEntity.created(URI.create("/residuos/" + residuo.id())).body(residuo);
     }
 
@@ -32,9 +33,9 @@ public class ResiduoController {
     }
 
     @GetMapping
-    public List<ResiduoResponseDTO> listarTodos(@RequestParam(required = false) Integer categoriaId) {
-        if (categoriaId == null) return residuoService.listarTodos();
-        return residuoService.listarPorCategoria(categoriaId);
+    public List<ResiduoResponseDTO> listarTodos(@RequestParam(required = false)Categoria categoria) {
+        if (categoria == null) return residuoService.listarTodos();
+        return residuoService.listarPorCategoria(categoria);
     }
 
     @PutMapping("/{id}")

@@ -1,9 +1,7 @@
 package com.andrades.corp.entities;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import com.andrades.corp.enums.Categoria;
+import jakarta.persistence.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -12,6 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class Residuo  extends EntidadeComSituacao {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false)
@@ -20,20 +19,15 @@ public class Residuo  extends EntidadeComSituacao {
     @Column(nullable = false)
     private Integer quantidade = 0;
 
-    public Residuo(Long id, String nome) {
-        this.id = id;
-        this.nome = nome;
-    }
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Categoria categoria;
 
     public Residuo() {
     }
 
     public Long getId() {
         return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
     public String getNome() {
@@ -46,6 +40,14 @@ public class Residuo  extends EntidadeComSituacao {
 
     public Integer getQuantidade() {
         return quantidade;
+    }
+
+    public Categoria getCategoria() {
+        return categoria;
+    }
+
+    public void setCategoria(Categoria categoria) {
+        this.categoria = categoria;
     }
 
     public void adicionarEstoque(Integer quantidade) {
