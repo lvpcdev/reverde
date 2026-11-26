@@ -2,6 +2,7 @@ package com.andrades.corp.service;
 
 import com.andrades.corp.dto.UsuarioDTO.*;
 import com.andrades.corp.entities.Usuario;
+import com.andrades.corp.enums.Situacao;
 import com.andrades.corp.repository.UsuarioRepository;
 import com.andrades.corp.security.Criptografia;
 import org.springframework.beans.factory.annotation.Value;
@@ -28,8 +29,13 @@ public class UsuarioService {
     public UsuarioResponseDTO criar(UsuarioRequestDTO dto) {
         String cpf = normalizarCpf(dto.cpf());
 
-        if (usuarioRepository.existsByCpf(cpf))
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe um usuário com este CPF.");
+        usuarioRepository.findByCpf(cpf).ifPresent(existente -> {
+            String mensagem = existente.estaAtivo()
+                    ? "Já existe um usuário com este CPF."
+                    : "Já existem um usuário com este CPF, mas a conta está inativa. Reative-a.";
+            throw new ResponseStatusException(HttpStatus.CONFLICT, mensagem);
+        });
+
 
         Usuario usuario = new Usuario();
         usuario.setCpf(cpf);
@@ -57,7 +63,7 @@ public class UsuarioService {
 
     @Transactional(readOnly = true)
     public List<UsuarioResponseDTO> listarTodos() {
-        return usuarioRepository.findAll().stream().map(this::toDTO).toList();
+        return usuarioRepository.findBySituacao(Situacao.ATIVO).stream().map(this::toDTO).toList();
     }
 
     @Transactional(readOnly = true)
@@ -69,10 +75,36 @@ public class UsuarioService {
         if (!usuario.getSenha().equals(criptografia.criptografar(dto.senha(), chave)))
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "CPF ou senha inválidos.");
 
+        if (!usuario.estaAtivo()) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuário inativo.");
+        }
+
         return toDTO(usuario);
     }
 
+    @Transactional
+    public void inativar(Long id) {
+        Usuario usuario = buscarUsuario(id);
+        usuario.inativar();
+        usuarioRepository.save(usuario);
+    }
+
+    @Transactional
+    public void reativar(Long id) {
+        Usuario usuario = buscarUsuario(id);
+        usuario.reativar();
+        usuarioRepository.save(usuario);
+    }
+
+    @Transactional
+    public void excluir(Long id) {
+        Usuario usuario = buscarUsuario(id);
+        usuario.anonimizar();
+        usuarioRepository.save(usuario);
+    }
+
     private void atualizarDados(Usuario usuario, UsuarioRequestDTO dto, String cpf) {
+        if (!usuario.estaAtivo()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Só é possível alterar usuários ativos.");
         usuario.setCpf(cpf);
         usuario.setNome(dto.nome());
         usuario.setSenha(criptografia.criptografar(dto.senha(), chave));

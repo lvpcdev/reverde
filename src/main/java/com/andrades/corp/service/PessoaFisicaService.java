@@ -1,6 +1,7 @@
 package com.andrades.corp.service;
 
 import com.andrades.corp.entities.PessoaFisica;
+import com.andrades.corp.enums.Situacao;
 import com.andrades.corp.repository.PessoaFisicaRepository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
@@ -23,8 +24,12 @@ public class PessoaFisicaService {
     public PessoaFisicaResponseDTO criar(PessoaFisicaRequestDTO dto) {
         String cpf = normalizarCpf(dto.cpf());
 
-        if (pessoaFisicaRepository.existsByCpf(cpf))
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe uma pessoa física com este CPF.");
+        pessoaFisicaRepository.findByCpf(cpf).ifPresent(existente -> {
+            String mensagem = existente.estaAtivo()
+                    ? "Já existe uma pessoa física com este CPF."
+                    : "Já existe uma pessoa física com este CPF, mas o cadastro está inativo. Reative-o.";
+            throw new ResponseStatusException(HttpStatus.CONFLICT, mensagem);
+        });
 
         PessoaFisica pessoaFisica = new PessoaFisica();
         pessoaFisica.setNome(dto.nome());
@@ -53,10 +58,32 @@ public class PessoaFisicaService {
 
     @Transactional(readOnly = true)
     public List<PessoaFisicaResponseDTO> listarTodos() {
-        return pessoaFisicaRepository.findAll().stream().map(this::toDTO).toList();
+        return pessoaFisicaRepository.findBySituacao(Situacao.ATIVO).stream().map(this::toDTO).toList();
+    }
+
+    @Transactional
+    public void inativar(Long id) {
+        PessoaFisica pessoaFisica = buscarPessoaFisica(id);
+        pessoaFisica.inativar();
+        pessoaFisicaRepository.save(pessoaFisica);
+    }
+
+    @Transactional
+    public void reativar(Long id) {
+        PessoaFisica pessoaFisica = buscarPessoaFisica(id);
+        pessoaFisica.reativar();
+        pessoaFisicaRepository.save(pessoaFisica);
+    }
+
+    @Transactional
+    public void excluir(Long id) {
+        PessoaFisica pessoaFisica = buscarPessoaFisica(id);
+        pessoaFisica.inativar();
+        pessoaFisicaRepository.save(pessoaFisica);
     }
 
     private void atualizarDados(PessoaFisica pessoaFisica, PessoaFisicaRequestDTO dto, String cpf) {
+        if (!pessoaFisica.estaAtivo()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Só é possível alterar cadastros ativos");
         pessoaFisica.setCpf(cpf);
         pessoaFisica.setNome(dto.nome());
         pessoaFisica.setTelefone(dto.telefone());

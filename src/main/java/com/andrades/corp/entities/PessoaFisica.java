@@ -39,4 +39,13 @@ public class PessoaFisica extends Pessoa {
     public void setCpf(String cpf) {
         this.cpf = cpf;
     }
+
+    @Override
+    protected void limparDadosPessoais() {
+        cpf = "ANON-" + id;
+        nome = "ANONIMIZADO";
+        telefone = "ANONIMIZADO";
+        endereco = "ANONIMIZADO";
+        dataNascimento = null;
+    }
 }

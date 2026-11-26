@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "ponto_coleta")
-public class PontoColeta implements Comparable<PontoColeta>{
+public class PontoColeta extends EntidadeComSituacao implements Comparable<PontoColeta>{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

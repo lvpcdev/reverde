@@ -2,6 +2,7 @@ package com.andrades.corp.service;
 
 import com.andrades.corp.dto.PontoColetaDTO.*;
 import com.andrades.corp.entities.PontoColeta;
+import com.andrades.corp.enums.Situacao;
 import com.andrades.corp.repository.PontoColetaRepository;
 import com.andrades.corp.utils.ArvoreAVL;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -25,7 +26,7 @@ public class PontoColetaService {
     @EventListener(ApplicationReadyEvent.class)
     public synchronized void carregarArvore() {
         ArvoreAVL<PontoColeta> novaArvore = new ArvoreAVL<>();
-        List<PontoColeta> pontos = pontoColetaRepository.findAll();
+        List<PontoColeta> pontos = pontoColetaRepository.findBySituacao(Situacao.ATIVO);
         for (PontoColeta ponto : pontos) {
             novaArvore.inserir(ponto);
         }
@@ -37,9 +38,12 @@ public class PontoColetaService {
 
         String nome = normalizarNome(dto.nome());
 
-        if (pontoColetaRepository.existsByNomeIgnoreCase(nome)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Já Existe um ponto com esse nome.");
-        }
+        pontoColetaRepository.findByNomeIgnoreCase(nome).ifPresent(existente -> {
+            String mensagem = existente.estaAtivo()
+                    ? "Já existe um ponto de coleta com este nome."
+                    : "Já existe um ponto de coleta com este nome, mas o ponto está inativo. Reative-o";
+            throw new ResponseStatusException(HttpStatus.CONFLICT, mensagem);
+        });
         PontoColeta pontoColeta = new PontoColeta();
         pontoColeta.setNome(nome);
         pontoColeta.setEndereco(dto.endereco());
@@ -87,7 +91,25 @@ public class PontoColetaService {
         return arvore.emOrdem().stream().map(this::toDTO).toList();
     }
 
+    @Transactional
+    public void inativar(Long id) {
+        PontoColeta pontoColeta = buscarPontoColeta(id);
+        pontoColeta.inativar();
+        pontoColetaRepository.save(pontoColeta);
+        carregarArvore();
+    }
+
+    @Transactional
+    public void reativar(Long id) {
+        PontoColeta pontoColeta = buscarPontoColeta(id);
+        pontoColeta.reativar();
+        pontoColetaRepository.save(pontoColeta);
+        carregarArvore();
+    }
+
+
     private void atualizarDados(PontoColeta pontoColeta, PontoColetaRequestDTO dto, String nome) {
+        if (!pontoColeta.estaAtivo()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Só é possível alterar pontos de coleta ativos.");
         pontoColeta.setNome(nome);
         pontoColeta.setEndereco(dto.endereco());
     }

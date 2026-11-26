@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "usuario")
-public class Usuario {
+public class Usuario extends EntidadeComSituacao{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -71,5 +71,13 @@ public class Usuario {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    @Override
+    protected void limparDadosPessoais() {
+        cpf = "ANON-" + id;
+        nome = "ANONIMIZADO";
+        telefone = null;
+        senha = "ANON-" + id;
     }
 }

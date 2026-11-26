@@ -45,4 +45,16 @@ public class PontoColetaController {
         return pontoColetaService.listarTodos();
     }
 
+    @PatchMapping("/{id}/inativar")
+    public ResponseEntity<Void> inativar(@PathVariable Long id) {
+        pontoColetaService.inativar(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/reativar")
+    public ResponseEntity<Void> reativar(@PathVariable Long id) {
+        pontoColetaService.reativar(id);
+        return ResponseEntity.noContent().build();
+    }
+
 }
