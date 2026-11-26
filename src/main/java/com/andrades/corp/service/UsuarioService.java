@@ -4,9 +4,8 @@ import com.andrades.corp.dto.UsuarioDTO.*;
 import com.andrades.corp.entities.Usuario;
 import com.andrades.corp.enums.Situacao;
 import com.andrades.corp.repository.UsuarioRepository;
-import com.andrades.corp.security.Criptografia;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -16,13 +15,11 @@ import java.util.List;
 @Service
 public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
-    private final Criptografia criptografia;
-    private final int chave;
+    private final PasswordEncoder passwordEncoder;
 
-    public UsuarioService(@Value("${app.criptografia.chave}") int chave, Criptografia criptografia, UsuarioRepository usuarioRepository) {
-        this.chave = chave;
-        this.criptografia = criptografia;
+    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
@@ -41,7 +38,7 @@ public class UsuarioService {
         usuario.setCpf(cpf);
         usuario.setNome(dto.nome());
         usuario.setTelefone(dto.telefone());
-        usuario.setSenha(criptografia.criptografar(dto.senha(), chave));
+        usuario.setSenha(passwordEncoder.encode(dto.senha()));
 
         return toDTO(usuarioRepository.save(usuario));
     }
@@ -71,8 +68,7 @@ public class UsuarioService {
         String cpf = normalizarCpf(dto.cpf());
         Usuario usuario = usuarioRepository.findByCpf(cpf).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "CPF ou senha inválidos."));
 
-
-        if (!usuario.getSenha().equals(criptografia.criptografar(dto.senha(), chave)))
+        if (!passwordEncoder.matches(dto.senha(), usuario.getSenha()))
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "CPF ou senha inválidos.");
 
         if (!usuario.estaAtivo()) {
@@ -107,7 +103,7 @@ public class UsuarioService {
         if (!usuario.estaAtivo()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Só é possível alterar usuários ativos.");
         usuario.setCpf(cpf);
         usuario.setNome(dto.nome());
-        usuario.setSenha(criptografia.criptografar(dto.senha(), chave));
+        usuario.setSenha(passwordEncoder.encode(dto.senha()));
         usuario.setTelefone(dto.telefone());
     }
 
