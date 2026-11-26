@@ -1,5 +1,6 @@
 package com.andrades.corp.service;
 
+import com.andrades.corp.dto.UsuarioDTO.*;
 import com.andrades.corp.entities.PessoaFisica;
 import com.andrades.corp.enums.Situacao;
 import com.andrades.corp.repository.PessoaFisicaRepository;
@@ -15,9 +16,11 @@ import java.util.List;
 @Service
 public class PessoaFisicaService {
     private final PessoaFisicaRepository pessoaFisicaRepository;
+    private final UsuarioService usuarioService;
 
-    public PessoaFisicaService(PessoaFisicaRepository pessoaFisicaRepository) {
+    public PessoaFisicaService(PessoaFisicaRepository pessoaFisicaRepository, UsuarioService usuarioService) {
         this.pessoaFisicaRepository = pessoaFisicaRepository;
+        this.usuarioService = usuarioService;
     }
 
     @Transactional
@@ -76,9 +79,11 @@ public class PessoaFisicaService {
     }
 
     @Transactional
-    public void excluir(Long id) {
+    public void anonimizar(Long id, AutorizacaoRequestDTO dto) {
+        usuarioService.exigirAdministrador(dto.cpf(), dto.senha());
+
         PessoaFisica pessoaFisica = buscarPessoaFisica(id);
-        pessoaFisica.inativar();
+        pessoaFisica.anonimizar();
         pessoaFisicaRepository.save(pessoaFisica);
     }
 

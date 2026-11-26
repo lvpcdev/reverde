@@ -2,6 +2,7 @@ package com.andrades.corp.service;
 
 import com.andrades.corp.dto.UsuarioDTO.*;
 import com.andrades.corp.entities.Usuario;
+import com.andrades.corp.enums.Perfil;
 import com.andrades.corp.enums.Situacao;
 import com.andrades.corp.repository.UsuarioRepository;
 import org.springframework.http.HttpStatus;
@@ -65,17 +66,13 @@ public class UsuarioService {
 
     @Transactional(readOnly = true)
     public UsuarioResponseDTO autenticar(LoginRequestDTO dto) {
-        String cpf = normalizarCpf(dto.cpf());
-        Usuario usuario = usuarioRepository.findByCpf(cpf).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "CPF ou senha inválidos."));
+        return toDTO(conferirCredenciais(dto.cpf(), dto.senha()));
+    }
 
-        if (!passwordEncoder.matches(dto.senha(), usuario.getSenha()))
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "CPF ou senha inválidos.");
-
-        if (!usuario.estaAtivo()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuário inativo.");
-        }
-
-        return toDTO(usuario);
+    public Usuario exigirAdministrador(String cpf, String senha) {
+        Usuario usuario = conferirCredenciais(cpf, senha);
+        if (usuario.getPerfil() != Perfil.ADMINISTRADOR) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Somente perfis administradores podem executar essa ação.");
+        return usuario;
     }
 
     @Transactional
@@ -93,7 +90,11 @@ public class UsuarioService {
     }
 
     @Transactional
-    public void excluir(Long id) {
+    public void anonimizar(Long id, AnonimizarRequestDTO dto) {
+        Usuario usuarioAdministrador = exigirAdministrador(dto.cpf(), dto.senha());
+        if (usuarioAdministrador.getId().equals(id)) throw new ResponseStatusException(HttpStatus.CONFLICT, "O administrador não pode anonimizar a própria conta.");
+
+        if (dto.solicitanteId().equals(id)) throw new ResponseStatusException(HttpStatus.CONFLICT, "Não é possível anonimizar a própria conta.");
         Usuario usuario = buscarUsuario(id);
         usuario.anonimizar();
         usuarioRepository.save(usuario);
@@ -123,6 +124,19 @@ public class UsuarioService {
 
     private String normalizarCpf(String cpf) {
         return cpf.replaceAll("\\D", "");
+    }
+
+    private Usuario conferirCredenciais(String cpf, String senha) {
+        Usuario usuario = usuarioRepository.findByCpf(normalizarCpf(cpf)).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "CPF ou senha inválidos."));
+
+        if (!passwordEncoder.matches(senha, usuario.getSenha()))
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "CPF ou senha inválidos.");
+
+        if (!usuario.estaAtivo()) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuário inativo.");
+        }
+
+        return usuario;
     }
 
 }

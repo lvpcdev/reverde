@@ -2,6 +2,7 @@ package com.andrades.corp.controller;
 
 import com.andrades.corp.dto.PessoaFisicaDTO.PessoaFisicaRequestDTO;
 import com.andrades.corp.dto.PessoaFisicaDTO.PessoaFisicaResponseDTO;
+import com.andrades.corp.dto.UsuarioDTO.*;
 import com.andrades.corp.service.PessoaFisicaService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -52,9 +53,9 @@ public class PessoaFisicaController {
         return ResponseEntity.noContent().build();
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> excluir(@PathVariable Long id) {
-        pessoaFisicaService.excluir(id);
+    @PostMapping("/{id}/anonimizar")
+    public ResponseEntity<Void> anonimizar(@PathVariable Long id, @Valid @RequestBody AutorizacaoRequestDTO dto) {
+        pessoaFisicaService.anonimizar(id, dto);
         return ResponseEntity.noContent().build();
     }
 }
