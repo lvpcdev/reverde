@@ -9,7 +9,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Entity
 @Table(name = "residuo_eletronico")
-public class Residuo {
+public class Residuo  extends EntidadeComSituacao {
 
     @Id
     private Long id;

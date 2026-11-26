@@ -1,6 +1,7 @@
 package com.andrades.corp.repository;
 
 import com.andrades.corp.entities.Residuo;
+import com.andrades.corp.enums.Situacao;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -25,4 +26,5 @@ public interface ResiduoRepository extends JpaRepository<Residuo, Long> {
     )
     Long buscarUltimoIdDaCategoria(@Param("categoriaId") Integer categoriaId);
 
+    List<Residuo> findBySituacao(Situacao situacao);
 }

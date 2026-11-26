@@ -3,6 +3,7 @@ package com.andrades.corp.service;
 import com.andrades.corp.dto.ResiduoDTO.ResiduoRequestDTO;
 import com.andrades.corp.dto.ResiduoDTO.ResiduoResponseDTO;
 import com.andrades.corp.entities.Residuo;
+import com.andrades.corp.enums.Situacao;
 import com.andrades.corp.repository.ResiduoRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -40,7 +41,7 @@ public class ResiduoService {
 
     @Transactional(readOnly = true)
     public List<ResiduoResponseDTO> listarTodos() {
-        return residuoRepository.findAll().stream().map(this::toDTO).toList();
+        return residuoRepository.findBySituacao(Situacao.ATIVO).stream().map(this::toDTO).toList();
     }
 
     @Transactional(readOnly = true)
@@ -55,8 +56,23 @@ public class ResiduoService {
         return toDTO(residuoRepository.save(residuo));
     }
 
+    @Transactional
+    public void inativar(Long id) {
+        Residuo residuo = buscarResiduo(id);
+        residuo.inativar();
+        residuoRepository.save(residuo);
+    }
+
+    @Transactional
+    public void reativar(Long id) {
+        Residuo residuo = buscarResiduo(id);
+        residuo.reativar();
+        residuoRepository.save(residuo);
+    }
+
 
     private void atualizarDados(Residuo residuo, ResiduoRequestDTO dto) {
+        if (!residuo.estaAtivo()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Só é possível alterar resíduos ativos.");
         residuo.setNome(dto.nome());
     }
 

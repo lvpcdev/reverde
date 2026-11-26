@@ -41,4 +41,16 @@ public class ResiduoController {
     public ResiduoResponseDTO atualizar(@PathVariable Long id, @Valid @RequestBody ResiduoRequestDTO dto) {
         return residuoService.atualizar(id, dto);
     }
+
+    @PatchMapping("/{id}/inativar")
+    public ResponseEntity<Void> inativar(@PathVariable Long id) {
+        residuoService.inativar(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/reativar")
+    public ResponseEntity<Void> reativar(@PathVariable Long id) {
+        residuoService.reativar(id);
+        return ResponseEntity.noContent().build();
+    }
 }
