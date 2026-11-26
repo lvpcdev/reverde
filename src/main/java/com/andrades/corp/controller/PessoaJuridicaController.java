@@ -40,4 +40,17 @@ public class PessoaJuridicaController {
     public List<PessoaJuridicaResponseDTO> listarTodos() {
         return pessoaJuridicaService.listarTodos();
     }
+
+    @PatchMapping("/{id}/inativar")
+    public ResponseEntity<Void> inativar(@PathVariable Long id) {
+        pessoaJuridicaService.inativar(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/reativar")
+    public ResponseEntity<Void> reativar(@PathVariable Long id) {
+        pessoaJuridicaService.reativar(id);
+        return ResponseEntity.noContent().build();
+    }
+
 }

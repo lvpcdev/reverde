@@ -76,7 +76,7 @@ public class Usuario extends EntidadeComSituacao{
     @Override
     protected void limparDadosPessoais() {
         cpf = "ANON-" + id;
-        nome = "Usuário anonimizado";
+        nome = "ANONIMIZADO";
         telefone = null;
         senha = "ANON-" + id;
     }

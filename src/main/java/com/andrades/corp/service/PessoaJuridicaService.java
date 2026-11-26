@@ -3,6 +3,7 @@ package com.andrades.corp.service;
 import com.andrades.corp.dto.PessoaJuridicaDTO.PessoaJuridicaRequestDTO;
 import com.andrades.corp.dto.PessoaJuridicaDTO.PessoaJuridicaResponseDTO;
 import com.andrades.corp.entities.PessoaJuridica;
+import com.andrades.corp.enums.Situacao;
 import com.andrades.corp.repository.PessoaJuridicaRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -25,8 +26,12 @@ public class PessoaJuridicaService {
     public PessoaJuridicaResponseDTO criar(PessoaJuridicaRequestDTO dto) {
         String cnpj = normalizarCnpj(dto.cnpj());
 
-        if (pessoaJuridicaRepository.existsByCnpj(cnpj))
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe uma pessoa jurídica com este CNPJ.");
+        pessoaJuridicaRepository.findByCnpj(cnpj).ifPresent(existente -> {
+            String mensagem = existente.estaAtivo()
+                    ? "Já existe uma pessoa jurídica com este CNPJ."
+                    : "Já existe uma pessoa jurídica com este CNPJ, mas o cadastro está inativo. Reative-o";
+            throw new ResponseStatusException(HttpStatus.CONFLICT, mensagem);
+        });
 
         PessoaJuridica pessoaJuridica = new PessoaJuridica();
         pessoaJuridica.setNome(dto.nome());
@@ -55,10 +60,25 @@ public class PessoaJuridicaService {
 
     @Transactional(readOnly = true)
     public List<PessoaJuridicaResponseDTO> listarTodos() {
-        return pessoaJuridicaRepository.findAll().stream().map(this::toDTO).toList();
+        return pessoaJuridicaRepository.findBySituacao(Situacao.ATIVO).stream().map(this::toDTO).toList();
+    }
+
+    @Transactional
+    public void inativar(Long id) {
+        PessoaJuridica pessoaJuridica = buscarPessoaJuridica(id);
+        pessoaJuridica.inativar();
+        pessoaJuridicaRepository.save(pessoaJuridica);
+    }
+
+    @Transactional
+    public void reativar(Long id) {
+        PessoaJuridica pessoaJuridica = buscarPessoaJuridica(id);
+        pessoaJuridica.reativar();
+        pessoaJuridicaRepository.save(pessoaJuridica);
     }
 
     private void atualizarDados(PessoaJuridica pessoaJuridica, PessoaJuridicaRequestDTO dto, String cnpj) {
+        if (!pessoaJuridica.estaAtivo()) throw  new ResponseStatusException(HttpStatus.CONFLICT, "Só é possível alterar cadastros ativos.");
         pessoaJuridica.setCnpj(cnpj);
         pessoaJuridica.setNome(dto.nome());
         pessoaJuridica.setTelefone(dto.telefone());

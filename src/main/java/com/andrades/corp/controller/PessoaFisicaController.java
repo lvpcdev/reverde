@@ -39,5 +39,23 @@ public class PessoaFisicaController {
     public List<PessoaFisicaResponseDTO> listarTodos() {
         return pessoaFisicaService.listarTodos();
     }
+
+    @PatchMapping("/{id}/inativar")
+    public ResponseEntity<Void> inativar(@PathVariable Long id) {
+        pessoaFisicaService.inativar(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/reativar")
+    public ResponseEntity<Void> reativar(@PathVariable Long id) {
+        pessoaFisicaService.reativar(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> excluir(@PathVariable Long id) {
+        pessoaFisicaService.excluir(id);
+        return ResponseEntity.noContent().build();
+    }
 }
 
