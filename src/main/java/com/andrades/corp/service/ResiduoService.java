@@ -3,6 +3,7 @@ package com.andrades.corp.service;
 import com.andrades.corp.dto.ResiduoDTO.ResiduoRequestDTO;
 import com.andrades.corp.dto.ResiduoDTO.ResiduoResponseDTO;
 import com.andrades.corp.entities.Residuo;
+import com.andrades.corp.enums.Categoria;
 import com.andrades.corp.enums.Situacao;
 import com.andrades.corp.repository.ResiduoRepository;
 import org.springframework.http.HttpStatus;
@@ -22,21 +23,16 @@ public class ResiduoService {
     }
 
     @Transactional
-    public ResiduoResponseDTO criar(ResiduoRequestDTO dto, Integer categoriaId) {
+    public ResiduoResponseDTO criar(ResiduoRequestDTO dto) {
         Residuo residuo = new Residuo();
         residuo.setNome(dto.nome());
-        Long idAntigo = residuoRepository.buscarUltimoIdDaCategoria(categoriaId);
-        if (idAntigo == null) {
-            residuo.setId(categoriaId.longValue());
-        } else {
-            residuo.setId(idAntigo + 5);
-        }
+        residuo.setCategoria(dto.categoria());
         return toDTO(residuoRepository.save(residuo));
     }
 
     @Transactional(readOnly = true)
-    public List<ResiduoResponseDTO> listarPorCategoria(Integer categoriaId) {
-        return residuoRepository.listarPorCategoria(categoriaId).stream().map(this::toDTO).toList();
+    public List<ResiduoResponseDTO> listarPorCategoria(Categoria categoria) {
+        return residuoRepository.findByCategoriaAndSituacao(categoria, Situacao.ATIVO).stream().map(this::toDTO).toList();
     }
 
     @Transactional(readOnly = true)
@@ -74,6 +70,7 @@ public class ResiduoService {
     private void atualizarDados(Residuo residuo, ResiduoRequestDTO dto) {
         if (!residuo.estaAtivo()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Só é possível alterar resíduos ativos.");
         residuo.setNome(dto.nome());
+        residuo.setCategoria(dto.categoria());
     }
 
     private Residuo buscarResiduo(Long id) {
@@ -85,7 +82,8 @@ public class ResiduoService {
         return new ResiduoResponseDTO(
                 residuo.getId(),
                 residuo.getNome(),
-                residuo.getQuantidade()
+                residuo.getQuantidade(),
+                residuo.getCategoria()
         );
     }
 }
