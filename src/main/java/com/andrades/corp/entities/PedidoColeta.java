@@ -32,15 +32,11 @@ public class PedidoColeta {
     @OneToMany(mappedBy = "pedidoColeta", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PedidoColetaItem> itens = new ArrayList<>();
 
-    public PedidoColeta() {
-    }
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ponto_coleta_id", nullable = false)
+    private PontoColeta pontoColeta;
 
-    public PedidoColeta(Long id, Pessoa pessoa, Usuario usuario, LocalDate dataDesejada, Status status) {
-        this.id = id;
-        this.pessoa = pessoa;
-        this.usuario = usuario;
-        this.dataDesejada = dataDesejada;
-        this.status = status;
+    public PedidoColeta() {
     }
 
     public Usuario getUsuario() {
@@ -85,6 +81,14 @@ public class PedidoColeta {
 
     public List<PedidoColetaItem> getItens() {
         return itens;
+    }
+
+    public PontoColeta getPontoColeta() {
+        return pontoColeta;
+    }
+
+    public void setPontoColeta(PontoColeta pontoColeta) {
+        this.pontoColeta = pontoColeta;
     }
 
     public void substituirItens(List<PedidoColetaItem> novosItens) {
