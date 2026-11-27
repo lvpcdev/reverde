@@ -81,6 +81,10 @@ public class UsuarioService {
         return usuario;
     }
 
+    public Usuario exigirUsuarioAtivo(String cpf, String senha) {
+        return conferirCredenciais(cpf, senha);
+    }
+
     @Transactional
     public void inativar(Long id) {
         Usuario usuario = buscarUsuario(id);
@@ -115,6 +119,7 @@ public class UsuarioService {
         usuario.alterarPerfil(dto.perfil());
         return toDTO(usuarioRepository.save(usuario));
     }
+
 
     private void atualizarDados(Usuario usuario, UsuarioRequestDTO dto, String cpf) {
         if (!usuario.estaAtivo()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Só é possível alterar usuários ativos.");
