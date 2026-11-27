@@ -26,7 +26,7 @@ public class PessoaJuridicaController {
     }
 
     @PutMapping("/{id}")
-    public PessoaJuridicaResponseDTO atualizar(@Valid @RequestBody PessoaJuridicaRequestDTO dto, @PathVariable Long id) {
+    public PessoaJuridicaResponseDTO atualizar(@Valid @RequestBody AtualizarPessoaJuridicaRequestDTO dto, @PathVariable Long id) {
         return pessoaJuridicaService.atualizar(dto, id);
     }
 

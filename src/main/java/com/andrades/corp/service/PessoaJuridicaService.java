@@ -1,6 +1,7 @@
 package com.andrades.corp.service;
 
 import com.andrades.corp.dto.PessoaJuridicaDTO.*;
+import com.andrades.corp.entities.Pessoa;
 import com.andrades.corp.entities.PessoaJuridica;
 import com.andrades.corp.enums.Situacao;
 import com.andrades.corp.repository.PessoaJuridicaRepository;
@@ -20,16 +21,18 @@ public class PessoaJuridicaService {
     private final PessoaJuridicaRepository pessoaJuridicaRepository;
     private final PasswordEncoder passwordEncoder;
     private final UsuarioService usuarioService;
+    private final ClienteService clienteService;
 
     private static final String ALFABETO = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     private static final int TAMANHO_SENHA = 10;
 
     private final SecureRandom random = new SecureRandom();
 
-    public PessoaJuridicaService(PessoaJuridicaRepository pessoaJuridicaRepository, PasswordEncoder passwordEncoder, UsuarioService usuarioService) {
+    public PessoaJuridicaService(PessoaJuridicaRepository pessoaJuridicaRepository, PasswordEncoder passwordEncoder, UsuarioService usuarioService, ClienteService clienteService) {
         this.pessoaJuridicaRepository = pessoaJuridicaRepository;
         this.passwordEncoder = passwordEncoder;
         this.usuarioService = usuarioService;
+        this.clienteService = clienteService;
     }
 
     @Transactional
@@ -58,12 +61,17 @@ public class PessoaJuridicaService {
     }
 
     @Transactional
-    public PessoaJuridicaResponseDTO atualizar(PessoaJuridicaRequestDTO dto, Long id) {
+    public PessoaJuridicaResponseDTO atualizar(AtualizarPessoaJuridicaRequestDTO dto, Long id) {
+        Pessoa autenticada = clienteService.autenticar(dto.autorizacao().documento(), dto.autorizacao().senha());
+
+        if (!autenticada.getId().equals(id)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Você só pode alterar os seus próprios dados.");
+
+
         PessoaJuridica pessoaJuridica = buscarPessoaJuridica(id);
-        String cnpj = normalizarCnpj(dto.cnpj());
+        String cnpj = normalizarCnpj(dto.dados().cnpj());
         if (pessoaJuridicaRepository.existsByCnpjAndIdNot(cnpj, id))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe uma pessoa jurídica com este CNPJ.");
-        atualizarDados(pessoaJuridica, dto, cnpj);
+        atualizarDados(pessoaJuridica, dto.dados(), cnpj);
         return toDTO(pessoaJuridicaRepository.save(pessoaJuridica));
     }
 

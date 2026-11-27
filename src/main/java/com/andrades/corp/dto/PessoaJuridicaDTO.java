@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import com.andrades.corp.dto.UsuarioDTO.*;
 import org.hibernate.validator.constraints.br.CNPJ;
+import com.andrades.corp.dto.ClienteDTO.*;
 
 public final class PessoaJuridicaDTO {
     public record PessoaJuridicaRequestDTO(
@@ -49,5 +50,15 @@ public final class PessoaJuridicaDTO {
     public record PessoaJuridicaCriadaResponseDTO(
             PessoaJuridicaResponseDTO pessoa,
             String senhaProvisoria
+    ){}
+
+    public record AtualizarPessoaJuridicaRequestDTO(
+            @NotNull(message = "Os dados devem estar preenchidos.")
+            @Valid
+            PessoaJuridicaRequestDTO dados,
+
+            @NotNull(message = "Os dados da autorização devem estar preenchidos.")
+            @Valid
+            LoginClienteRequestDTO autorizacao
     ){}
 }

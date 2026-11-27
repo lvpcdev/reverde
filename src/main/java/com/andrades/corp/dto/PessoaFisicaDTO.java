@@ -1,8 +1,11 @@
 package com.andrades.corp.dto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import org.hibernate.validator.constraints.br.CPF;
+import com.andrades.corp.dto.ClienteDTO.*;
 
 import java.time.LocalDate;
 
@@ -11,6 +14,7 @@ public final class PessoaFisicaDTO {
             @NotBlank(message = "O nome não pode estar em branco.")
             String nome,
 
+            @NotBlank(message = "O telefone não pode estar em branco.")
             String telefone,
 
             @NotBlank(message = "O endereço não pode estar em branco.")
@@ -54,4 +58,14 @@ public final class PessoaFisicaDTO {
             @Size(max = 50, min = 6, message = "A senha deve ter entre 6 e 50 caracteres.")
             String senha
     ) {}
+
+    public record AtualizarPessoaFisicaRequestDTO(
+            @NotNull(message = "Os dados devem estar preenchidos.")
+            @Valid
+            PessoaFisicaRequestDTO dados,
+
+            @NotNull(message = "Os dados da autorização devem estar preenchidos.")
+            @Valid
+            LoginClienteRequestDTO autorizacao
+    ){}
 }

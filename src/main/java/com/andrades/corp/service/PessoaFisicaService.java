@@ -2,6 +2,7 @@ package com.andrades.corp.service;
 
 import com.andrades.corp.dto.PessoaFisicaDTO.*;
 import com.andrades.corp.dto.UsuarioDTO.*;
+import com.andrades.corp.entities.Pessoa;
 import com.andrades.corp.entities.PessoaFisica;
 import com.andrades.corp.enums.Situacao;
 import com.andrades.corp.repository.PessoaFisicaRepository;
@@ -18,11 +19,13 @@ public class PessoaFisicaService {
     private final PessoaFisicaRepository pessoaFisicaRepository;
     private final UsuarioService usuarioService;
     private final PasswordEncoder passwordEncoder;
+    private final ClienteService clienteService;
 
-    public PessoaFisicaService(PessoaFisicaRepository pessoaFisicaRepository, UsuarioService usuarioService, PasswordEncoder passwordEncoder) {
+    public PessoaFisicaService(PessoaFisicaRepository pessoaFisicaRepository, UsuarioService usuarioService, PasswordEncoder passwordEncoder, ClienteService clienteService) {
         this.pessoaFisicaRepository = pessoaFisicaRepository;
         this.usuarioService = usuarioService;
         this.passwordEncoder = passwordEncoder;
+        this.clienteService = clienteService;
     }
 
     @Transactional
@@ -48,12 +51,20 @@ public class PessoaFisicaService {
     }
 
     @Transactional
-    public PessoaFisicaResponseDTO atualizar(PessoaFisicaRequestDTO dto, Long id) {
+    public PessoaFisicaResponseDTO atualizar(AtualizarPessoaFisicaRequestDTO dto, Long id) {
+
+        Pessoa autenticada = clienteService.autenticar(
+                dto.autorizacao().documento(), dto.autorizacao().senha());
+
+        if (!autenticada.getId().equals(id))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Você só pode alterar os seus próprios dados.");
+
+
         PessoaFisica pessoaFisica = buscarPessoaFisica(id);
-        String cpf = normalizarCpf(dto.cpf());
+        String cpf = normalizarCpf(dto.dados().cpf());
         if (pessoaFisicaRepository.existsByCpfAndIdNot(cpf, id))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe uma pessoa física com este CPF.");
-        atualizarDados(pessoaFisica, dto, cpf);
+        atualizarDados(pessoaFisica, dto.dados(), cpf);
         return toDTO(pessoaFisicaRepository.save(pessoaFisica));
     }
 

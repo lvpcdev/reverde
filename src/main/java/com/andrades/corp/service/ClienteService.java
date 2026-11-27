@@ -7,6 +7,7 @@ import com.andrades.corp.entities.PessoaJuridica;
 import com.andrades.corp.enums.TipoPessoa;
 import com.andrades.corp.repository.PessoaFisicaRepository;
 import com.andrades.corp.repository.PessoaJuridicaRepository;
+import com.andrades.corp.repository.PessoaRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -21,11 +22,13 @@ public class ClienteService {
     private final PessoaFisicaRepository pessoaFisicaRepository;
     private final PessoaJuridicaRepository pessoaJuridicaRepository;
     private final PasswordEncoder passwordEncoder;
+    private final PessoaRepository pessoaRepository;
 
-    public ClienteService(PessoaFisicaRepository pessoaFisicaRepository, PessoaJuridicaRepository pessoaJuridicaRepository, PasswordEncoder passwordEncoder) {
+    public ClienteService(PessoaFisicaRepository pessoaFisicaRepository, PessoaJuridicaRepository pessoaJuridicaRepository, PasswordEncoder passwordEncoder, PessoaRepository pessoaRepository) {
         this.pessoaFisicaRepository = pessoaFisicaRepository;
         this.pessoaJuridicaRepository = pessoaJuridicaRepository;
         this.passwordEncoder = passwordEncoder;
+        this.pessoaRepository = pessoaRepository;
     }
 
     @Transactional(readOnly = true)
@@ -46,6 +49,27 @@ public class ClienteService {
         }
 
         return pessoa;
+    }
+
+    @Transactional
+    public void trocarSenha(Long id, TrocarSenhaRequestDTO dto) {
+        Pessoa pessoa = pessoaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cliente não encontrado."));
+
+        if (!pessoa.estaAtivo()) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Cadastro inativo.");
+        }
+
+        if (!passwordEncoder.matches(dto.senhaAtual(), pessoa.getSenha())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Senha atual inválida.");
+        }
+
+        if (passwordEncoder.matches(dto.novaSenha(), pessoa.getSenha())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A nova senha deve ser diferente da atual.");
+        }
+
+        pessoa.setSenha(passwordEncoder.encode(dto.novaSenha()));
+        pessoaRepository.save(pessoa);
     }
 
     private Pessoa buscarPorDocumento(String documento) {
