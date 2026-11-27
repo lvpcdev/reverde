@@ -1,14 +1,14 @@
 package com.andrades.corp.service;
 
+import com.andrades.corp.dto.PessoaFisicaDTO.*;
 import com.andrades.corp.dto.UsuarioDTO.*;
 import com.andrades.corp.entities.PessoaFisica;
 import com.andrades.corp.enums.Situacao;
 import com.andrades.corp.repository.PessoaFisicaRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import com.andrades.corp.dto.PessoaFisicaDTO.PessoaFisicaResponseDTO;
-import com.andrades.corp.dto.PessoaFisicaDTO.PessoaFisicaRequestDTO;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -17,14 +17,16 @@ import java.util.List;
 public class PessoaFisicaService {
     private final PessoaFisicaRepository pessoaFisicaRepository;
     private final UsuarioService usuarioService;
+    private final PasswordEncoder passwordEncoder;
 
-    public PessoaFisicaService(PessoaFisicaRepository pessoaFisicaRepository, UsuarioService usuarioService) {
+    public PessoaFisicaService(PessoaFisicaRepository pessoaFisicaRepository, UsuarioService usuarioService, PasswordEncoder passwordEncoder) {
         this.pessoaFisicaRepository = pessoaFisicaRepository;
         this.usuarioService = usuarioService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
-    public PessoaFisicaResponseDTO criar(PessoaFisicaRequestDTO dto) {
+    public PessoaFisicaResponseDTO criar(PessoaFisicaCadastroRequestDTO dto) {
         String cpf = normalizarCpf(dto.cpf());
 
         pessoaFisicaRepository.findByCpf(cpf).ifPresent(existente -> {
@@ -39,6 +41,7 @@ public class PessoaFisicaService {
         pessoaFisica.setTelefone(dto.telefone());
         pessoaFisica.setEndereco(dto.endereco());
         pessoaFisica.setCpf(cpf);
+        pessoaFisica.setSenha(passwordEncoder.encode(dto.senha()));
         pessoaFisica.setDataNascimento(dto.dataNascimento());
 
         return toDTO(pessoaFisicaRepository.save(pessoaFisica));

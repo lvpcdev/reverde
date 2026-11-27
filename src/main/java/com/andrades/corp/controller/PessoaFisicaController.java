@@ -1,7 +1,6 @@
 package com.andrades.corp.controller;
 
-import com.andrades.corp.dto.PessoaFisicaDTO.PessoaFisicaRequestDTO;
-import com.andrades.corp.dto.PessoaFisicaDTO.PessoaFisicaResponseDTO;
+import com.andrades.corp.dto.PessoaFisicaDTO.*;
 import com.andrades.corp.dto.UsuarioDTO.*;
 import com.andrades.corp.service.PessoaFisicaService;
 import jakarta.validation.Valid;
@@ -21,7 +20,7 @@ public class PessoaFisicaController {
     }
 
     @PostMapping
-    public ResponseEntity<PessoaFisicaResponseDTO> criar(@Valid @RequestBody PessoaFisicaRequestDTO dto) {
+    public ResponseEntity<PessoaFisicaResponseDTO> criar(@Valid @RequestBody PessoaFisicaCadastroRequestDTO dto) {
         PessoaFisicaResponseDTO response = pessoaFisicaService.criar(dto);
         return ResponseEntity.created(URI.create("/pessoas/fisica/" + response.id())).body(response);
     }
