@@ -1,7 +1,6 @@
 package com.andrades.corp.controller;
 
-import com.andrades.corp.dto.PessoaJuridicaDTO.PessoaJuridicaResponseDTO;
-import com.andrades.corp.dto.PessoaJuridicaDTO.PessoaJuridicaRequestDTO;
+import com.andrades.corp.dto.PessoaJuridicaDTO.*;
 import com.andrades.corp.service.PessoaJuridicaService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -21,13 +20,13 @@ public class PessoaJuridicaController {
     }
 
     @PostMapping
-    public ResponseEntity<PessoaJuridicaResponseDTO> criar(@Valid @RequestBody PessoaJuridicaRequestDTO dto) {
-        PessoaJuridicaResponseDTO response = pessoaJuridicaService.criar(dto);
-        return ResponseEntity.created(URI.create("/pessoas/juridica/" + response.id())).body(response);
+    public ResponseEntity<PessoaJuridicaCriadaResponseDTO> criar(@Valid @RequestBody CriarPessoaJuridicaRequestDTO dto) {
+        PessoaJuridicaCriadaResponseDTO response = pessoaJuridicaService.criar(dto);
+        return ResponseEntity.created(URI.create("/pessoas/juridica/" + response.pessoa().id())).body(response);
     }
 
     @PutMapping("/{id}")
-    public PessoaJuridicaResponseDTO atualizar(@Valid @RequestBody PessoaJuridicaRequestDTO dto, @PathVariable Long id) {
+    public PessoaJuridicaResponseDTO atualizar(@Valid @RequestBody AtualizarPessoaJuridicaRequestDTO dto, @PathVariable Long id) {
         return pessoaJuridicaService.atualizar(dto, id);
     }
 

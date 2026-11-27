@@ -15,7 +15,6 @@ public final class PedidoColetaDTO {
             @NotNull(message = "A pessoa é obrigatória.")
             Long pessoaId,
 
-            @NotNull(message = "O usuário é obrigatório.")
             Long usuarioId,
 
             @NotNull(message = "A data desejada é obrigatória.")
@@ -54,5 +53,20 @@ public final class PedidoColetaDTO {
             Long id,
             Long residuoId,
             Integer quantidade
+    ) {}
+
+    public record PedidoColetaClienteRequestDTO(
+            @NotNull(message = "As credenciais do cliente são obrigatórias.")
+            @Valid
+            ClienteDTO.LoginClienteRequestDTO autorizacao,
+
+            @NotNull(message = "A data desejada é obrigatória.")
+            LocalDate dataDesejada,
+
+            @NotEmpty(message = "A lista de itens não pode estar vazia.")
+            List<@Valid PedidoColetaItemRequestDTO> itens,
+
+            @NotNull(message = "O ponto de coleta é obrigatório.")
+            Long pontoColetaId
     ) {}
 }

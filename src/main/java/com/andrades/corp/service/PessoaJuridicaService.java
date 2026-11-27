@@ -1,15 +1,17 @@
 package com.andrades.corp.service;
 
-import com.andrades.corp.dto.PessoaJuridicaDTO.PessoaJuridicaRequestDTO;
-import com.andrades.corp.dto.PessoaJuridicaDTO.PessoaJuridicaResponseDTO;
+import com.andrades.corp.dto.PessoaJuridicaDTO.*;
+import com.andrades.corp.entities.Pessoa;
 import com.andrades.corp.entities.PessoaJuridica;
 import com.andrades.corp.enums.Situacao;
 import com.andrades.corp.repository.PessoaJuridicaRepository;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.security.SecureRandom;
 import java.util.List;
 import java.util.Locale;
 
@@ -17,14 +19,26 @@ import java.util.Locale;
 public class PessoaJuridicaService {
 
     private final PessoaJuridicaRepository pessoaJuridicaRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final UsuarioService usuarioService;
+    private final ClienteService clienteService;
 
-    public PessoaJuridicaService(PessoaJuridicaRepository pessoaJuridicaRepository) {
+    private static final String ALFABETO = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    private static final int TAMANHO_SENHA = 10;
+
+    private final SecureRandom random = new SecureRandom();
+
+    public PessoaJuridicaService(PessoaJuridicaRepository pessoaJuridicaRepository, PasswordEncoder passwordEncoder, UsuarioService usuarioService, ClienteService clienteService) {
         this.pessoaJuridicaRepository = pessoaJuridicaRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.usuarioService = usuarioService;
+        this.clienteService = clienteService;
     }
 
     @Transactional
-    public PessoaJuridicaResponseDTO criar(PessoaJuridicaRequestDTO dto) {
-        String cnpj = normalizarCnpj(dto.cnpj());
+    public PessoaJuridicaCriadaResponseDTO criar(CriarPessoaJuridicaRequestDTO dto) {
+        usuarioService.exigirUsuarioAtivo(dto.autorizacao().cpf(),dto.autorizacao().senha());
+        String cnpj = normalizarCnpj(dto.pessoa().cnpj());
 
         pessoaJuridicaRepository.findByCnpj(cnpj).ifPresent(existente -> {
             String mensagem = existente.estaAtivo()
@@ -33,23 +47,31 @@ public class PessoaJuridicaService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, mensagem);
         });
 
-        PessoaJuridica pessoaJuridica = new PessoaJuridica();
-        pessoaJuridica.setNome(dto.nome());
-        pessoaJuridica.setTelefone(dto.telefone());
-        pessoaJuridica.setEndereco(dto.endereco());
-        pessoaJuridica.setCnpj(cnpj);
-        pessoaJuridica.setRazaoSocial(dto.razaoSocial());
+        String senha = gerarSenhaProvisoria();
 
-        return toDTO(pessoaJuridicaRepository.save(pessoaJuridica));
+        PessoaJuridica pessoaJuridica = new PessoaJuridica();
+        pessoaJuridica.setSenha(passwordEncoder.encode(senha));
+        pessoaJuridica.setNome(dto.pessoa().nome());
+        pessoaJuridica.setTelefone(dto.pessoa().telefone());
+        pessoaJuridica.setEndereco(dto.pessoa().endereco());
+        pessoaJuridica.setCnpj(cnpj);
+        pessoaJuridica.setRazaoSocial(dto.pessoa().razaoSocial());
+
+        return new PessoaJuridicaCriadaResponseDTO(toDTO(pessoaJuridicaRepository.save(pessoaJuridica)), senha);
     }
 
     @Transactional
-    public PessoaJuridicaResponseDTO atualizar(PessoaJuridicaRequestDTO dto, Long id) {
+    public PessoaJuridicaResponseDTO atualizar(AtualizarPessoaJuridicaRequestDTO dto, Long id) {
+        Pessoa autenticada = clienteService.autenticar(dto.autorizacao().documento(), dto.autorizacao().senha());
+
+        if (!autenticada.getId().equals(id)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Você só pode alterar os seus próprios dados.");
+
+
         PessoaJuridica pessoaJuridica = buscarPessoaJuridica(id);
-        String cnpj = normalizarCnpj(dto.cnpj());
+        String cnpj = normalizarCnpj(dto.dados().cnpj());
         if (pessoaJuridicaRepository.existsByCnpjAndIdNot(cnpj, id))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe uma pessoa jurídica com este CNPJ.");
-        atualizarDados(pessoaJuridica, dto, cnpj);
+        atualizarDados(pessoaJuridica, dto.dados(), cnpj);
         return toDTO(pessoaJuridicaRepository.save(pessoaJuridica));
     }
 
@@ -108,5 +130,13 @@ public class PessoaJuridicaService {
 
     private String normalizarCnpj(String cnpj) {
         return cnpj.replaceAll("[^0-9A-Za-z]", "").toUpperCase(Locale.ROOT);
+    }
+
+    private String gerarSenhaProvisoria() {
+        StringBuilder senha = new StringBuilder(TAMANHO_SENHA);
+        for (int i = 0; i < TAMANHO_SENHA; i++) {
+            senha.append(ALFABETO.charAt(random.nextInt(ALFABETO.length())));
+        }
+        return senha.toString();
     }
 }
