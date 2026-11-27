@@ -49,4 +49,6 @@ public abstract class EntidadeComSituacao {
             throw new TransicaoInvalidaException("Não é possível reativar um registro anonimizado.");
         }
     }
+
+    public abstract void exigirAtivo();
 }

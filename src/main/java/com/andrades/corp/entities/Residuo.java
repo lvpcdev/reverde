@@ -1,6 +1,7 @@
 package com.andrades.corp.entities;
 
 import com.andrades.corp.enums.Categoria;
+import com.andrades.corp.exceptions.TransicaoInvalidaException;
 import jakarta.persistence.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -65,5 +66,10 @@ public class Residuo  extends EntidadeComSituacao {
             throw new ResponseStatusException(HttpStatus.CONFLICT, String.format("Estoque insuficiente de %s: disponível %d, solicitado %d.", nome, this.quantidade, quantidade));
 
         this.quantidade -= quantidade;
+    }
+
+    @Override
+    public void exigirAtivo() {
+        if (!estaAtivo()) throw new TransicaoInvalidaException("O resíduo está inativo e não pode ser usado em novos pedidos.");
     }
 }

@@ -1,5 +1,6 @@
 package com.andrades.corp.entities;
 
+import com.andrades.corp.exceptions.TransicaoInvalidaException;
 import jakarta.persistence.*;
 
 @Entity
@@ -18,13 +19,6 @@ public abstract class Pessoa extends EntidadeComSituacao {
 
     @Column(nullable = false)
     protected String endereco;
-
-    public Pessoa(Long id, String nome, String telefone, String endereco) {
-        this.id = id;
-        this.nome = nome;
-        this.telefone = telefone;
-        this.endereco = endereco;
-    }
 
     protected Pessoa() {
     }
@@ -59,5 +53,10 @@ public abstract class Pessoa extends EntidadeComSituacao {
 
     public void setEndereco(String endereco) {
         this.endereco = endereco;
+    }
+
+    @Override
+    public void exigirAtivo() {
+        if (!estaAtivo()) throw new TransicaoInvalidaException("A pessoa está inativa e não pode ser usada em novos pedidos.");
     }
 }

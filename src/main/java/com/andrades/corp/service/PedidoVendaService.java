@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class PedidoVendaService {
@@ -99,11 +100,27 @@ public class PedidoVendaService {
     }
 
     private void atualizarDados(PedidoVenda pedido, PedidoVendaRequestDTO dto) {
-        pedido.setPessoa(buscarPessoa(dto.pessoaId()));
-        pedido.setUsuario(buscarUsuario(dto.usuarioId()));
+        Long pessoaAtualId = pedido.getPessoa() == null ? null : pedido.getPessoa().getId();
+        Long usuarioAtualId = pedido.getUsuario() == null ? null : pedido.getUsuario().getId();
+
+        Set<Long> residuosAtuais = pedido.getItens().stream()
+                .map(item -> item.getResiduo().getId())
+                .collect(Collectors.toSet());
+
+        Pessoa pessoa = buscarPessoa(dto.pessoaId());
+        if (!pessoa.getId().equals(pessoaAtualId)) {
+            pessoa.exigirAtivo();
+            pedido.setPessoa(pessoa);
+        }
+
+        Usuario usuario = buscarUsuario(dto.usuarioId());
+        if (!usuario.getId().equals(usuarioAtualId)) {
+            usuario.exigirAtivo();
+            pedido.setUsuario(usuario);
+        }
 
         List<PedidoVendaItem> itens = dto.itens().stream()
-                .map(this::criarItem)
+                .map(item -> criarItem(item, residuosAtuais))
                 .toList();
         pedido.substituirItens(itens);
 
@@ -140,11 +157,15 @@ public class PedidoVendaService {
         return dict;
     }
 
-    private PedidoVendaItem criarItem(PedidoVendaItemRequestDTO dto) {
+    private PedidoVendaItem criarItem(PedidoVendaItemRequestDTO dto, Set<Long> residuos) {
         PedidoVendaItem item = new PedidoVendaItem();
         item.setSubtotal(dto.precoUnitario().multiply(BigDecimal.valueOf(dto.quantidade())));
         item.setQuantidade(dto.quantidade());
-        item.setResiduo(buscarResiduo(dto.residuoId()));
+        Residuo residuo = buscarResiduo(dto.residuoId());
+        if (!residuos.contains(dto.residuoId())) {
+            residuo.exigirAtivo();
+        }
+        item.setResiduo(residuo);
         item.setPrecoUnitario(dto.precoUnitario());
         return item;
     }

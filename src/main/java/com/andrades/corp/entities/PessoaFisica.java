@@ -1,5 +1,6 @@
 package com.andrades.corp.entities;
 
+import com.andrades.corp.exceptions.TransicaoInvalidaException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -15,11 +16,7 @@ public class PessoaFisica extends Pessoa {
 
     private LocalDate dataNascimento;
 
-    public PessoaFisica(Long codigo, String nome, String telefone, String endereco, String cpf, LocalDate dataNascimento) {
-        super(codigo, nome, telefone, endereco);
-        this.cpf = cpf;
-        this.dataNascimento = dataNascimento;
-    }
+
 
     public PessoaFisica() {
     }

@@ -6,16 +6,14 @@ import com.andrades.corp.dto.PedidoColetaDTO.PedidoColetaRequestDTO;
 import com.andrades.corp.dto.PedidoColetaDTO.PedidoColetaResponseDTO;
 import com.andrades.corp.entities.*;
 import com.andrades.corp.entities.PedidoColeta.Status;
-import com.andrades.corp.repository.PedidoColetaRepository;
-import com.andrades.corp.repository.PessoaRepository;
-import com.andrades.corp.repository.ResiduoRepository;
-import com.andrades.corp.repository.UsuarioRepository;
+import com.andrades.corp.repository.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class PedidoColetaService {
@@ -24,12 +22,14 @@ public class PedidoColetaService {
     private final ResiduoRepository residuoRepository;
     private final PessoaRepository pessoaRepository;
     private final UsuarioRepository usuarioRepository;
+    private final PontoColetaRepository pontoColetaRepository;
 
-    public PedidoColetaService(PedidoColetaRepository pedidoColetaRepository, ResiduoRepository residuoRepository, PessoaRepository pessoaRepository, UsuarioRepository usuarioRepository) {
+    public PedidoColetaService(PedidoColetaRepository pedidoColetaRepository, ResiduoRepository residuoRepository, PessoaRepository pessoaRepository, UsuarioRepository usuarioRepository, PontoColetaRepository pontoColetaRepository) {
         this.pedidoColetaRepository = pedidoColetaRepository;
         this.residuoRepository = residuoRepository;
         this.pessoaRepository = pessoaRepository;
         this.usuarioRepository = usuarioRepository;
+        this.pontoColetaRepository = pontoColetaRepository;
     }
 
     @Transactional
@@ -89,28 +89,61 @@ public class PedidoColetaService {
 
     private Pessoa buscarPessoa(Long id) {
         return pessoaRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pessoa não encontrado."));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pessoa não encontrada."));
     }
 
     private Usuario buscarUsuario(Long id) {
         return usuarioRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrada."));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado."));
+    }
+
+    private PontoColeta buscarPontoColeta(Long id) {
+        return pontoColetaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ponto de coleta não encontrado."));
     }
 
     private void atualizarDados(PedidoColeta pedido, PedidoColetaRequestDTO dto) {
-        pedido.setPessoa(buscarPessoa(dto.pessoaId()));
-        pedido.setUsuario(buscarUsuario(dto.usuarioId()));
         pedido.setDataDesejada(dto.dataDesejada());
 
+        Long pessoaAtualId = pedido.getPessoa() == null ? null : pedido.getPessoa().getId();
+        Long usuarioAtualId = pedido.getUsuario() == null ? null : pedido.getUsuario().getId();
+        Long pontoColetaAtualId = pedido.getPontoColeta() == null ? null : pedido.getPontoColeta().getId();
+
+        Set<Long> residuosAtuais = pedido.getItens().stream()
+                .map(item -> item.getResiduo().getId())
+                .collect(Collectors.toSet());
+
+        Pessoa pessoa = buscarPessoa(dto.pessoaId());
+        if (!pessoa.getId().equals(pessoaAtualId)) {
+            pessoa.exigirAtivo();
+            pedido.setPessoa(pessoa);
+        }
+
+        Usuario usuario = buscarUsuario(dto.usuarioId());
+        if (!usuario.getId().equals(usuarioAtualId)) {
+            usuario.exigirAtivo();
+            pedido.setUsuario(usuario);
+        }
+
+        PontoColeta pontoColeta = buscarPontoColeta(dto.pontoColetaId());
+        if (!pontoColeta.getId().equals(pontoColetaAtualId)) {
+            pontoColeta.exigirAtivo();
+            pedido.setPontoColeta(pontoColeta);
+        }
+
         List<PedidoColetaItem> itens = dto.itens().stream()
-                .map(this::criarItem)
+                .map(item -> criarItem(item, residuosAtuais))
                 .toList();
         pedido.substituirItens(itens);
     }
 
-    private PedidoColetaItem criarItem(PedidoColetaItemRequestDTO dto) {
+    private PedidoColetaItem criarItem(PedidoColetaItemRequestDTO dto, Set<Long> residuos) {
         PedidoColetaItem item = new PedidoColetaItem();
-        item.setResiduo(buscarResiduo(dto.residuoId()));
+        Residuo residuo = buscarResiduo(dto.residuoId());
+        if (!residuos.contains(dto.residuoId())) {
+            residuo.exigirAtivo();
+        }
+        item.setResiduo(residuo);
         item.setQuantidade(dto.quantidade());
         return item;
     }
@@ -156,7 +189,8 @@ public class PedidoColetaService {
                 pedido.getUsuario().getId(),
                 pedido.getDataDesejada(),
                 pedido.getStatus(),
-                itens
+                itens,
+                pedido.getPontoColeta().getId()
         );
     }
 }

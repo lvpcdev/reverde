@@ -3,8 +3,6 @@ package com.andrades.corp.entities;
 import com.andrades.corp.enums.Perfil;
 import com.andrades.corp.exceptions.TransicaoInvalidaException;
 import jakarta.persistence.*;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 @Entity
 @Table(name = "usuario")
@@ -110,5 +108,10 @@ public class Usuario extends EntidadeComSituacao{
     public void anonimizar() {
         if (contaDoSistema) throw new TransicaoInvalidaException("A conta padrão do sistema não pode ser anonimizada.");
         super.anonimizar();
+    }
+
+    @Override
+    public void exigirAtivo() {
+        if (!estaAtivo()) throw new TransicaoInvalidaException("O usuário está inativo e não pode ser usado em novos pedidos.");
     }
 }

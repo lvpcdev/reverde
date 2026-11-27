@@ -1,5 +1,6 @@
 package com.andrades.corp.entities;
 
+import com.andrades.corp.exceptions.TransicaoInvalidaException;
 import jakarta.persistence.*;
 
 @Entity
@@ -45,5 +46,10 @@ public class PontoColeta extends EntidadeComSituacao implements Comparable<Ponto
     @Override
     public int compareTo(PontoColeta o) {
         return nome.compareToIgnoreCase(o.nome);
+    }
+
+    @Override
+    public void exigirAtivo() {
+        if (!estaAtivo()) throw new TransicaoInvalidaException("O ponto de coleta está inativo e não pode ser usado em novos pedidos.");
     }
 }
