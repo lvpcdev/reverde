@@ -5,6 +5,7 @@ import com.andrades.corp.exceptions.ElementoNaoEncontradoException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 public class ArvoreAVL<T extends Comparable<T>> {
     private No<T> raiz;
@@ -52,16 +53,22 @@ public class ArvoreAVL<T extends Comparable<T>> {
     }
 
     public List<T> emOrdem() {
+        return emOrdem(valor -> true);
+    }
+
+    public List<T> emOrdem(Predicate<T> filtro) {
         List<T> elementos = new ArrayList<>();
-        emOrdem(raiz, elementos);
+        emOrdem(raiz, elementos, filtro);
         return elementos;
     }
 
-    private void emOrdem(No<T> no, List<T> lista) {
+    private void emOrdem(No<T> no, List<T> lista, Predicate<T> filtro) {
         if (no == null) return;
-        emOrdem(no.getEsquerda(), lista);
-        lista.add(no.getValor());
-        emOrdem(no.getDireita(), lista);
+        emOrdem(no.getEsquerda(), lista, filtro);
+        if (filtro.test(no.getValor())) {
+            lista.add(no.getValor());
+        }
+        emOrdem(no.getDireita(), lista, filtro);
     }
 
     private int altura(No<T> no) {

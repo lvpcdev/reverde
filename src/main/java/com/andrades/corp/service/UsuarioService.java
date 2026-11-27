@@ -65,6 +65,11 @@ public class UsuarioService {
     }
 
     @Transactional(readOnly = true)
+    public List<UsuarioResponseDTO> listarInativos() {
+        return usuarioRepository.findBySituacao(Situacao.INATIVO).stream().map(this::toDTO).toList();
+    }
+
+    @Transactional(readOnly = true)
     public UsuarioResponseDTO autenticar(LoginRequestDTO dto) {
         return toDTO(conferirCredenciais(dto.cpf(), dto.senha()));
     }
