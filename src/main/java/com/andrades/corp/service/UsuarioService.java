@@ -24,8 +24,10 @@ public class UsuarioService {
     }
 
     @Transactional
-    public UsuarioResponseDTO criar(UsuarioRequestDTO dto) {
-        String cpf = normalizarCpf(dto.cpf());
+    public UsuarioResponseDTO criar(CriarUsuarioRequestDTO dto) {
+        exigirAdministrador(dto.autorizacao().cpf(), dto.autorizacao().senha());
+
+        String cpf = normalizarCpf(dto.usuario().cpf());
 
         usuarioRepository.findByCpf(cpf).ifPresent(existente -> {
             String mensagem = existente.estaAtivo()
@@ -34,12 +36,11 @@ public class UsuarioService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, mensagem);
         });
 
-
         Usuario usuario = new Usuario();
         usuario.setCpf(cpf);
-        usuario.setNome(dto.nome());
-        usuario.setTelefone(dto.telefone());
-        usuario.setSenha(passwordEncoder.encode(dto.senha()));
+        usuario.setNome(dto.usuario().nome());
+        usuario.setTelefone(dto.usuario().telefone());
+        usuario.setSenha(passwordEncoder.encode(dto.usuario().senha()));
 
         return toDTO(usuarioRepository.save(usuario));
     }

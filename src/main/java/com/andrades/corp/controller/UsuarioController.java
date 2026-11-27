@@ -20,7 +20,7 @@ public class UsuarioController {
     }
 
     @PostMapping
-    public ResponseEntity<UsuarioResponseDTO> criar(@Valid @RequestBody UsuarioRequestDTO dto) {
+    public ResponseEntity<UsuarioResponseDTO> criar(@Valid @RequestBody CriarUsuarioRequestDTO dto) {
         UsuarioResponseDTO usuario = usuarioService.criar(dto);
         return ResponseEntity.created(URI.create("/usuarios/" + usuario.id())).body(usuario);
     }
