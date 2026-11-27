@@ -118,11 +118,12 @@ public class PedidoColetaService {
             pessoa.exigirAtivo();
             pedido.setPessoa(pessoa);
         }
-
-        Usuario usuario = buscarUsuario(dto.usuarioId());
-        if (!usuario.getId().equals(usuarioAtualId)) {
-            usuario.exigirAtivo();
-            pedido.setUsuario(usuario);
+        if (dto.usuarioId() != null) {
+            Usuario usuario = buscarUsuario(dto.usuarioId());
+            if (!usuario.getId().equals(usuarioAtualId)) {
+                usuario.exigirAtivo();
+                pedido.setUsuario(usuario);
+            }
         }
 
         PontoColeta pontoColeta = buscarPontoColeta(dto.pontoColetaId());
@@ -186,7 +187,7 @@ public class PedidoColetaService {
         return new PedidoColetaResponseDTO(
                 pedido.getId(),
                 pedido.getPessoa().getId(),
-                pedido.getUsuario().getId(),
+                pedido.getUsuario() == null ? null : pedido.getUsuario().getId(),
                 pedido.getDataDesejada(),
                 pedido.getStatus(),
                 itens,
