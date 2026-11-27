@@ -2,7 +2,6 @@ package com.andrades.corp.service;
 
 import com.andrades.corp.dto.PontoColetaDTO.*;
 import com.andrades.corp.entities.PontoColeta;
-import com.andrades.corp.enums.Situacao;
 import com.andrades.corp.repository.PontoColetaRepository;
 import com.andrades.corp.utils.ArvoreAVL;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -26,7 +25,7 @@ public class PontoColetaService {
     @EventListener(ApplicationReadyEvent.class)
     public synchronized void carregarArvore() {
         ArvoreAVL<PontoColeta> novaArvore = new ArvoreAVL<>();
-        List<PontoColeta> pontos = pontoColetaRepository.findBySituacao(Situacao.ATIVO);
+        List<PontoColeta> pontos = pontoColetaRepository.findAll();
         for (PontoColeta ponto : pontos) {
             novaArvore.inserir(ponto);
         }
@@ -41,7 +40,7 @@ public class PontoColetaService {
         pontoColetaRepository.findByNomeIgnoreCase(nome).ifPresent(existente -> {
             String mensagem = existente.estaAtivo()
                     ? "Já existe um ponto de coleta com este nome."
-                    : "Já existe um ponto de coleta com este nome, mas o ponto está inativo. Reative-o";
+                    : "Já existe um ponto de coleta com este nome, mas o ponto está inativo. Reative-o.";
             throw new ResponseStatusException(HttpStatus.CONFLICT, mensagem);
         });
         PontoColeta pontoColeta = new PontoColeta();
@@ -88,7 +87,11 @@ public class PontoColetaService {
     }
 
     public synchronized List<PontoColetaResponseDTO> listarTodos() {
-        return arvore.emOrdem().stream().map(this::toDTO).toList();
+        return arvore.emOrdem(ponto -> ponto.estaAtivo()).stream().map(this::toDTO).toList();
+    }
+
+    public synchronized List<PontoColetaResponseDTO> listarInativos() {
+        return arvore.emOrdem(ponto -> !ponto.estaAtivo()).stream().map(this::toDTO).toList();
     }
 
     @Transactional
@@ -126,7 +129,8 @@ public class PontoColetaService {
         return new PontoColetaResponseDTO(
                 pontoColeta.getId(),
                 pontoColeta.getNome(),
-                pontoColeta.getEndereco()
+                pontoColeta.getEndereco(),
+                pontoColeta.getSituacao()
         );
     }
 }

@@ -41,6 +41,16 @@ public class ResiduoService {
     }
 
     @Transactional(readOnly = true)
+    public List<ResiduoResponseDTO> listarInativosPorCategoria(Categoria categoria) {
+        return residuoRepository.findByCategoriaAndSituacao(categoria, Situacao.INATIVO).stream().map(this::toDTO).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ResiduoResponseDTO> listarInativos() {
+        return residuoRepository.findBySituacao(Situacao.INATIVO).stream().map(this::toDTO).toList();
+    }
+
+    @Transactional(readOnly = true)
     public ResiduoResponseDTO buscarPorId(Long id) {
         return toDTO(buscarResiduo(id));
     }

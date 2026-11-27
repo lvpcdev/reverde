@@ -29,7 +29,7 @@ public class PessoaJuridicaService {
         pessoaJuridicaRepository.findByCnpj(cnpj).ifPresent(existente -> {
             String mensagem = existente.estaAtivo()
                     ? "Já existe uma pessoa jurídica com este CNPJ."
-                    : "Já existe uma pessoa jurídica com este CNPJ, mas o cadastro está inativo. Reative-o";
+                    : "Já existe uma pessoa jurídica com este CNPJ, mas o cadastro está inativo. Reative-o.";
             throw new ResponseStatusException(HttpStatus.CONFLICT, mensagem);
         });
 
@@ -61,6 +61,11 @@ public class PessoaJuridicaService {
     @Transactional(readOnly = true)
     public List<PessoaJuridicaResponseDTO> listarTodos() {
         return pessoaJuridicaRepository.findBySituacao(Situacao.ATIVO).stream().map(this::toDTO).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<PessoaJuridicaResponseDTO> listarInativos() {
+        return pessoaJuridicaRepository.findBySituacao(Situacao.INATIVO).stream().map(this::toDTO).toList();
     }
 
     @Transactional

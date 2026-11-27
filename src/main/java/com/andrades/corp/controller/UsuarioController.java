@@ -40,6 +40,11 @@ public class UsuarioController {
         return usuarioService.listarTodos();
     }
 
+    @GetMapping("/inativos")
+    public List<UsuarioResponseDTO> listarInativos() {
+        return usuarioService.listarInativos();
+    }
+
     @PostMapping("/login")
     public UsuarioResponseDTO autenticar(@Valid @RequestBody LoginRequestDTO dto) {
         return usuarioService.autenticar(dto);

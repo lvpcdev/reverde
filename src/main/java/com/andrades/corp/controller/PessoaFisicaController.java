@@ -41,6 +41,11 @@ public class PessoaFisicaController {
         return pessoaFisicaService.listarTodos();
     }
 
+    @GetMapping("/inativos")
+    public List<PessoaFisicaResponseDTO> listarInativos() {
+        return pessoaFisicaService.listarInativos();
+    }
+
     @PatchMapping("/{id}/inativar")
     public ResponseEntity<Void> inativar(@PathVariable Long id) {
         pessoaFisicaService.inativar(id);

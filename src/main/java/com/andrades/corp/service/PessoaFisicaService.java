@@ -64,6 +64,11 @@ public class PessoaFisicaService {
         return pessoaFisicaRepository.findBySituacao(Situacao.ATIVO).stream().map(this::toDTO).toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<PessoaFisicaResponseDTO> listarInativos() {
+        return pessoaFisicaRepository.findBySituacao(Situacao.INATIVO).stream().map(this::toDTO).toList();
+    }
+
     @Transactional
     public void inativar(Long id) {
         PessoaFisica pessoaFisica = buscarPessoaFisica(id);

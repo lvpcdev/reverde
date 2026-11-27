@@ -45,6 +45,11 @@ public class PontoColetaController {
         return pontoColetaService.listarTodos();
     }
 
+    @GetMapping("/inativos")
+    public List<PontoColetaResponseDTO> listarInativos(){
+        return pontoColetaService.listarInativos();
+    }
+
     @PatchMapping("/{id}/inativar")
     public ResponseEntity<Void> inativar(@PathVariable Long id) {
         pontoColetaService.inativar(id);

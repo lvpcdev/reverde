@@ -33,9 +33,15 @@ public class ResiduoController {
     }
 
     @GetMapping
-    public List<ResiduoResponseDTO> listarTodos(@RequestParam(required = false)Categoria categoria) {
+    public List<ResiduoResponseDTO> listarTodos(@RequestParam(required = false) Categoria categoria) {
         if (categoria == null) return residuoService.listarTodos();
         return residuoService.listarPorCategoria(categoria);
+    }
+
+    @GetMapping("/inativos")
+    public List<ResiduoResponseDTO> listarInativos(@RequestParam(required = false) Categoria categoria) {
+        if (categoria == null) return residuoService.listarInativos();
+        return residuoService.listarInativosPorCategoria(categoria);
     }
 
     @PutMapping("/{id}")

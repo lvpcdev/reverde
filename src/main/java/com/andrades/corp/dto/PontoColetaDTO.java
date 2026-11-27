@@ -1,5 +1,6 @@
 package com.andrades.corp.dto;
 
+import com.andrades.corp.enums.Situacao;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 
@@ -15,6 +16,7 @@ public final class PontoColetaDTO {
     public record PontoColetaResponseDTO(
             Long id,
             String nome,
-            String endereco
+            String endereco,
+            Situacao situacao
     ){}
 }
