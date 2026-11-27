@@ -42,6 +42,7 @@ public class PessoaFisica extends Pessoa {
         cpf = "ANON-" + id;
         nome = "ANONIMIZADO";
         telefone = "ANONIMIZADO";
+        senha = "ANON-" + id;
         endereco = "ANONIMIZADO";
         dataNascimento = null;
     }
