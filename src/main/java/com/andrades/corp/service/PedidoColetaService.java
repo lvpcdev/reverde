@@ -1,9 +1,7 @@
 package com.andrades.corp.service;
 
-import com.andrades.corp.dto.PedidoColetaDTO.PedidoColetaItemRequestDTO;
-import com.andrades.corp.dto.PedidoColetaDTO.PedidoColetaItemResponseDTO;
-import com.andrades.corp.dto.PedidoColetaDTO.PedidoColetaRequestDTO;
-import com.andrades.corp.dto.PedidoColetaDTO.PedidoColetaResponseDTO;
+import com.andrades.corp.dto.ClienteDTO.*;
+import com.andrades.corp.dto.PedidoColetaDTO.*;
 import com.andrades.corp.entities.*;
 import com.andrades.corp.entities.PedidoColeta.Status;
 import com.andrades.corp.repository.*;
@@ -23,17 +21,46 @@ public class PedidoColetaService {
     private final PessoaRepository pessoaRepository;
     private final UsuarioRepository usuarioRepository;
     private final PontoColetaRepository pontoColetaRepository;
+    private final ClienteService clienteService;
 
-    public PedidoColetaService(PedidoColetaRepository pedidoColetaRepository, ResiduoRepository residuoRepository, PessoaRepository pessoaRepository, UsuarioRepository usuarioRepository, PontoColetaRepository pontoColetaRepository) {
+    public PedidoColetaService(PedidoColetaRepository pedidoColetaRepository, ResiduoRepository residuoRepository, PessoaRepository pessoaRepository, UsuarioRepository usuarioRepository, PontoColetaRepository pontoColetaRepository, ClienteService clienteService) {
         this.pedidoColetaRepository = pedidoColetaRepository;
         this.residuoRepository = residuoRepository;
         this.pessoaRepository = pessoaRepository;
         this.usuarioRepository = usuarioRepository;
         this.pontoColetaRepository = pontoColetaRepository;
+        this.clienteService = clienteService;
     }
 
     @Transactional
     public PedidoColetaResponseDTO criar(PedidoColetaRequestDTO dto) {
+        if (dto.usuarioId() == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O usuário é obrigatório.");
+        return registrar(dto);
+    }
+
+    @Transactional
+    public PedidoColetaResponseDTO criarComoCliente(PedidoColetaClienteRequestDTO dto) {
+        Pessoa pessoa = clienteService.autenticar(dto.autorizacao().documento(), dto.autorizacao().senha());
+
+        PedidoColetaRequestDTO pedido = new PedidoColetaRequestDTO(
+                pessoa.getId(),
+                null,
+                dto.dataDesejada(),
+                Status.PENDENTE,
+                dto.itens(),
+                dto.pontoColetaId()
+        );
+        return registrar(pedido);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PedidoColetaResponseDTO> listarDoCliente(LoginClienteRequestDTO dto) {
+        Pessoa pessoa = clienteService.autenticar(dto.documento(), dto.senha());
+        return pedidoColetaRepository.findByPessoaId(pessoa.getId()).stream().map(this::toDTO).toList();
+    }
+
+    private PedidoColetaResponseDTO registrar(PedidoColetaRequestDTO dto) {
         PedidoColeta pedido = new PedidoColeta();
         atualizarDados(pedido, dto);
         pedido.setStatus(Status.PENDENTE);
