@@ -29,6 +29,12 @@ public class PessoaJuridicaController {
         return ResponseEntity.created(URI.create("/pessoas/juridica/" + response.pessoa().id())).body(response);
     }
 
+    @Papeis(Papel.ADMINISTRADOR)
+    @PostMapping("/{id}/redefinir-senha")
+    public SenhaProvisoriaResponseDTO redefinirSenha(@PathVariable Long id, @RequestAttribute("autenticado") Autenticado autenticado) {
+        return pessoaJuridicaService.redefinirSenha(id, autenticado);
+    }
+
     @Papeis(Papel.CLIENTE)
     @PutMapping("/{id}")
     public PessoaJuridicaResponseDTO atualizar(@Valid @RequestBody PessoaJuridicaRequestDTO dto, @PathVariable Long id, @RequestAttribute("autenticado") Autenticado autenticado) {

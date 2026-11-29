@@ -37,4 +37,8 @@ public final class PessoaJuridicaDTO {
             PessoaJuridicaResponseDTO pessoa,
             String senhaProvisoria
     ){}
+
+    public record SenhaProvisoriaResponseDTO(
+            String senhaProvisoria
+    ) {}
 }

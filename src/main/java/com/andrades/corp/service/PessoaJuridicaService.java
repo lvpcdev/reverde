@@ -61,6 +61,18 @@ public class PessoaJuridicaService {
     }
 
     @Transactional
+    public SenhaProvisoriaResponseDTO redefinirSenha(Long id, Autenticado autenticado) {
+        usuarioService.exigirAdministrador(autenticado);
+        PessoaJuridica pessoaJuridica = buscarPessoaJuridica(id);
+        if (!pessoaJuridica.estaAtivo()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Só é possível redefinir senha de cadastros ativos.");
+        String senha = gerarSenhaProvisoria();
+        pessoaJuridica.setSenha(passwordEncoder.encode(senha));
+
+        pessoaJuridicaRepository.save(pessoaJuridica);
+        return new SenhaProvisoriaResponseDTO(senha);
+    }
+
+    @Transactional
     public PessoaJuridicaResponseDTO atualizar(PessoaJuridicaRequestDTO dto, Long id, Autenticado autenticado) {
         clienteService.exigirClienteAtivo(autenticado);
         clienteService.exigirProprio(autenticado, id);
