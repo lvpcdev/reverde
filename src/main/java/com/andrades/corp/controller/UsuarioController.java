@@ -1,6 +1,9 @@
 package com.andrades.corp.controller;
 
 import com.andrades.corp.dto.UsuarioDTO.*;
+import com.andrades.corp.enums.Papel;
+import com.andrades.corp.security.Papeis;
+import com.andrades.corp.security.Publico;
 import com.andrades.corp.service.UsuarioService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -9,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
 
+@Papeis(Papel.ADMINISTRADOR)
 @RestController
 @RequestMapping("/usuarios")
 public class UsuarioController {
@@ -18,6 +22,7 @@ public class UsuarioController {
     public UsuarioController(UsuarioService usuarioService) {
         this.usuarioService = usuarioService;
     }
+
 
     @PostMapping
     public ResponseEntity<UsuarioResponseDTO> criar(@Valid @RequestBody CriarUsuarioRequestDTO dto) {
@@ -45,8 +50,9 @@ public class UsuarioController {
         return usuarioService.listarInativos();
     }
 
+    @Publico
     @PostMapping("/login")
-    public UsuarioResponseDTO autenticar(@Valid @RequestBody LoginRequestDTO dto) {
+    public LoginUsuarioResponseDTO autenticar(@Valid @RequestBody LoginRequestDTO dto) {
         return usuarioService.autenticar(dto);
     }
 

@@ -4,6 +4,8 @@ package com.andrades.corp.controller;
 import com.andrades.corp.dto.ResiduoDTO.ResiduoRequestDTO;
 import com.andrades.corp.dto.ResiduoDTO.ResiduoResponseDTO;
 import com.andrades.corp.enums.Categoria;
+import com.andrades.corp.enums.Papel;
+import com.andrades.corp.security.Papeis;
 import com.andrades.corp.service.ResiduoService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
 
+@Papeis({Papel.ADMINISTRADOR, Papel.FUNCIONARIO})
 @RestController
 @RequestMapping("/residuos")
 public class ResiduoController {

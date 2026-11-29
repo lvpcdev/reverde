@@ -2,6 +2,8 @@ package com.andrades.corp.controller;
 
 import com.andrades.corp.dto.ClienteDTO.*;
 import com.andrades.corp.dto.PedidoColetaDTO.*;
+import com.andrades.corp.enums.Papel;
+import com.andrades.corp.security.Papeis;
 import com.andrades.corp.service.PedidoColetaService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.net.URI;
 import java.util.List;
 
+@Papeis({Papel.ADMINISTRADOR, Papel.FUNCIONARIO})
 @RestController
 @RequestMapping("/pedidos-coleta")
 public class PedidoColetaController {
@@ -51,6 +54,7 @@ public class PedidoColetaController {
         return pedidoColetaService.atualizar(id, dto);
     }
 
+    @Papeis(Papel.CLIENTE)
     @PostMapping("/cliente")
     public ResponseEntity<PedidoColetaResponseDTO> criarComoCliente(@Valid @RequestBody PedidoColetaClienteRequestDTO dto) {
         PedidoColetaResponseDTO pedido = pedidoColetaService.criarComoCliente(dto);
@@ -62,6 +66,7 @@ public class PedidoColetaController {
         return pedidoColetaService.concluir(id, dto);
     }
 
+    @Papeis(Papel.CLIENTE)
     @PostMapping("/meus")
     public List<PedidoColetaResponseDTO> listarDoCliente(@Valid @RequestBody LoginClienteRequestDTO dto) {
         return pedidoColetaService.listarDoCliente(dto);

@@ -2,6 +2,9 @@ package com.andrades.corp.controller;
 
 import com.andrades.corp.dto.PessoaFisicaDTO.*;
 import com.andrades.corp.dto.UsuarioDTO.*;
+import com.andrades.corp.enums.Papel;
+import com.andrades.corp.security.Papeis;
+import com.andrades.corp.security.Publico;
 import com.andrades.corp.service.PessoaFisicaService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -10,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
 
+@Papeis({Papel.FUNCIONARIO, Papel.ADMINISTRADOR})
 @RestController
 @RequestMapping("/pessoas/fisica")
 public class PessoaFisicaController {
@@ -19,17 +23,20 @@ public class PessoaFisicaController {
         this.pessoaFisicaService = pessoaFisicaService;
     }
 
+    @Publico
     @PostMapping
     public ResponseEntity<PessoaFisicaResponseDTO> criar(@Valid @RequestBody PessoaFisicaCadastroRequestDTO dto) {
         PessoaFisicaResponseDTO response = pessoaFisicaService.criar(dto);
         return ResponseEntity.created(URI.create("/pessoas/fisica/" + response.id())).body(response);
     }
 
+    @Papeis(Papel.CLIENTE)
     @PutMapping("/{id}")
     public PessoaFisicaResponseDTO atualizar(@Valid @RequestBody AtualizarPessoaFisicaRequestDTO dto, @PathVariable Long id) {
         return pessoaFisicaService.atualizar(dto, id);
     }
 
+    @Papeis({Papel.FUNCIONARIO, Papel.CLIENTE, Papel.ADMINISTRADOR})
     @GetMapping("/{id}")
     public PessoaFisicaResponseDTO buscarPorId(@PathVariable Long id) {
         return pessoaFisicaService.buscarPorId(id);

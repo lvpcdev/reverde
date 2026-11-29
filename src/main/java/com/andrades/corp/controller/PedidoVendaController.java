@@ -1,6 +1,8 @@
 package com.andrades.corp.controller;
 
 import com.andrades.corp.dto.PedidoVendaDTO.*;
+import com.andrades.corp.enums.Papel;
+import com.andrades.corp.security.Papeis;
 import com.andrades.corp.service.PedidoVendaService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -10,6 +12,7 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
 
+@Papeis({Papel.ADMINISTRADOR, Papel.FUNCIONARIO})
 @RestController
 @RequestMapping("/pedidos-venda")
 public class PedidoVendaController {

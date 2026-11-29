@@ -17,7 +17,8 @@ public final class ClienteDTO {
             Long id,
             String nome,
             String documento,
-            TipoPessoa tipo
+            TipoPessoa tipo,
+            String token
     ){}
 
     public record TrocarSenhaRequestDTO(

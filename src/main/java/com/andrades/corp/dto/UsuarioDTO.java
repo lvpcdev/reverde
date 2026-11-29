@@ -76,4 +76,13 @@ public final class UsuarioDTO {
             @Valid
             AutorizacaoRequestDTO autorizacao
     ){}
+
+    public record LoginUsuarioResponseDTO(
+            Long id,
+            String cpf,
+            String nome,
+            String telefone,
+            Perfil perfil,
+            String token
+    ) {}
 }

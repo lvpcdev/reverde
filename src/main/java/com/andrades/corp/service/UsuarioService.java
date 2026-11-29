@@ -2,9 +2,11 @@ package com.andrades.corp.service;
 
 import com.andrades.corp.dto.UsuarioDTO.*;
 import com.andrades.corp.entities.Usuario;
+import com.andrades.corp.enums.Papel;
 import com.andrades.corp.enums.Perfil;
 import com.andrades.corp.enums.Situacao;
 import com.andrades.corp.repository.UsuarioRepository;
+import com.andrades.corp.security.JWTService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -17,10 +19,12 @@ import java.util.List;
 public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JWTService jwtService;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
+    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder, JWTService jwtService) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     @Transactional
@@ -71,8 +75,10 @@ public class UsuarioService {
     }
 
     @Transactional(readOnly = true)
-    public UsuarioResponseDTO autenticar(LoginRequestDTO dto) {
-        return toDTO(conferirCredenciais(dto.cpf(), dto.senha()));
+    public LoginUsuarioResponseDTO autenticar(LoginRequestDTO dto) {
+        Usuario usuario = conferirCredenciais(dto.cpf(), dto.senha());
+        String token = jwtService.gerar(usuario.getId(), Papel.valueOf(usuario.getPerfil().name()));
+        return new LoginUsuarioResponseDTO(usuario.getId(), usuario.getCpf(), usuario.getNome(), usuario.getTelefone(), usuario.getPerfil(), token);
     }
 
     public Usuario exigirAdministrador(String cpf, String senha) {
