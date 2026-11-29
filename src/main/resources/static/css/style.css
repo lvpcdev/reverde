@@ -2204,6 +2204,147 @@ select[aria-invalid="true"] {
     100% { transform: translate(calc(var(--dx) * -.5), 115vh) rotate(380deg); }
 }
 
+/* ============================================================
+   ACESSO POR PERFIL, SITUAÇÃO E TELAS DO CLIENTE
+   ============================================================ */
+[data-status="ATIVO"] {
+    --cor: var(--st-concluido);
+    --cor-fundo: var(--st-concluido-fundo);
+}
+
+[data-status="INATIVO"] {
+    --cor: var(--st-cancelado);
+    --cor-fundo: var(--st-cancelado-fundo);
+}
+
+.usuario-perfil {
+    display: block;
+    font-size: .72rem;
+    letter-spacing: .04em;
+    color: var(--sage);
+}
+
+.usuario-perfil:empty {
+    display: none;
+}
+
+/* seletor "Sou funcionário / Sou cliente" no cartão de vidro */
+.acesso-caixa .acesso-modos {
+    width: 100%;
+    margin-bottom: 26px;
+    background: rgba(241, 237, 233, .08);
+}
+
+.acesso-caixa .acesso-modos .aba {
+    flex: 1 1 0;
+    justify-content: center;
+    color: rgba(241, 237, 233, .72);
+}
+
+.acesso-caixa .acesso-modos .aba:hover {
+    color: var(--cream);
+}
+
+.acesso-caixa .acesso-modos .aba[aria-selected="true"] {
+    color: var(--forest);
+    background: var(--cream);
+}
+
+.acesso-claro .acesso-caixa .acesso-modos {
+    background: rgba(44, 67, 48, .08);
+}
+
+.acesso-claro .acesso-caixa .acesso-modos .aba {
+    color: rgba(27, 42, 31, .7);
+}
+
+.acesso-claro .acesso-caixa .acesso-modos .aba:hover {
+    color: var(--ink);
+}
+
+.acesso-claro .acesso-caixa .acesso-modos .aba[aria-selected="true"] {
+    color: var(--cream-50);
+    background: var(--forest);
+}
+
+.acesso-nota {
+    margin: 2px 0 20px;
+}
+
+/* senha provisória da pessoa jurídica: aparece uma única vez */
+.senha-provisoria {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 16px;
+    margin-bottom: 16px;
+    padding: 16px 18px;
+    background: var(--realce);
+    border: 1px solid var(--borda-forte);
+    border-radius: var(--r-md);
+}
+
+.senha-provisoria .rotulo {
+    grid-column: 1 / -1;
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--rotulo);
+}
+
+.senha-provisoria-valor {
+    font: 600 1.5rem var(--font-ui);
+    letter-spacing: .08em;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+/* busca de ponto pelo nome exato (árvore AVL) */
+.dica-busca-pontos {
+    margin: -6px 0 18px;
+}
+
+#resultado-busca-ponto {
+    margin-top: 0;
+}
+
+/* missão, visão e valores */
+.sobre-grade .indicador dt {
+    font-size: .78rem;
+}
+
+.sobre-texto {
+    margin-top: 12px;
+    font-size: .95rem;
+    line-height: 1.6;
+}
+
+.sobre-lista {
+    margin: 12px 0 0;
+    padding-left: 18px;
+    font-size: .95rem;
+    line-height: 1.8;
+}
+
+.sobre-lista li::marker {
+    color: var(--cor);
+}
+
+.sobre-logo {
+    color: var(--moss);
+}
+
+@media (max-width: 560px) {
+    .senha-provisoria {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .senha-provisoria .botao {
+        justify-self: start;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

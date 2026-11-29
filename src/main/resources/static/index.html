@@ -49,6 +49,7 @@
       <span class="usuario-textos">
         <span class="sr-only">Usuário conectado: </span>
         <span class="usuario-nome" id="usuario-nome"></span>
+        <span class="usuario-perfil" id="usuario-perfil"></span>
       </span>
     </span>
         <button type="button" class="botao botao-cabecalho" id="botao-tema">Tema escuro</button>
@@ -196,15 +197,21 @@
         </section>
 
         <div class="acesso-caixa">
-            <div id="bloco-login">
-                <span class="eyebrow">Acesso ao sistema</span>
+            <div class="abas acesso-modos" role="tablist" aria-label="Tipo de acesso" id="abas-acesso">
+                <button type="button" class="aba" role="tab" id="aba-acesso-funcionario" data-valor="funcionario" aria-controls="bloco-login" aria-selected="true"><span class="aba-rotulo">Sou funcionário</span></button>
+                <button type="button" class="aba" role="tab" id="aba-acesso-cliente" data-valor="cliente" aria-controls="bloco-login" aria-selected="false" tabindex="-1"><span class="aba-rotulo">Sou cliente</span></button>
+            </div>
+
+            <div id="bloco-login" role="tabpanel" aria-labelledby="aba-acesso-funcionario">
+                <span class="eyebrow" id="login-eyebrow">Acesso da equipe</span>
                 <h1 id="titulo-login" tabindex="-1">Entrar</h1>
-                <p class="acesso-texto">Informe seu CPF e senha para acessar o sistema.</p>
+                <p class="acesso-texto" id="login-texto">Informe seu CPF e senha para acessar o sistema.</p>
                 <form id="form-login" novalidate>
                     <p class="erro-form" role="alert" hidden></p>
                     <div class="campo">
-                        <label for="login-cpf">CPF</label>
-                        <input id="login-cpf" name="cpf" type="text" inputmode="numeric" autocomplete="username" maxlength="14" placeholder="000.000.000-00">
+                        <label for="login-documento" id="login-documento-rotulo">CPF</label>
+                        <input id="login-documento" name="documento" type="text" inputmode="numeric" autocomplete="username" maxlength="14" placeholder="000.000.000-00" aria-describedby="login-documento-dica">
+                        <p class="dica" id="login-documento-dica" hidden>CPF para pessoa física ou CNPJ para empresa, com ou sem pontuação. O CNPJ pode conter letras.</p>
                     </div>
                     <div class="campo">
                         <label for="login-senha">Senha</label>
@@ -212,36 +219,46 @@
                     </div>
                     <button type="submit" class="botao botao-primario botao-largo"><span class="botao-texto">Entrar</span><svg class="seta" aria-hidden="true" focusable="false"><use href="#simbolo-seta"/></svg></button>
                 </form>
-                <p class="acesso-alternar">Ainda não tem conta? <button type="button" class="link" id="ir-cadastro">Criar conta</button></p>
+                <p class="acesso-alternar" id="alternar-funcionario">Novos funcionários são cadastrados por um administrador do sistema.</p>
+                <p class="acesso-alternar" id="alternar-cliente" hidden>Ainda não tem conta? <button type="button" class="link" id="ir-cadastro">Criar conta</button></p>
             </div>
 
             <div id="bloco-cadastro" hidden>
-                <span class="eyebrow">Novo usuário</span>
+                <span class="eyebrow">Novo cliente</span>
                 <h1 id="titulo-cadastro" tabindex="-1">Criar conta</h1>
-                <p class="acesso-texto">Preencha os dados para cadastrar um novo usuário.</p>
+                <p class="acesso-texto">Cadastro de pessoa física para solicitar descartes e acompanhar seus pedidos.</p>
                 <form id="form-cadastro" novalidate>
                     <p class="erro-form" role="alert" hidden></p>
                     <div class="campo">
-                        <label for="cad-cpf">CPF</label>
-                        <input id="cad-cpf" name="cpf" type="text" inputmode="numeric" autocomplete="username" maxlength="14" placeholder="000.000.000-00">
-                    </div>
-                    <div class="campo">
                         <label for="cad-nome">Nome</label>
                         <input id="cad-nome" name="nome" type="text" autocomplete="name" maxlength="150">
+                    </div>
+                    <div class="campo">
+                        <label for="cad-cpf">CPF</label>
+                        <input id="cad-cpf" name="cpf" type="text" inputmode="numeric" autocomplete="username" maxlength="14" placeholder="000.000.000-00">
                     </div>
                     <div class="campo">
                         <label for="cad-telefone">Telefone</label>
                         <input id="cad-telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" placeholder="(00) 00000-0000">
                     </div>
                     <div class="campo">
+                        <label for="cad-endereco">Endereço</label>
+                        <input id="cad-endereco" name="endereco" type="text" autocomplete="street-address" maxlength="255">
+                    </div>
+                    <div class="campo">
+                        <label for="cad-nascimento">Data de nascimento <span class="opcional">(opcional)</span></label>
+                        <input id="cad-nascimento" name="nascimento" type="date" autocomplete="bday">
+                    </div>
+                    <div class="campo">
                         <label for="cad-senha">Senha</label>
                         <input id="cad-senha" name="senha" type="password" autocomplete="new-password" maxlength="50" aria-describedby="cad-senha-dica">
-                        <p class="dica" id="cad-senha-dica">De 6 a 50 caracteres, sem acentos.</p>
+                        <p class="dica" id="cad-senha-dica">De 6 a 50 caracteres. Pode ter acentos e símbolos.</p>
                     </div>
                     <div class="campo">
                         <label for="cad-confirmar">Confirmar senha</label>
                         <input id="cad-confirmar" name="confirmar" type="password" autocomplete="new-password" maxlength="50">
                     </div>
+                    <p class="dica acesso-nota">É uma empresa? O cadastro de pessoa jurídica é feito pela nossa equipe: procure um dos nossos pontos de coleta.</p>
                     <button type="submit" class="botao botao-primario botao-largo"><span class="botao-texto">Criar conta</span><svg class="seta" aria-hidden="true" focusable="false"><use href="#simbolo-seta"/></svg></button>
                 </form>
                 <p class="acesso-alternar">Já tem conta? <button type="button" class="link" id="ir-login">Entrar</button></p>
@@ -254,6 +271,12 @@
     <nav class="navegacao" aria-label="Navegação principal">
         <p class="navegacao-titulo">Menu</p>
         <ul>
+            <li>
+                <a href="#inicio" data-tela="inicio">
+                    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 10.5 12 3.5l8.5 7M5.5 9v11h13V9M10 20v-6h4v6"/></svg>
+                    <span>Início</span>
+                </a>
+            </li>
             <li>
                 <a href="#painel" data-tela="painel">
                     <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
@@ -273,6 +296,24 @@
                 </a>
             </li>
             <li>
+                <a href="#pontos" data-tela="pontos">
+                    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+                    <span>Pontos de coleta</span>
+                </a>
+            </li>
+            <li>
+                <a href="#meus" data-tela="meus">
+                    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></svg>
+                    <span>Meus pedidos</span>
+                </a>
+            </li>
+            <li>
+                <a href="#conta" data-tela="conta">
+                    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.9-3.7 3.7-5.7 7-5.7s6.1 2 7 5.7"/></svg>
+                    <span>Minha conta</span>
+                </a>
+            </li>
+            <li>
                 <a href="#coletas" data-tela="coletas">
                     <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
                     <span>Pedidos de coleta</span>
@@ -284,6 +325,18 @@
                     <span>Pedidos de venda</span>
                 </a>
             </li>
+            <li>
+                <a href="#usuarios" data-tela="usuarios">
+                    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>
+                    <span>Usuários</span>
+                </a>
+            </li>
+            <li>
+                <a href="#sobre" data-tela="sobre">
+                    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3C7 4.5 4.5 8.5 5.3 14.2 5.9 18 9 20.5 12 20.5s6.1-2.5 6.7-6.3C19.5 8.5 17 4.5 12 3Z"/><path d="M12 19v-8m0 3-3-2.5m3 1 3-3"/></svg>
+                    <span>Sobre a Reverde</span>
+                </a>
+            </li>
         </ul>
     </nav>
 
@@ -291,7 +344,7 @@
         <section class="tela" id="tela-painel" data-tela="painel" aria-labelledby="titulo-painel" hidden>
             <div class="tela-topo">
                 <div class="tela-titulo">
-                    <span class="eyebrow">01 · Visão geral</span>
+                    <span class="eyebrow" data-rotulo="Visão geral">Visão geral</span>
                     <h1 id="titulo-painel" tabindex="-1">Painel</h1>
                     <p class="tela-descricao" id="painel-saudacao">Resumo do estoque e dos pedidos.</p>
                 </div>
@@ -371,7 +424,7 @@
         <section class="tela" id="tela-residuos" data-tela="residuos" aria-labelledby="titulo-residuos" hidden>
             <div class="tela-topo">
                 <div class="tela-titulo">
-                    <span class="eyebrow">02 · Estoque</span>
+                    <span class="eyebrow" data-rotulo="Estoque">Estoque</span>
                     <h1 id="titulo-residuos" tabindex="-1">Resíduos</h1>
                     <p class="tela-descricao">Itens do estoque, organizados por categoria.</p>
                 </div>
@@ -383,6 +436,10 @@
             <div class="abas" role="tablist" aria-label="Categorias de resíduos" id="abas-residuos"></div>
             <div role="tabpanel" id="painel-residuos" aria-labelledby="aba-residuos-todas">
                 <div class="filtros">
+                    <div class="campo campo-chips">
+                        <span class="rotulo" id="rotulo-situacao-residuos">Situação</span>
+                        <div class="chips" role="group" aria-labelledby="rotulo-situacao-residuos" id="filtro-situacao-residuos"></div>
+                    </div>
                     <div class="campo campo-busca">
                         <label for="busca-residuos">Buscar por nome</label>
                         <div class="busca">
@@ -413,13 +470,13 @@
         <section class="tela" id="tela-pessoas" data-tela="pessoas" aria-labelledby="titulo-pessoas" hidden>
             <div class="tela-topo">
                 <div class="tela-titulo">
-                    <span class="eyebrow">03 · Cadastros</span>
+                    <span class="eyebrow" data-rotulo="Cadastros">Cadastros</span>
                     <h1 id="titulo-pessoas" tabindex="-1">Pessoas</h1>
-                    <p class="tela-descricao">Quem entrega ou compra resíduos: pessoas físicas e empresas.</p>
+                    <p class="tela-descricao" id="pessoas-descricao">Quem entrega ou compra resíduos: pessoas físicas e empresas.</p>
                 </div>
-                <button type="button" class="botao botao-primario" id="nova-pessoa">
+                <button type="button" class="botao botao-primario" id="nova-pessoa" hidden>
                     <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
-                    <span class="botao-texto">Nova pessoa física</span>
+                    <span class="botao-texto">Nova pessoa jurídica</span>
                 </button>
             </div>
             <div class="abas" role="tablist" aria-label="Tipo de pessoa" id="abas-pessoas">
@@ -428,6 +485,10 @@
             </div>
             <div role="tabpanel" id="painel-pessoas" aria-labelledby="aba-pessoas-fisica">
                 <div class="filtros">
+                    <div class="campo campo-chips">
+                        <span class="rotulo" id="rotulo-situacao-pessoas">Situação</span>
+                        <div class="chips" role="group" aria-labelledby="rotulo-situacao-pessoas" id="filtro-situacao-pessoas"></div>
+                    </div>
                     <div class="campo campo-busca">
                         <label for="busca-pessoas">Buscar por nome ou documento</label>
                         <div class="busca">
@@ -474,10 +535,59 @@
             </div>
         </section>
 
+        <section class="tela" id="tela-pontos" data-tela="pontos" aria-labelledby="titulo-pontos" hidden>
+            <div class="tela-topo">
+                <div class="tela-titulo">
+                    <span class="eyebrow" data-rotulo="Locais">Locais</span>
+                    <h1 id="titulo-pontos" tabindex="-1">Pontos de coleta</h1>
+                    <p class="tela-descricao" id="pontos-descricao">Locais onde os resíduos eletrônicos são recebidos, em ordem alfabética.</p>
+                </div>
+                <button type="button" class="botao botao-primario" id="novo-ponto">
+                    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+                    <span class="botao-texto">Novo ponto de coleta</span>
+                </button>
+            </div>
+            <form class="filtros" id="form-busca-pontos" role="search" novalidate>
+                <div class="campo campo-chips" id="campo-situacao-pontos">
+                    <span class="rotulo" id="rotulo-situacao-pontos">Situação</span>
+                    <div class="chips" role="group" aria-labelledby="rotulo-situacao-pontos" id="filtro-situacao-pontos"></div>
+                </div>
+                <div class="campo campo-busca">
+                    <label for="busca-pontos">Buscar por nome</label>
+                    <div class="busca">
+                        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                        <input type="search" id="busca-pontos" autocomplete="off" placeholder="Nome do ponto" aria-describedby="busca-pontos-dica">
+                    </div>
+                </div>
+                <button type="submit" class="botao" id="buscar-ponto">
+                    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <span class="botao-texto">Buscar</span>
+                </button>
+                <p class="contagem" id="contagem-pontos"></p>
+            </form>
+            <p class="dica dica-busca-pontos" id="busca-pontos-dica">A lista filtra enquanto você digita. Use Buscar para localizar um ponto pelo nome exato.</p>
+            <p class="nota" id="resultado-busca-ponto" role="status" hidden></p>
+            <div class="tabela-rolagem">
+                <table class="tabela">
+                    <caption class="sr-only">Pontos de coleta</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col" class="num" data-somente="funcionario">Código</th>
+                        <th scope="col">Nome</th>
+                        <th scope="col">Endereço</th>
+                        <th scope="col" data-somente="funcionario">Situação</th>
+                        <th scope="col" class="col-acoes"><span class="sr-only">Ações</span></th>
+                    </tr>
+                    </thead>
+                    <tbody id="lista-pontos"></tbody>
+                </table>
+            </div>
+        </section>
+
         <section class="tela" id="tela-coletas" data-tela="coletas" aria-labelledby="titulo-coletas" hidden>
             <div class="tela-topo">
                 <div class="tela-titulo">
-                    <span class="eyebrow">04 · Entradas</span>
+                    <span class="eyebrow" data-rotulo="Entradas">Entradas</span>
                     <h1 id="titulo-coletas" tabindex="-1">Pedidos de coleta</h1>
                     <p class="tela-descricao">Resíduos recebidos. O estoque aumenta quando a coleta é concluída.</p>
                 </div>
@@ -492,10 +602,10 @@
                     <div class="chips" role="group" aria-labelledby="rotulo-status-coleta" id="filtro-status-coleta"></div>
                 </div>
                 <div class="campo campo-busca">
-                    <label for="busca-coleta">Buscar por pessoa ou número</label>
+                    <label for="busca-coleta">Buscar por pessoa, ponto ou número</label>
                     <div class="busca">
                         <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                        <input type="search" id="busca-coleta" autocomplete="off" placeholder="Nome ou nº do pedido">
+                        <input type="search" id="busca-coleta" autocomplete="off" placeholder="Nome, ponto ou nº do pedido">
                     </div>
                 </div>
                 <p class="contagem" id="contagem-coleta"></p>
@@ -508,9 +618,10 @@
                         <th scope="col" class="num">Nº</th>
                         <th scope="col">Pessoa</th>
                         <th scope="col">Data desejada</th>
+                        <th scope="col">Ponto de coleta</th>
                         <th scope="col">Itens</th>
                         <th scope="col">Status</th>
-                        <th scope="col">Registrado por</th>
+                        <th scope="col">Atendido por</th>
                         <th scope="col" class="col-acoes"><span class="sr-only">Ações</span></th>
                     </tr>
                     </thead>
@@ -522,7 +633,7 @@
         <section class="tela" id="tela-vendas" data-tela="vendas" aria-labelledby="titulo-vendas" hidden>
             <div class="tela-topo">
                 <div class="tela-titulo">
-                    <span class="eyebrow">05 · Saídas</span>
+                    <span class="eyebrow" data-rotulo="Saídas">Saídas</span>
                     <h1 id="titulo-vendas" tabindex="-1">Pedidos de venda</h1>
                     <p class="tela-descricao">Resíduos vendidos. O estoque diminui quando a venda é entregue.</p>
                 </div>
@@ -564,6 +675,197 @@
                 </table>
             </div>
         </section>
+
+        <section class="tela" id="tela-usuarios" data-tela="usuarios" aria-labelledby="titulo-usuarios" hidden>
+            <div class="tela-topo">
+                <div class="tela-titulo">
+                    <span class="eyebrow" data-rotulo="Administração">Administração</span>
+                    <h1 id="titulo-usuarios" tabindex="-1">Usuários</h1>
+                    <p class="tela-descricao">Funcionários e administradores com acesso ao sistema.</p>
+                </div>
+                <button type="button" class="botao botao-primario" id="novo-usuario">
+                    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+                    <span class="botao-texto">Novo usuário</span>
+                </button>
+            </div>
+            <div class="filtros">
+                <div class="campo campo-chips">
+                    <span class="rotulo" id="rotulo-situacao-usuarios">Situação</span>
+                    <div class="chips" role="group" aria-labelledby="rotulo-situacao-usuarios" id="filtro-situacao-usuarios"></div>
+                </div>
+                <div class="campo campo-busca">
+                    <label for="busca-usuarios">Buscar por nome ou CPF</label>
+                    <div class="busca">
+                        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                        <input type="search" id="busca-usuarios" autocomplete="off" placeholder="Nome ou CPF">
+                    </div>
+                </div>
+                <p class="contagem" id="contagem-usuarios"></p>
+            </div>
+            <div class="tabela-rolagem">
+                <table class="tabela">
+                    <caption class="sr-only">Usuários do sistema</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col" class="num">Código</th>
+                        <th scope="col">Nome</th>
+                        <th scope="col">CPF</th>
+                        <th scope="col">Telefone</th>
+                        <th scope="col">Perfil</th>
+                        <th scope="col" class="col-acoes"><span class="sr-only">Ações</span></th>
+                    </tr>
+                    </thead>
+                    <tbody id="lista-usuarios"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="tela" id="tela-inicio" data-tela="inicio" aria-labelledby="titulo-inicio" hidden>
+            <div class="tela-topo">
+                <div class="tela-titulo">
+                    <span class="eyebrow" data-rotulo="Visão geral">Visão geral</span>
+                    <h1 id="titulo-inicio" tabindex="-1">Início</h1>
+                    <p class="tela-descricao" id="inicio-saudacao">Seus descartes e os pontos de coleta disponíveis.</p>
+                </div>
+                <button type="button" class="botao botao-primario" id="solicitar-inicio">
+                    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+                    <span class="botao-texto">Solicitar descarte</span>
+                </button>
+            </div>
+            <p class="nota" id="inicio-nota-pj" hidden>Recebeu uma senha provisória no cadastro da empresa? Troque-a em <a class="link" href="#conta">Minha conta</a>.</p>
+            <dl class="indicadores" id="inicio-indicadores"></dl>
+            <div class="painel-grade">
+                <section class="painel-bloco" aria-labelledby="titulo-recentes">
+                    <h2 id="titulo-recentes">Pedidos recentes</h2>
+                    <div class="tabela-rolagem">
+                        <table class="tabela">
+                            <thead>
+                            <tr>
+                                <th scope="col" class="num">Nº</th>
+                                <th scope="col">Data desejada</th>
+                                <th scope="col">Ponto de coleta</th>
+                                <th scope="col">Status</th>
+                            </tr>
+                            </thead>
+                            <tbody id="inicio-recentes"></tbody>
+                        </table>
+                    </div>
+                </section>
+                <section class="painel-bloco" aria-labelledby="titulo-inicio-pontos">
+                    <h2 id="titulo-inicio-pontos">Onde descartar</h2>
+                    <div class="tabela-rolagem">
+                        <table class="tabela">
+                            <thead>
+                            <tr>
+                                <th scope="col">Ponto de coleta</th>
+                                <th scope="col">Endereço</th>
+                            </tr>
+                            </thead>
+                            <tbody id="inicio-pontos"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <section class="tela" id="tela-meus" data-tela="meus" aria-labelledby="titulo-meus" hidden>
+            <div class="tela-topo">
+                <div class="tela-titulo">
+                    <span class="eyebrow" data-rotulo="Acompanhamento">Acompanhamento</span>
+                    <h1 id="titulo-meus" tabindex="-1">Meus pedidos</h1>
+                    <p class="tela-descricao">Seus pedidos de descarte e a situação de cada um.</p>
+                </div>
+                <button type="button" class="botao botao-primario" id="solicitar-descarte">
+                    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+                    <span class="botao-texto">Solicitar descarte</span>
+                </button>
+            </div>
+            <div class="filtros">
+                <div class="campo campo-chips">
+                    <span class="rotulo" id="rotulo-status-meus">Status</span>
+                    <div class="chips" role="group" aria-labelledby="rotulo-status-meus" id="filtro-status-meus"></div>
+                </div>
+                <p class="contagem" id="contagem-meus"></p>
+            </div>
+            <div class="tabela-rolagem">
+                <table class="tabela">
+                    <caption class="sr-only">Meus pedidos de descarte</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col" class="num">Nº</th>
+                        <th scope="col">Data desejada</th>
+                        <th scope="col">Ponto de coleta</th>
+                        <th scope="col">Itens</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Atendimento</th>
+                        <th scope="col" class="col-acoes"><span class="sr-only">Ações</span></th>
+                    </tr>
+                    </thead>
+                    <tbody id="lista-meus"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="tela" id="tela-conta" data-tela="conta" aria-labelledby="titulo-conta" hidden>
+            <div class="tela-topo">
+                <div class="tela-titulo">
+                    <span class="eyebrow" data-rotulo="Cadastro">Cadastro</span>
+                    <h1 id="titulo-conta" tabindex="-1">Minha conta</h1>
+                    <p class="tela-descricao">Seus dados de cadastro. Só você pode alterá-los.</p>
+                </div>
+                <div class="acoes">
+                    <button type="button" class="botao" id="trocar-senha">
+                        <span class="botao-texto">Trocar senha</span>
+                    </button>
+                    <button type="button" class="botao botao-primario" id="editar-dados">
+                        <span class="botao-texto">Editar meus dados</span>
+                    </button>
+                </div>
+            </div>
+            <div class="painel-grade">
+                <section class="painel-bloco" aria-labelledby="titulo-dados">
+                    <h2 id="titulo-dados">Dados de cadastro</h2>
+                    <div class="tabela-rolagem">
+                        <table class="tabela">
+                            <tbody id="conta-dados"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <section class="tela" id="tela-sobre" data-tela="sobre" aria-labelledby="titulo-sobre" hidden>
+            <div class="tela-topo">
+                <div class="tela-titulo">
+                    <span class="eyebrow" data-rotulo="Institucional">Institucional</span>
+                    <h1 id="titulo-sobre" tabindex="-1">Sobre a Reverde</h1>
+                    <p class="tela-descricao">A Reverde, da Andrades's Corporation, recebe, classifica e devolve à cadeia produtiva o lixo eletrônico de pessoas e empresas.</p>
+                </div>
+                <svg class="logo logo-grande sobre-logo" aria-hidden="true" focusable="false"><use href="#simbolo-logo"/></svg>
+            </div>
+            <dl class="indicadores sobre-grade">
+                <div class="indicador" data-cat="0">
+                    <dt>Missão</dt>
+                    <dd><p class="sobre-texto">Dar destino correto ao lixo eletrônico, tornando o descarte simples para pessoas e empresas e devolvendo os materiais à cadeia produtiva com segurança e transparência.</p></dd>
+                </div>
+                <div class="indicador" data-cat="1">
+                    <dt>Visão</dt>
+                    <dd><p class="sobre-texto">Ser referência regional em logística reversa de eletrônicos, reconhecida pela confiança da comunidade e pelo impacto ambiental positivo.</p></dd>
+                </div>
+                <div class="indicador" data-cat="4">
+                    <dt>Valores</dt>
+                    <dd>
+                        <ul class="sobre-lista">
+                            <li>Responsabilidade ambiental</li>
+                            <li>Transparência em cada etapa</li>
+                            <li>Respeito às pessoas e aos seus dados</li>
+                            <li>Simplicidade e acessibilidade</li>
+                            <li>Economia circular</li>
+                        </ul>
+                    </dd>
+                </div>
+            </dl>
+        </section>
     </main>
 </div>
 
@@ -580,8 +882,7 @@
             </div>
             <div class="campo">
                 <label for="residuo-categoria">Categoria</label>
-                <select id="residuo-categoria" aria-describedby="residuo-categoria-dica"></select>
-                <p class="dica" id="residuo-categoria-dica">A categoria não pode ser alterada depois do cadastro.</p>
+                <select id="residuo-categoria"></select>
             </div>
             <p class="nota">O estoque começa em zero e só muda por meio de pedidos.</p>
         </div>
@@ -629,6 +930,11 @@
                     <label for="pessoa-razao">Razão social</label>
                     <input id="pessoa-razao" type="text" maxlength="255" autocomplete="off">
                 </div>
+                <div class="campo campo-largo">
+                    <label for="pessoa-senha" id="pessoa-senha-rotulo">Sua senha</label>
+                    <input id="pessoa-senha" type="password" autocomplete="current-password" maxlength="50" aria-describedby="pessoa-senha-dica">
+                    <p class="dica" id="pessoa-senha-dica"></p>
+                </div>
             </div>
         </div>
         <div class="dialogo-rodape">
@@ -649,9 +955,13 @@
             <fieldset class="conjunto" id="pedido-campos">
                 <legend class="sr-only">Dados do pedido</legend>
                 <div class="grade-campos">
-                    <div class="campo campo-largo">
+                    <div class="campo campo-largo" id="campo-pedido-pessoa">
                         <label for="pedido-pessoa">Pessoa</label>
                         <select id="pedido-pessoa"></select>
+                    </div>
+                    <div class="campo campo-largo" id="campo-pedido-ponto">
+                        <label for="pedido-ponto">Ponto de coleta</label>
+                        <select id="pedido-ponto"></select>
                     </div>
                     <div class="campo" id="campo-pedido-data">
                         <label for="pedido-data">Data desejada</label>
@@ -697,6 +1007,159 @@
         <div class="dialogo-rodape">
             <button type="button" class="botao" data-fechar>Cancelar</button>
             <button type="submit" class="botao botao-perigo" id="confirmar-acao">Excluir</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="dialogo" id="dialogo-ponto" aria-labelledby="titulo-dialogo-ponto">
+    <form id="form-ponto" novalidate>
+        <div class="dialogo-cabecalho">
+            <h2 id="titulo-dialogo-ponto">Novo ponto de coleta</h2>
+        </div>
+        <div class="dialogo-corpo">
+            <p class="erro-form" role="alert" hidden></p>
+            <div class="campo">
+                <label for="ponto-nome">Nome</label>
+                <input id="ponto-nome" type="text" maxlength="150" autocomplete="off" aria-describedby="ponto-nome-dica">
+                <p class="dica" id="ponto-nome-dica">O nome não pode se repetir, mesmo com letras maiúsculas ou minúsculas diferentes.</p>
+            </div>
+            <div class="campo">
+                <label for="ponto-endereco">Endereço</label>
+                <input id="ponto-endereco" type="text" maxlength="255" autocomplete="off">
+            </div>
+        </div>
+        <div class="dialogo-rodape">
+            <button type="button" class="botao" data-fechar>Cancelar</button>
+            <button type="submit" class="botao botao-primario">Salvar</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="dialogo dialogo-estreito" id="dialogo-senha-provisoria" aria-labelledby="titulo-senha-provisoria" aria-describedby="texto-senha-provisoria">
+    <form id="form-senha-provisoria" novalidate>
+        <div class="dialogo-cabecalho">
+            <h2 id="titulo-senha-provisoria">Empresa cadastrada</h2>
+            <p class="dialogo-subtitulo" id="empresa-cadastrada"></p>
+        </div>
+        <div class="dialogo-corpo">
+            <p class="confirmar-texto" id="texto-senha-provisoria">Esta é a senha provisória de acesso da empresa. Ela aparece somente agora e não poderá ser consultada depois.</p>
+            <div class="senha-provisoria">
+                <span class="rotulo" id="rotulo-senha-provisoria">Senha provisória</span>
+                <output class="senha-provisoria-valor" id="senha-provisoria-valor" aria-labelledby="rotulo-senha-provisoria"></output>
+                <button type="button" class="botao botao-pequeno" id="copiar-senha">Copiar senha</button>
+            </div>
+            <p class="nota">Repasse esta senha à empresa junto com o CNPJ. No primeiro acesso pela área do cliente, ela deve trocá-la em Minha conta.</p>
+        </div>
+        <div class="dialogo-rodape">
+            <button type="submit" class="botao botao-primario">Já repassei a senha</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="dialogo dialogo-estreito" id="dialogo-senha" aria-labelledby="titulo-dialogo-senha">
+    <form id="form-senha" novalidate>
+        <div class="dialogo-cabecalho">
+            <h2 id="titulo-dialogo-senha">Trocar senha</h2>
+        </div>
+        <div class="dialogo-corpo">
+            <p class="erro-form" role="alert" hidden></p>
+            <div class="campo">
+                <label for="senha-atual">Senha atual</label>
+                <input id="senha-atual" type="password" autocomplete="current-password" maxlength="50">
+            </div>
+            <div class="campo">
+                <label for="senha-nova">Nova senha</label>
+                <input id="senha-nova" type="password" autocomplete="new-password" maxlength="50" aria-describedby="senha-nova-dica">
+                <p class="dica" id="senha-nova-dica">De 6 a 50 caracteres, diferente da atual. Pode ter acentos e símbolos.</p>
+            </div>
+            <div class="campo">
+                <label for="senha-confirmar">Confirmar nova senha</label>
+                <input id="senha-confirmar" type="password" autocomplete="new-password" maxlength="50">
+            </div>
+        </div>
+        <div class="dialogo-rodape">
+            <button type="button" class="botao" data-fechar>Cancelar</button>
+            <button type="submit" class="botao botao-primario">Trocar senha</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="dialogo dialogo-estreito" id="dialogo-admin" aria-labelledby="titulo-dialogo-admin" aria-describedby="mensagem-admin">
+    <form id="form-admin" novalidate>
+        <div class="dialogo-cabecalho">
+            <h2 id="titulo-dialogo-admin">Autorização do administrador</h2>
+        </div>
+        <div class="dialogo-corpo">
+            <p class="erro-form" role="alert" hidden></p>
+            <p class="confirmar-texto" id="mensagem-admin"></p>
+            <div class="campo" id="campo-admin-perfil">
+                <label for="admin-perfil">Novo perfil</label>
+                <select id="admin-perfil"></select>
+            </div>
+            <div class="campo">
+                <label for="admin-cpf">CPF do administrador</label>
+                <input id="admin-cpf" type="text" inputmode="numeric" autocomplete="username" maxlength="14" placeholder="000.000.000-00">
+            </div>
+            <div class="campo">
+                <label for="admin-senha">Senha do administrador</label>
+                <input id="admin-senha" type="password" autocomplete="current-password" maxlength="50">
+            </div>
+        </div>
+        <div class="dialogo-rodape">
+            <button type="button" class="botao" data-fechar>Cancelar</button>
+            <button type="submit" class="botao botao-primario" id="admin-confirmar">Confirmar</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="dialogo" id="dialogo-usuario" aria-labelledby="titulo-dialogo-usuario">
+    <form id="form-usuario" novalidate>
+        <div class="dialogo-cabecalho">
+            <h2 id="titulo-dialogo-usuario">Novo usuário</h2>
+            <p class="dialogo-subtitulo">O novo usuário começa com o perfil de funcionário.</p>
+        </div>
+        <div class="dialogo-corpo">
+            <p class="erro-form" role="alert" hidden></p>
+            <div class="grade-campos">
+                <div class="campo campo-largo">
+                    <label for="usuario-nome-campo">Nome</label>
+                    <input id="usuario-nome-campo" type="text" maxlength="150" autocomplete="off">
+                </div>
+                <div class="campo">
+                    <label for="usuario-cpf">CPF</label>
+                    <input id="usuario-cpf" type="text" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off">
+                </div>
+                <div class="campo">
+                    <label for="usuario-telefone">Telefone <span class="opcional">(opcional)</span></label>
+                    <input id="usuario-telefone" type="tel" inputmode="tel" maxlength="15" placeholder="(00) 00000-0000" autocomplete="off">
+                </div>
+                <div class="campo">
+                    <label for="usuario-senha">Senha</label>
+                    <input id="usuario-senha" type="password" autocomplete="new-password" maxlength="50" aria-describedby="usuario-senha-dica">
+                    <p class="dica" id="usuario-senha-dica">De 6 a 50 caracteres.</p>
+                </div>
+                <div class="campo">
+                    <label for="usuario-confirmar">Confirmar senha</label>
+                    <input id="usuario-confirmar" type="password" autocomplete="new-password" maxlength="50">
+                </div>
+            </div>
+            <div class="itens-cabecalho">
+                <h3>Autorização do administrador</h3>
+            </div>
+            <div class="grade-campos">
+                <div class="campo">
+                    <label for="usuario-admin-cpf">CPF do administrador</label>
+                    <input id="usuario-admin-cpf" type="text" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off">
+                </div>
+                <div class="campo">
+                    <label for="usuario-admin-senha">Senha do administrador</label>
+                    <input id="usuario-admin-senha" type="password" autocomplete="off" maxlength="50">
+                </div>
+            </div>
+        </div>
+        <div class="dialogo-rodape">
+            <button type="button" class="botao" data-fechar>Cancelar</button>
+            <button type="submit" class="botao botao-primario">Cadastrar</button>
         </div>
     </form>
 </dialog>
