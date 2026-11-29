@@ -139,6 +139,45 @@ public class PedidoColetaService {
     }
 
     @Transactional
+    public PedidoColetaResponseDTO concluir(Long id, ConcluirPedidoColetaRequestDTO dto) {
+        PedidoColeta pedido = buscarPedido(id);
+
+        if (pedido.getStatus() == Status.CONCLUIDO || pedido.getStatus() == Status.CANCELADO)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "O pedido já foi finalizado.");
+
+        Usuario usuario = buscarUsuario(dto.usuarioId());
+        usuario.exigirAtivo();
+
+        Map<Long, Long> vinculos = new HashMap<>();
+        for (VinculoItemRequestDTO vinculo : dto.vinculos()) {
+            if (vinculos.containsKey(vinculo.itemId()))
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O item " + vinculo.itemId() + " foi informado mais de uma vez.");
+            vinculos.put(vinculo.itemId(), vinculo.residuoId());
+        }
+
+        Set<Long> idsItens = new HashSet<>();
+        for (PedidoColetaItem item : pedido.getItens()) {
+            idsItens.add(item.getId());
+        }
+        if (!idsItens.equals(vinculos.keySet()))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Os vínculos devem cobrir exatamente os itens do pedido.");
+
+        for (PedidoColetaItem item : pedido.getItens()) {
+            Residuo residuo = buscarResiduo(vinculos.get(item.getId()));
+            residuo.exigirAtivo();
+            item.setResiduo(residuo);
+        }
+
+        Map<Long, Integer> efeitoAntes = calcularEfeito(pedido);
+        pedido.setUsuario(usuario);
+        pedido.setStatus(Status.CONCLUIDO);
+        Map<Long, Integer> efeitoDepois = calcularEfeito(pedido); // agora conta os itens vinculados
+        aplicarDiferenca(efeitoAntes, efeitoDepois);
+
+        return toDTO(pedidoColetaRepository.save(pedido));
+    }
+
+    @Transactional
     public void excluir(Long id) {
         PedidoColeta pedido = buscarPedido(id);
         Map<Long, Integer> efeitoAtual = calcularEfeito(pedido);

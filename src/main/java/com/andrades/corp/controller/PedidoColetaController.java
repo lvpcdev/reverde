@@ -57,6 +57,11 @@ public class PedidoColetaController {
         return ResponseEntity.created(URI.create("/pedidos-coleta/" + pedido.id())).body(pedido);
     }
 
+    @PostMapping("/{id}/concluir")
+    public PedidoColetaResponseDTO concluir(@PathVariable Long id, @Valid @RequestBody ConcluirPedidoColetaRequestDTO dto) {
+        return pedidoColetaService.concluir(id, dto);
+    }
+
     @PostMapping("/meus")
     public List<PedidoColetaResponseDTO> listarDoCliente(@Valid @RequestBody LoginClienteRequestDTO dto) {
         return pedidoColetaService.listarDoCliente(dto);
