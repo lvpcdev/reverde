@@ -2,9 +2,7 @@ package com.andrades.corp.dto;
 
 import com.andrades.corp.entities.PedidoColeta.Status;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.*;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -31,8 +29,9 @@ public final class PedidoColetaDTO {
     ) {}
 
     public record PedidoColetaItemRequestDTO(
-            @NotNull(message = "O Resíduo é obrigatório.")
-            Long residuoId,
+            @NotBlank(message = "A descrição do item é obrigatória.")
+            @Size(max = 120)
+            String descricao,
 
             @NotNull(message = "A quantidade é obrigatória.")
             @Positive(message = "A quantidade deve ser positiva.")
@@ -51,6 +50,7 @@ public final class PedidoColetaDTO {
 
     public record PedidoColetaItemResponseDTO(
             Long id,
+            String descricao,
             Long residuoId,
             Integer quantidade
     ) {}
@@ -68,5 +68,34 @@ public final class PedidoColetaDTO {
 
             @NotNull(message = "O ponto de coleta é obrigatório.")
             Long pontoColetaId
+    ) {}
+
+    public record PedidoColetaAtualizacaoRequestDTO(
+            Long usuarioId,
+
+            @NotNull(message = "A data é obrigatória.")
+            LocalDate dataDesejada,
+
+            @NotNull(message = "O status é obrigatório.")
+            Status status,
+
+            @NotNull(message = "O ponto de coleta é obrigatório.")
+            Long pontoColetaId
+    ) {}
+
+    public record VinculoItemRequestDTO(
+            @NotNull(message = "O item é obrigatório.")
+            Long itemId,
+
+            @NotNull(message = "O resíduo é obrigatório.")
+            Long residuoId
+    ) {}
+
+    public record ConcluirPedidoColetaRequestDTO(
+            @NotNull(message = "O usuário é obrigatório.")
+            Long usuarioId,
+
+            @NotEmpty(message = "Os vínculos dos itens são obrigatórios.")
+            List<@Valid VinculoItemRequestDTO> vinculos
     ) {}
 }

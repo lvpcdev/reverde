@@ -11,7 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 public class PedidoColetaService {
@@ -62,9 +61,34 @@ public class PedidoColetaService {
 
     private PedidoColetaResponseDTO registrar(PedidoColetaRequestDTO dto) {
         PedidoColeta pedido = new PedidoColeta();
-        atualizarDados(pedido, dto);
+        pedido.setDataDesejada(dto.dataDesejada());
+
+        Pessoa pessoa = buscarPessoa(dto.pessoaId());
+        pessoa.exigirAtivo();
+        pedido.setPessoa(pessoa);
+
+        if (dto.usuarioId() != null) {
+            Usuario usuario = buscarUsuario(dto.usuarioId());
+            usuario.exigirAtivo();
+            pedido.setUsuario(usuario);
+        }
+
+        PontoColeta pontoColeta = buscarPontoColeta(dto.pontoColetaId());
+        pontoColeta.exigirAtivo();
+        pedido.setPontoColeta(pontoColeta);
+
+        List<PedidoColetaItem> itens = dto.itens().stream().map(this::criarItem).toList();
+        pedido.substituirItens(itens);
+
         pedido.setStatus(Status.PENDENTE);
         return toDTO(pedidoColetaRepository.save(pedido));
+    }
+
+    private PedidoColetaItem criarItem(PedidoColetaItemRequestDTO dto) {
+        PedidoColetaItem item = new PedidoColetaItem();
+        item.setDescricao(dto.descricao());
+        item.setQuantidade(dto.quantidade());
+        return item;
     }
 
     @Transactional(readOnly = true)
@@ -78,20 +102,38 @@ public class PedidoColetaService {
     }
 
     @Transactional
-    public PedidoColetaResponseDTO atualizar(Long id, PedidoColetaRequestDTO dto) {
+    public PedidoColetaResponseDTO atualizar(Long id, PedidoColetaAtualizacaoRequestDTO dto) {
         PedidoColeta pedido = buscarPedido(id);
         Status statusAtual = pedido.getStatus();
+
+        if (dto.status() == Status.CONCLUIDO && statusAtual != Status.CONCLUIDO)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Para concluir o pedido, vincule os resíduos pela conclusão.");
 
         if (!statusAtual.podeIrPara(dto.status()))
             throw new ResponseStatusException(HttpStatus.CONFLICT, String.format("Não é possível mudar o status de %s para %s.", statusAtual, dto.status()));
 
         Map<Long, Integer> efeitoAntes = calcularEfeito(pedido);
 
-        atualizarDados(pedido, dto);
+        pedido.setDataDesejada(dto.dataDesejada());
+
+        PontoColeta pontoColeta = buscarPontoColeta(dto.pontoColetaId());
+        if (!pontoColeta.getId().equals(pedido.getPontoColeta().getId())) {
+            pontoColeta.exigirAtivo();
+            pedido.setPontoColeta(pontoColeta);
+        }
+
+        if (dto.usuarioId() != null) {
+            Usuario usuario = buscarUsuario(dto.usuarioId());
+            Long usuarioAtualId = pedido.getUsuario() == null ? null : pedido.getUsuario().getId();
+            if (!usuario.getId().equals(usuarioAtualId)) {
+                usuario.exigirAtivo();
+                pedido.setUsuario(usuario);
+            }
+        }
+
         pedido.setStatus(dto.status());
 
         Map<Long, Integer> efeitoDepois = calcularEfeito(pedido);
-
         aplicarDiferenca(efeitoAntes, efeitoDepois);
         return toDTO(pedidoColetaRepository.save(pedido));
     }
@@ -129,53 +171,6 @@ public class PedidoColetaService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ponto de coleta não encontrado."));
     }
 
-    private void atualizarDados(PedidoColeta pedido, PedidoColetaRequestDTO dto) {
-        pedido.setDataDesejada(dto.dataDesejada());
-
-        Long pessoaAtualId = pedido.getPessoa() == null ? null : pedido.getPessoa().getId();
-        Long usuarioAtualId = pedido.getUsuario() == null ? null : pedido.getUsuario().getId();
-        Long pontoColetaAtualId = pedido.getPontoColeta() == null ? null : pedido.getPontoColeta().getId();
-
-        Set<Long> residuosAtuais = pedido.getItens().stream()
-                .map(item -> item.getResiduo().getId())
-                .collect(Collectors.toSet());
-
-        Pessoa pessoa = buscarPessoa(dto.pessoaId());
-        if (!pessoa.getId().equals(pessoaAtualId)) {
-            pessoa.exigirAtivo();
-            pedido.setPessoa(pessoa);
-        }
-        if (dto.usuarioId() != null) {
-            Usuario usuario = buscarUsuario(dto.usuarioId());
-            if (!usuario.getId().equals(usuarioAtualId)) {
-                usuario.exigirAtivo();
-                pedido.setUsuario(usuario);
-            }
-        }
-
-        PontoColeta pontoColeta = buscarPontoColeta(dto.pontoColetaId());
-        if (!pontoColeta.getId().equals(pontoColetaAtualId)) {
-            pontoColeta.exigirAtivo();
-            pedido.setPontoColeta(pontoColeta);
-        }
-
-        List<PedidoColetaItem> itens = dto.itens().stream()
-                .map(item -> criarItem(item, residuosAtuais))
-                .toList();
-        pedido.substituirItens(itens);
-    }
-
-    private PedidoColetaItem criarItem(PedidoColetaItemRequestDTO dto, Set<Long> residuos) {
-        PedidoColetaItem item = new PedidoColetaItem();
-        Residuo residuo = buscarResiduo(dto.residuoId());
-        if (!residuos.contains(dto.residuoId())) {
-            residuo.exigirAtivo();
-        }
-        item.setResiduo(residuo);
-        item.setQuantidade(dto.quantidade());
-        return item;
-    }
-
     private void aplicarDiferenca(Map<Long, Integer> efeitoAntes, Map<Long, Integer> efeitoDepois) {
         Set<Long> chaves = new HashSet<>();
         chaves.addAll(efeitoAntes.keySet());
@@ -196,6 +191,7 @@ public class PedidoColetaService {
         if (!pedido.getStatus().equals(Status.CONCLUIDO)) return dict;
 
         for (PedidoColetaItem item : pedido.getItens()) {
+            if (item.getResiduo() == null) continue;
             dict.merge(item.getResiduo().getId(), item.getQuantidade(), Integer::sum);
         }
 
@@ -206,7 +202,8 @@ public class PedidoColetaService {
         List<PedidoColetaItemResponseDTO> itens = pedido.getItens().stream()
                 .map(item -> new PedidoColetaItemResponseDTO(
                         item.getId(),
-                        item.getResiduo().getId(),
+                        item.getDescricao(),
+                        item.getResiduo() == null ? null : item.getResiduo().getId(),
                         item.getQuantidade()
                 ))
                 .toList();

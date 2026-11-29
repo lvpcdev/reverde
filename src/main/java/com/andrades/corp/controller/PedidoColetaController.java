@@ -46,7 +46,7 @@ public class PedidoColetaController {
     @PutMapping("/{id}")
     public PedidoColetaResponseDTO atualizar(
             @PathVariable Long id,
-            @Valid @RequestBody PedidoColetaRequestDTO dto
+            @Valid @RequestBody PedidoColetaAtualizacaoRequestDTO dto
     ) {
         return pedidoColetaService.atualizar(id, dto);
     }

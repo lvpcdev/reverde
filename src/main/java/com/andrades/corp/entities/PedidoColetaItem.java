@@ -19,7 +19,7 @@ public class PedidoColetaItem {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "residuo_id", nullable = false)
+    @JoinColumn(name = "residuo_id")
     private Residuo residuo;
 
     @Column(nullable = false)
@@ -29,14 +29,10 @@ public class PedidoColetaItem {
     @JoinColumn(name = "pedido_coleta_id", nullable = false)
     private PedidoColeta pedidoColeta;
 
-    public PedidoColetaItem() {
-    }
+    @Column(nullable = false, length = 120)
+    private String descricao;
 
-    public PedidoColetaItem(Long id, Residuo residuo, Integer quantidade, PedidoColeta pedidoColeta) {
-        this.id = id;
-        this.residuo = residuo;
-        this.quantidade = quantidade;
-        this.pedidoColeta = pedidoColeta;
+    public PedidoColetaItem() {
     }
 
     public Long getId() {
@@ -69,5 +65,13 @@ public class PedidoColetaItem {
 
     public void setResiduo(Residuo residuo) {
         this.residuo = residuo;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+
+    public void setDescricao(String descricao) {
+        this.descricao = descricao;
     }
 }

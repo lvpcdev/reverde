@@ -31,15 +31,6 @@ public class PedidoVendaItem {
     public PedidoVendaItem() {
     }
 
-    public PedidoVendaItem(Long id, PedidoVenda pedidoVenda, Residuo residuo, Integer quantidade, BigDecimal precoUnitario, BigDecimal subtotal) {
-        this.id = id;
-        this.pedidoVenda = pedidoVenda;
-        this.residuo = residuo;
-        this.quantidade = quantidade;
-        this.precoUnitario = precoUnitario;
-        this.subtotal = subtotal;
-    }
-
     public Long getId() {
         return id;
     }

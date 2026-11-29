@@ -38,15 +38,6 @@ public class PedidoVenda {
     public PedidoVenda() {
     }
 
-    public PedidoVenda(Long id, Pessoa pessoa, Usuario usuario, LocalDateTime dataCriacao, Status status, BigDecimal valorTotal) {
-        this.id = id;
-        this.pessoa = pessoa;
-        this.usuario = usuario;
-        this.dataCriacao = dataCriacao;
-        this.status = status;
-        this.valorTotal = valorTotal;
-    }
-
     public Long getId() {
         return id;
     }
