@@ -13,8 +13,6 @@ public final class PedidoColetaDTO {
             @NotNull(message = "A pessoa é obrigatória.")
             Long pessoaId,
 
-            Long usuarioId,
-
             @NotNull(message = "A data desejada é obrigatória.")
             LocalDate dataDesejada,
 
@@ -30,7 +28,7 @@ public final class PedidoColetaDTO {
 
     public record PedidoColetaItemRequestDTO(
             @NotBlank(message = "A descrição do item é obrigatória.")
-            @Size(max = 120)
+            @Size(max = 120, message = "A descrição deve ter no máximo 120 caracteres.")
             String descricao,
 
             @NotNull(message = "A quantidade é obrigatória.")
@@ -56,10 +54,6 @@ public final class PedidoColetaDTO {
     ) {}
 
     public record PedidoColetaClienteRequestDTO(
-            @NotNull(message = "As credenciais do cliente são obrigatórias.")
-            @Valid
-            ClienteDTO.LoginClienteRequestDTO autorizacao,
-
             @NotNull(message = "A data desejada é obrigatória.")
             LocalDate dataDesejada,
 
@@ -71,8 +65,6 @@ public final class PedidoColetaDTO {
     ) {}
 
     public record PedidoColetaAtualizacaoRequestDTO(
-            Long usuarioId,
-
             @NotNull(message = "A data é obrigatória.")
             LocalDate dataDesejada,
 
@@ -92,9 +84,6 @@ public final class PedidoColetaDTO {
     ) {}
 
     public record ConcluirPedidoColetaRequestDTO(
-            @NotNull(message = "O usuário é obrigatório.")
-            Long usuarioId,
-
             @NotEmpty(message = "Os vínculos dos itens são obrigatórios.")
             List<@Valid VinculoItemRequestDTO> vinculos
     ) {}

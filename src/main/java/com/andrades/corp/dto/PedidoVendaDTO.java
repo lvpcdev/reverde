@@ -18,9 +18,6 @@ public final class PedidoVendaDTO {
             @NotNull(message = "A pessoa é obrigatória.")
             Long pessoaId,
 
-            @NotNull(message = "O usuário é obrigatório.")
-            Long usuarioId,
-
             @NotNull(message = "O status é obrigatório.")
             Status status,
 

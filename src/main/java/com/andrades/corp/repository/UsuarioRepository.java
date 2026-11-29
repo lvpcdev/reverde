@@ -1,7 +1,6 @@
 package com.andrades.corp.repository;
 
 import com.andrades.corp.entities.Usuario;
-import com.andrades.corp.enums.Perfil;
 import com.andrades.corp.enums.Situacao;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;

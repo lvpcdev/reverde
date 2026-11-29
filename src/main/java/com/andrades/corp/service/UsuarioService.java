@@ -2,9 +2,12 @@ package com.andrades.corp.service;
 
 import com.andrades.corp.dto.UsuarioDTO.*;
 import com.andrades.corp.entities.Usuario;
+import com.andrades.corp.enums.Papel;
 import com.andrades.corp.enums.Perfil;
 import com.andrades.corp.enums.Situacao;
 import com.andrades.corp.repository.UsuarioRepository;
+import com.andrades.corp.security.Autenticado;
+import com.andrades.corp.security.JWTService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -17,17 +20,19 @@ import java.util.List;
 public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JWTService jwtService;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
+    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder, JWTService jwtService) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     @Transactional
-    public UsuarioResponseDTO criar(CriarUsuarioRequestDTO dto) {
-        exigirAdministrador(dto.autorizacao().cpf(), dto.autorizacao().senha());
+    public UsuarioResponseDTO criar(UsuarioRequestDTO dto, Autenticado autenticado) {
+        exigirAdministrador(autenticado);
 
-        String cpf = normalizarCpf(dto.usuario().cpf());
+        String cpf = normalizarCpf(dto.cpf());
 
         usuarioRepository.findByCpf(cpf).ifPresent(existente -> {
             String mensagem = existente.estaAtivo()
@@ -38,9 +43,9 @@ public class UsuarioService {
 
         Usuario usuario = new Usuario();
         usuario.setCpf(cpf);
-        usuario.setNome(dto.usuario().nome());
-        usuario.setTelefone(dto.usuario().telefone());
-        usuario.setSenha(passwordEncoder.encode(dto.usuario().senha()));
+        usuario.setNome(dto.nome());
+        usuario.setTelefone(dto.telefone());
+        usuario.setSenha(passwordEncoder.encode(dto.senha()));
 
         return toDTO(usuarioRepository.save(usuario));
     }
@@ -71,18 +76,22 @@ public class UsuarioService {
     }
 
     @Transactional(readOnly = true)
-    public UsuarioResponseDTO autenticar(LoginRequestDTO dto) {
-        return toDTO(conferirCredenciais(dto.cpf(), dto.senha()));
+    public LoginUsuarioResponseDTO autenticar(LoginRequestDTO dto) {
+        Usuario usuario = conferirCredenciais(dto.cpf(), dto.senha());
+        String token = jwtService.gerar(usuario.getId(), Papel.valueOf(usuario.getPerfil().name()));
+        return new LoginUsuarioResponseDTO(usuario.getId(), usuario.getCpf(), usuario.getNome(), usuario.getTelefone(), usuario.getPerfil(), token);
     }
 
-    public Usuario exigirAdministrador(String cpf, String senha) {
-        Usuario usuario = conferirCredenciais(cpf, senha);
+    public Usuario exigirAdministrador(Autenticado autenticado) {
+        Usuario usuario = exigirUsuarioAtivo(autenticado);
         if (usuario.getPerfil() != Perfil.ADMINISTRADOR) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Somente perfis administradores podem executar essa ação.");
         return usuario;
     }
 
-    public Usuario exigirUsuarioAtivo(String cpf, String senha) {
-        return conferirCredenciais(cpf, senha);
+    public Usuario exigirUsuarioAtivo(Autenticado autenticado) {
+        Usuario usuario = buscarUsuario(autenticado.id());
+        if (!usuario.estaAtivo()) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuário inativo.");
+        return usuario;
     }
 
     @Transactional
@@ -100,19 +109,18 @@ public class UsuarioService {
     }
 
     @Transactional
-    public void anonimizar(Long id, AnonimizarRequestDTO dto) {
-        Usuario usuarioAdministrador = exigirAdministrador(dto.cpf(), dto.senha());
+    public void anonimizar(Long id, Autenticado autenticado) {
+        Usuario usuarioAdministrador = exigirAdministrador(autenticado);
         if (usuarioAdministrador.getId().equals(id)) throw new ResponseStatusException(HttpStatus.CONFLICT, "O administrador não pode anonimizar a própria conta.");
 
-        if (dto.solicitanteId().equals(id)) throw new ResponseStatusException(HttpStatus.CONFLICT, "Não é possível anonimizar a própria conta.");
         Usuario usuario = buscarUsuario(id);
         usuario.anonimizar();
         usuarioRepository.save(usuario);
     }
 
     @Transactional
-    public UsuarioResponseDTO alterarPerfil(Long id, AlterarPerfilRequestDTO dto) {
-        Usuario usuarioAdministrador = exigirAdministrador(dto.cpf(), dto.senha());
+    public UsuarioResponseDTO alterarPerfil(Long id, AlterarPerfilRequestDTO dto, Autenticado autenticado) {
+        Usuario usuarioAdministrador = exigirAdministrador(autenticado);
         if (usuarioAdministrador.getId().equals(id)) throw new ResponseStatusException(HttpStatus.CONFLICT, "O administrador não pode mudar a própria conta.");
 
         Usuario usuario = buscarUsuario(id);
