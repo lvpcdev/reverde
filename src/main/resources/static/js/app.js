@@ -79,17 +79,21 @@ const FONTES = {
     usuariosInativos: "/usuarios/inativos",
     coleta: "/pedidos-coleta",
     venda: "/pedidos-venda",
-    meus: () => api.criar("/pedidos-coleta/meus", credenciaisCliente()),
+    meus: "/pedidos-coleta/meus",
     conta: () => api.obter(rotaContaCliente())
 };
 
-const FONTES_POR_PERFIL = {
-    funcionario: [
+// Cada papel só busca o que a API permite: /usuarios é exclusivo do administrador,
+// e o cliente não vê resíduos, estoque nem pontos inativos (a API devolveria 403).
+function fontesDoPerfil() {
+    if (perfilAtual() === "cliente") return ["pontos", "meus", "conta"];
+    const fontes = [
         "residuos", "residuosInativos", "fisicas", "fisicasInativas", "juridicas", "juridicasInativas",
-        "pontos", "pontosInativos", "usuarios", "usuariosInativos", "coleta", "venda"
-    ],
-    cliente: ["residuos", "residuosInativos", "pontos", "pontosInativos", "meus", "conta"]
-};
+        "pontos", "pontosInativos", "coleta", "venda"
+    ];
+    if (ehAdmin()) fontes.push("usuarios", "usuariosInativos");
+    return fontes;
+}
 
 const FONTES_OBJETO = new Set(["conta"]);
 
@@ -112,6 +116,7 @@ const TELA_INICIAL = { funcionario: "painel", cliente: "inicio" };
 const NOME_SISTEMA = "Resíduos Eletrônicos";
 const CHAVE_TEMA = "residuos-tema";
 const CHAVE_SESSAO = "residuos-sessao";
+// Sessão das versões sem token: é descartada, porque não serve mais para chamar a API.
 const CHAVE_USUARIO_ANTIGA = "residuos-usuario";
 const SENHA_MINIMO = 6;
 const SENHA_MAXIMO = 50;
@@ -164,15 +169,15 @@ const estado = {
     usuario: null,
     // cliente logado (resposta de POST /clientes/login)
     cliente: null,
-    // senha do cliente, só em memória: as rotas do cliente pedem as credenciais no corpo.
-    // Nunca vai para o sessionStorage.
-    senhaCliente: null,
+    // JWT devolvido pelo login; vai no cabeçalho Authorization de toda rota protegida.
+    // O conteúdo do token não é lido no front: id, perfil e tipo vêm da resposta do login.
+    token: null,
     modoAcesso: "funcionario",
     carregando: false,
     dados: dadosVazios(),
     mapas: { pessoas: new Map(), residuos: new Map(), usuarios: new Map(), pontos: new Map() },
     filtros: filtrosPadrao(),
-    edicao: { residuo: null, pessoa: null, pedido: null, ponto: null },
+    edicao: { residuo: null, pessoa: null, pedido: null, ponto: null, conclusao: null },
     confirmacao: null,
     autorizacao: null,
     senhaProvisoria: null
@@ -258,13 +263,33 @@ class ErroApi extends Error {
     }
 }
 
-function cabecalhosPadrao() {
-    // Se o sistema adotar token, o cabeçalho Authorization entra aqui.
-    return { Accept: "application/json" };
+const MENSAGEM_SESSAO_EXPIRADA = "Sua sessão expirou. Entre novamente para continuar.";
+
+// 401 em rota protegida que não significa sessão vencida: é erro do formulário.
+const RESPOSTAS_401_DO_FORMULARIO = new Set(["Senha atual inválida."]);
+
+// Rotas públicas (login e cadastro de cliente PF) vão sem token.
+function cabecalhosPadrao(publico) {
+    const cabecalhos = { Accept: "application/json" };
+    if (!publico && estado.token) cabecalhos.Authorization = `Bearer ${estado.token}`;
+    return cabecalhos;
+}
+
+// Token ausente, inválido, expirado ou conta inativada: limpa a sessão e volta ao login.
+function encerrarSessaoExpirada() {
+    if (!perfilAtual()) return;
+    const modo = estado.cliente ? "cliente" : "funcionario";
+    encerrarSessao();
+    mostrarAcesso(modo);
+    const form = $("form-login");
+    mostrarErroForm(form, MENSAGEM_SESSAO_EXPIRADA);
+    $("login-documento").focus();
 }
 
 async function requisitar(caminho, opcoes = {}) {
-    const configuracao = { method: opcoes.metodo || "GET", headers: cabecalhosPadrao() };
+    const publico = Boolean(opcoes.publico);
+    if (!publico && !estado.token) throw new ErroApi(401, MENSAGEM_SESSAO_EXPIRADA);
+    const configuracao = { method: opcoes.metodo || "GET", headers: cabecalhosPadrao(publico) };
     if (opcoes.corpo !== undefined) {
         configuracao.headers["Content-Type"] = "application/json";
         configuracao.body = JSON.stringify(opcoes.corpo);
@@ -287,17 +312,26 @@ async function requisitar(caminho, opcoes = {}) {
     if (!resposta.ok) {
         // O backend devolve ErroResposta { status, mensagem, horario }; "message" fica como alternativa.
         const bruta = dados ? dados.mensagem ?? dados.message : "";
-        throw new ErroApi(resposta.status, typeof bruta === "string" ? bruta : "");
+        const mensagem = typeof bruta === "string" ? bruta : "";
+        // 401 no login é credencial errada; nas demais rotas, a sessão não vale mais.
+        // 403 não desloga: o token é válido, só falta permissão (a mensagem é mostrada).
+        if (resposta.status === 401 && !publico && !RESPOSTAS_401_DO_FORMULARIO.has(mensagem.trim())) {
+            encerrarSessaoExpirada();
+            throw new ErroApi(401, MENSAGEM_SESSAO_EXPIRADA);
+        }
+        throw new ErroApi(resposta.status, mensagem);
     }
     return dados;
 }
 
+// Todas as chamadas passam por aqui: o token e o tratamento do 401 ficam em um lugar só.
 const api = {
     obter: (caminho) => requisitar(caminho),
     criar: (caminho, corpo) => requisitar(caminho, { metodo: "POST", corpo }),
     atualizar: (caminho, corpo) => requisitar(caminho, { metodo: "PUT", corpo }),
     alterar: (caminho, corpo) => requisitar(caminho, { metodo: "PATCH", corpo }),
-    excluir: (caminho) => requisitar(caminho, { metodo: "DELETE" })
+    excluir: (caminho) => requisitar(caminho, { metodo: "DELETE" }),
+    criarPublico: (caminho, corpo) => requisitar(caminho, { metodo: "POST", corpo, publico: true })
 };
 
 const MENSAGENS_PADRAO = {
@@ -598,6 +632,8 @@ function icone(nome) {
 }
 
 function avisar(mensagem, tipo = "sucesso") {
+    // A sessão expirada já é explicada na tela de login; não repete o aviso.
+    if (tipo === "erro" && String(mensagem).includes(MENSAGEM_SESSAO_EXPIRADA)) return;
     const aviso = criar("div", `aviso aviso-${tipo}`);
     if (tipo === "erro") aviso.setAttribute("role", "alert");
     aviso.append(icone(tipo === "erro" ? "erro" : "sucesso"));
@@ -851,10 +887,6 @@ function ehAdmin() {
     return Boolean(estado.usuario && estado.usuario.perfil === "ADMINISTRADOR");
 }
 
-function credenciaisCliente() {
-    return { documento: estado.cliente ? estado.cliente.documento : "", senha: estado.senhaCliente || "" };
-}
-
 function tipoRotaCliente() {
     return estado.cliente && estado.cliente.tipo === "JURIDICA" ? "juridica" : "fisica";
 }
@@ -863,37 +895,37 @@ function rotaContaCliente() {
     return `/pessoas/${tipoRotaCliente()}/${estado.cliente.id}`;
 }
 
+// Os ids de funcionário e de cliente vêm de tabelas diferentes e podem coincidir:
+// a sessão sempre guarda o tipo de quem está logado junto com o token.
 function salvarSessao() {
-    if (estado.usuario) {
-        gravarArmazenado("sessao", CHAVE_SESSAO, JSON.stringify({ tipo: "funcionario", usuario: estado.usuario }));
-    } else if (estado.cliente) {
-        // Sem a senha: depois de recarregar a página, o cliente informa a senha de novo.
-        gravarArmazenado("sessao", CHAVE_SESSAO, JSON.stringify({ tipo: "cliente", cliente: estado.cliente }));
+    if (estado.token && estado.usuario) {
+        gravarArmazenado("sessao", CHAVE_SESSAO, JSON.stringify({ tipo: "funcionario", usuario: estado.usuario, token: estado.token }));
+    } else if (estado.token && estado.cliente) {
+        gravarArmazenado("sessao", CHAVE_SESSAO, JSON.stringify({ tipo: "cliente", cliente: estado.cliente, token: estado.token }));
     } else {
         removerArmazenado("sessao", CHAVE_SESSAO);
     }
 }
 
 function lerSessaoSalva() {
-    const antiga = lerArmazenado("sessao", CHAVE_USUARIO_ANTIGA);
-    if (antiga) {
-        removerArmazenado("sessao", CHAVE_USUARIO_ANTIGA);
-        try {
-            const usuario = JSON.parse(antiga);
-            if (usuario && usuario.id !== undefined && usuario.id !== null) return { tipo: "funcionario", usuario };
-        } catch (erro) {
-            return null;
-        }
-    }
+    removerArmazenado("sessao", CHAVE_USUARIO_ANTIGA);
     const texto = lerArmazenado("sessao", CHAVE_SESSAO);
     if (!texto) return null;
     try {
         const sessao = JSON.parse(texto);
-        const pessoa = sessao && (sessao.tipo === "funcionario" ? sessao.usuario : sessao.cliente);
+        if (!sessao || typeof sessao.token !== "string" || !sessao.token) return null;
+        if (sessao.tipo !== "funcionario" && sessao.tipo !== "cliente") return null;
+        const pessoa = sessao.tipo === "funcionario" ? sessao.usuario : sessao.cliente;
         return pessoa && pessoa.id !== undefined && pessoa.id !== null ? sessao : null;
     } catch (erro) {
         return null;
     }
+}
+
+// O token não fica no objeto da pessoa: é guardado à parte, em estado.token.
+function semToken(dados) {
+    const { token, ...resto } = dados || {};
+    return resto;
 }
 
 /* ============================================================
@@ -992,7 +1024,7 @@ async function carregarTudo() {
     if (!perfil) return;
     estado.carregando = true;
     renderizarTudo();
-    await buscarDados(FONTES_POR_PERFIL[perfil]);
+    await buscarDados(fontesDoPerfil());
     estado.carregando = false;
     renderizarTudo();
 }
@@ -1059,25 +1091,17 @@ function confirmarSituacao({ entidade, nome, rota, id, ativar, mensagem, aviso, 
     });
 }
 
-// Anonimizar e alterar perfil exigem CPF e senha de um administrador no corpo da requisição.
-function pedirAutorizacaoAdmin(configuracao) {
+// Alterar perfil: só o administrador chega aqui, e quem autoriza é o token (sem CPF e senha no corpo).
+function escolherPerfil(configuracao) {
     const form = $("form-admin");
     form.reset();
     limparErros(form);
-    const perigo = Boolean(configuracao.perigo);
-    $("dialogo-admin").classList.toggle("dialogo-perigo", perigo);
     $("titulo-dialogo-admin").textContent = configuracao.titulo;
     $("mensagem-admin").textContent = configuracao.mensagem;
-    const botao = $("admin-confirmar");
-    botao.className = `botao ${perigo ? "botao-perigo" : "botao-primario"}`;
-    botao.textContent = configuracao.rotulo;
-    const campoPerfil = $("campo-admin-perfil");
-    campoPerfil.hidden = !configuracao.perfil;
-    if (configuracao.perfil) preencherOpcoes($("admin-perfil"), Object.entries(PERFIS), configuracao.perfil.sugerido);
-    $("admin-cpf").value = ehAdmin() && estado.usuario.cpf ? formatarCpf(estado.usuario.cpf) : "";
+    $("admin-confirmar").textContent = configuracao.rotulo;
+    preencherOpcoes($("admin-perfil"), Object.entries(PERFIS), configuracao.sugerido);
     estado.autorizacao = configuracao;
     abrirDialogo($("dialogo-admin"), configuracao.origem);
-    if (!configuracao.perfil && $("admin-cpf").value) $("admin-senha").focus();
 }
 
 async function executarAutorizacao(evento) {
@@ -1086,16 +1110,11 @@ async function executarAutorizacao(evento) {
     limparErros(form);
     const configuracao = estado.autorizacao;
     if (!configuracao) return;
-    const cpf = $("admin-cpf");
-    const senha = $("admin-senha");
     const perfil = $("admin-perfil");
     const erros = [];
-    if (configuracao.perfil && perfil.value === configuracao.perfil.atual) erros.push([perfil, "Escolha um perfil diferente do atual."]);
-    validarCpfCampo(cpf, erros);
-    validarSenhaInformada(senha, erros, "Informe a senha do administrador.");
+    if (perfil.value === configuracao.atual) erros.push([perfil, "Escolha um perfil diferente do atual."]);
     if (reportarErros(erros)) return;
-    const credenciais = { cpf: somenteDigitos(cpf.value), senha: senha.value };
-    const sucesso = await enviar(form, configuracao.carregando, () => configuracao.acao(credenciais, perfil.value));
+    const sucesso = await enviar(form, configuracao.carregando, () => configuracao.acao(perfil.value));
     if (!sucesso) return;
     estado.autorizacao = null;
     fecharDialogo($("dialogo-admin"));
@@ -1432,18 +1451,38 @@ function confirmarSituacaoPessoa(tipo, pessoa, ativar, origem) {
     });
 }
 
+// Somente administrador; a rota não tem corpo.
 function confirmarAnonimizarPessoa(pessoa, origem) {
-    pedirAutorizacaoAdmin({
+    confirmar({
         titulo: "Anonimizar pessoa física",
         mensagem: `Os dados pessoais de ${pessoa.nome} serão apagados e o cadastro não poderá mais ser usado nem reativado. Esta ação não pode ser desfeita.`,
         rotulo: "Anonimizar",
         carregando: "Anonimizando…",
-        perigo: true,
         origem,
-        acao: (credenciais) => api.criar(`/pessoas/fisica/${pessoa.id}/anonimizar`, credenciais),
+        acao: () => api.criar(`/pessoas/fisica/${pessoa.id}/anonimizar`),
         depois: async () => {
             avisar("Cadastro anonimizado.");
             await carregar(["fisicas", "fisicasInativas", "coleta", "venda"]);
+        }
+    });
+}
+
+// Somente administrador: gera uma senha provisória nova para a empresa; a antiga deixa de valer.
+function confirmarRedefinirSenhaEmpresa(pessoa, origem) {
+    let resposta = null;
+    confirmar({
+        titulo: "Redefinir senha da empresa",
+        mensagem: `Será gerada uma nova senha provisória para ${pessoa.nome}. A senha atual deixa de valer imediatamente, e a nova aparece uma única vez.`,
+        rotulo: "Redefinir senha",
+        carregando: "Redefinindo…",
+        perigo: false,
+        origem,
+        acao: async () => {
+            resposta = await api.criar(`/pessoas/juridica/${pessoa.id}/redefinir-senha`);
+            if (!resposta || !resposta.senhaProvisoria) throw new ErroApi(500, "");
+        },
+        depois: async () => {
+            mostrarSenhaProvisoria(pessoa, resposta.senhaProvisoria, origem, "redefinida");
         }
     });
 }
@@ -1455,6 +1494,10 @@ function acoesPessoa(tipo, pessoa) {
             ? botaoAcao("Inativar", `Inativar ${pessoa.nome}`, (evento) => confirmarSituacaoPessoa(tipo, pessoa, false, evento.currentTarget))
             : botaoAcao("Reativar", `Reativar ${pessoa.nome}`, (evento) => confirmarSituacaoPessoa(tipo, pessoa, true, evento.currentTarget))
     ];
+    // A API recusa (409) redefinir a senha de um cadastro inativo.
+    if (tipo === "juridica" && ativo && ehAdmin()) {
+        acoes.unshift(botaoAcao("Redefinir senha", `Redefinir a senha de ${pessoa.nome}`, (evento) => confirmarRedefinirSenhaEmpresa(pessoa, evento.currentTarget)));
+    }
     if (tipo === "fisica" && ehAdmin()) {
         acoes.push(botaoAcao("Anonimizar", `Anonimizar ${pessoa.nome}`, (evento) => confirmarAnonimizarPessoa(pessoa, evento.currentTarget)));
     }
@@ -1541,17 +1584,15 @@ function prepararDialogoPessoa(modo, tipo, pessoa) {
         $("pessoa-cnpj").value = fisica ? "" : formatarCnpj(pessoa.cnpj);
         $("pessoa-razao").value = fisica ? "" : pessoa.razaoSocial || "";
     }
+    const nota = $("pessoa-nota");
     if (modo === "empresa") {
         $("titulo-dialogo-pessoa").textContent = "Nova pessoa jurídica";
-        $("pessoa-senha-rotulo").textContent = "Sua senha de funcionário";
-        $("pessoa-senha").autocomplete = "current-password";
-        $("pessoa-senha-dica").textContent = "Confirme sua senha para autorizar o cadastro. A empresa receberá uma senha provisória de acesso.";
+        nota.textContent = "Ao salvar, a empresa recebe uma senha provisória de acesso à área do cliente, exibida uma única vez.";
     } else {
         $("titulo-dialogo-pessoa").textContent = "Editar meus dados";
-        $("pessoa-senha-rotulo").textContent = "Sua senha";
-        $("pessoa-senha").autocomplete = "current-password";
-        $("pessoa-senha-dica").textContent = "Por segurança, confirme sua senha para salvar as alterações.";
+        nota.textContent = "Para trocar a senha, use o botão Trocar senha em Minha conta.";
     }
+    nota.hidden = false;
 }
 
 function abrirNovaEmpresa(origem) {
@@ -1572,7 +1613,6 @@ function validarPessoa(tipo) {
     } else {
         validarObrigatorio($("pessoa-razao"), "Informe a razão social.", erros);
     }
-    validarSenhaInformada($("pessoa-senha"), erros, "Confirme sua senha.");
     return erros;
 }
 
@@ -1594,19 +1634,12 @@ async function salvarPessoa(evento) {
     limparErros(form);
     const { modo, tipo } = estado.edicao.pessoa;
     if (reportarErros(validarPessoa(tipo))) return;
-    const senha = $("pessoa-senha").value;
+    // Corpo direto: quem autoriza é o token (funcionário no cadastro de PJ; o próprio cliente na edição).
     const dados = corpoPessoa(tipo);
     if (modo === "empresa") {
-        if (!estado.usuario || !estado.usuario.cpf) {
-            mostrarErroForm(form, "Não foi possível identificar o seu CPF. Saia e entre novamente.");
-            return;
-        }
         let criada = null;
         const sucesso = await enviar(form, "Cadastrando…", async () => {
-            criada = await api.criar("/pessoas/juridica", {
-                pessoa: dados,
-                autorizacao: { cpf: somenteDigitos(estado.usuario.cpf), senha }
-            });
+            criada = await api.criar("/pessoas/juridica", dados);
             if (!criada || !criada.pessoa) throw new ErroApi(500, "");
             substituirNoCache("juridicas", criada.pessoa);
         });
@@ -1614,15 +1647,12 @@ async function salvarPessoa(evento) {
         const origem = origensDialogo.get($("dialogo-pessoa"));
         fecharDialogo($("dialogo-pessoa"));
         renderizarTudo();
-        mostrarSenhaProvisoria(criada.pessoa, criada.senhaProvisoria, origem);
+        mostrarSenhaProvisoria(criada.pessoa, criada.senhaProvisoria, origem, "cadastrada");
         return;
     }
     let salva = null;
     const sucesso = await enviar(form, "Salvando…", async () => {
-        salva = await api.atualizar(`/pessoas/${tipo}/${estado.cliente.id}`, {
-            dados,
-            autorizacao: { documento: estado.cliente.documento, senha }
-        });
+        salva = await api.atualizar(`/pessoas/${tipo}/${estado.cliente.id}`, dados);
     });
     if (!sucesso) return;
     const atualizada = salva || { ...estado.dados.conta, ...dados };
@@ -1636,15 +1666,22 @@ async function salvarPessoa(evento) {
     renderizarTudo();
 }
 
-function mostrarSenhaProvisoria(pessoa, senha, origem) {
-    estado.senhaProvisoria = senha || "";
+// motivo: "cadastrada" (nova PJ) ou "redefinida" (administrador gerou outra senha).
+// A senha aparece uma única vez: não fica em cache nem no armazenamento.
+function mostrarSenhaProvisoria(pessoa, senha, origem, motivo) {
+    const redefinida = motivo === "redefinida";
+    estado.senhaProvisoria = { valor: senha || "", motivo };
+    $("titulo-senha-provisoria").textContent = redefinida ? "Senha redefinida" : "Empresa cadastrada";
+    $("texto-senha-provisoria").textContent = redefinida
+        ? "Esta é a nova senha provisória da empresa. A senha anterior não vale mais. Ela aparece somente agora e não poderá ser consultada depois."
+        : "Esta é a senha provisória de acesso da empresa. Ela aparece somente agora e não poderá ser consultada depois.";
     $("empresa-cadastrada").textContent = `${pessoa.nome} · CNPJ ${formatarCnpj(pessoa.cnpj)}`;
     $("senha-provisoria-valor").textContent = senha || "—";
     abrirDialogo($("dialogo-senha-provisoria"), origem);
 }
 
 async function copiarSenhaProvisoria() {
-    const valor = estado.senhaProvisoria;
+    const valor = estado.senhaProvisoria ? estado.senhaProvisoria.valor : "";
     if (!valor) return;
     try {
         await navigator.clipboard.writeText(valor);
@@ -1658,10 +1695,11 @@ async function copiarSenhaProvisoria() {
 
 function fecharSenhaProvisoria(evento) {
     evento.preventDefault();
+    const redefinida = Boolean(estado.senhaProvisoria && estado.senhaProvisoria.motivo === "redefinida");
     estado.senhaProvisoria = null;
     $("senha-provisoria-valor").textContent = "";
     fecharDialogo($("dialogo-senha-provisoria"));
-    avisar("Pessoa jurídica cadastrada.");
+    avisar(redefinida ? "Senha da empresa redefinida." : "Pessoa jurídica cadastrada.");
 }
 
 function configurarPessoas() {
@@ -1847,10 +1885,16 @@ function configurarPontos() {
 /* ============================================================
    PEDIDOS (funcionário: coleta e venda; cliente: solicitar e ver)
    ============================================================ */
+// Item de coleta: texto livre do cliente (descricao). Item de venda: resíduo do estoque.
+function textoItem(item) {
+    const nome = item.descricao ? item.descricao : nomeResiduo(item.residuoId);
+    return `${nome} × ${formatarQuantidade(item.quantidade)}`;
+}
+
 function resumoItens(itens) {
     const lista = Array.isArray(itens) ? itens : [];
     if (!lista.length) return "Sem itens";
-    const descricoes = lista.map((item) => `${nomeResiduo(item.residuoId)} × ${formatarQuantidade(item.quantidade)}`);
+    const descricoes = lista.map(textoItem);
     const visiveis = descricoes.slice(0, 2);
     if (descricoes.length > 2) visiveis.push(`mais ${descricoes.length - 2}`);
     return visiveis.join(", ");
@@ -1858,10 +1902,12 @@ function resumoItens(itens) {
 
 function celulaItens(itens) {
     const td = celula(resumoItens(itens), "itens-resumo");
-    if (Array.isArray(itens) && itens.length > 2) {
-        td.title = itens.map((item) => `${nomeResiduo(item.residuoId)} × ${formatarQuantidade(item.quantidade)}`).join("\n");
-    }
+    if (Array.isArray(itens) && itens.length > 2) td.title = itens.map(textoItem).join("\n");
     return td;
+}
+
+function pedidoFinalizado(pedido) {
+    return pedido.status === "CONCLUIDO" || pedido.status === "CANCELADO";
 }
 
 function celulaPessoa(id) {
@@ -1884,12 +1930,15 @@ function linhaPedido(tipo, pedido) {
     if (tipo === "venda") celulas.push(celula(formatarMoeda(pedido.valorTotal), "num nowrap forte"));
     celulas.push(celula(marcadorStatus(tipo, pedido.status)), celula(textoAtendimento(tipo, pedido), "secundario"));
     const textoAbrir = cancelado ? "Ver" : "Editar";
-    celulas.push(
-        celulaAcoes([
-            botaoAcao(textoAbrir, `${textoAbrir} pedido nº ${pedido.id}`, (evento) => abrirEdicaoPedido(tipo, pedido.id, evento.currentTarget)),
-            botaoAcao("Excluir", `Excluir pedido nº ${pedido.id}`, (evento) => confirmarExclusaoPedido(tipo, pedido, evento.currentTarget))
-        ])
-    );
+    const acoes = [
+        botaoAcao(textoAbrir, `${textoAbrir} pedido nº ${pedido.id}`, (evento) => abrirEdicaoPedido(tipo, pedido.id, evento.currentTarget)),
+        botaoAcao("Excluir", `Excluir pedido nº ${pedido.id}`, (evento) => confirmarExclusaoPedido(tipo, pedido, evento.currentTarget))
+    ];
+    // Concluir a coleta tem rota própria: vincula cada item a um resíduo e soma o estoque.
+    if (tipo === "coleta" && !pedidoFinalizado(pedido)) {
+        acoes.unshift(botaoAcao("Concluir", `Concluir pedido nº ${pedido.id}`, (evento) => abrirConclusao(pedido.id, evento.currentTarget)));
+    }
+    celulas.push(celulaAcoes(acoes));
     linha.append(...celulas);
     return linha;
 }
@@ -1999,17 +2048,30 @@ function preencherSelectPontos(select, selecionado) {
     garantirOpcao(select, selecionado, ponto ? `${ponto.nome} (inativo)` : `Ponto nº ${selecionado}`);
 }
 
+// Na coleta, "Concluído" não entra no PUT (a API devolve 409): concluir tem botão e rota próprios.
 function preencherSelectStatus(select, tipo, atual) {
-    const opcoes = [atual, ...(TRANSICOES[tipo][atual] || [])];
+    const proximos = (TRANSICOES[tipo][atual] || []).filter((status) => !(tipo === "coleta" && status === "CONCLUIDO"));
+    const opcoes = [atual, ...proximos];
     preencherOpcoes(select, opcoes.map((status) => [status, STATUS[tipo][status] || status]), atual);
 }
 
 function camposDaLinha(linha) {
     return {
+        descricao: linha.querySelector(".item-descricao input"),
         residuo: linha.querySelector(".item-residuo select"),
         quantidade: linha.querySelector(".item-quantidade input"),
         preco: linha.querySelector(".item-preco input")
     };
+}
+
+function tipoDoFormularioPedido() {
+    return $("form-pedido").dataset.tipo;
+}
+
+// Primeiro campo editável da linha: descrição na coleta, resíduo na venda.
+function primeiroCampoDaLinha(linha) {
+    const campos = camposDaLinha(linha);
+    return tipoDoFormularioPedido() === "coleta" ? campos.descricao : campos.residuo;
 }
 
 function linhasItens() {
@@ -2024,8 +2086,10 @@ function adicionarLinhaItem(item) {
         campo.id = `item-${contadorItens}-${nome}`;
         campo.closest(".campo").querySelector("label").htmlFor = campo.id;
     });
-    const cliente = Boolean(estado.edicao.pedido && estado.edicao.pedido.cliente);
-    preencherSelectResiduos(campos.residuo, item ? item.residuoId : null, !cliente);
+    // O select de resíduo só é usado na venda; na coleta o item é texto livre.
+    if (tipoDoFormularioPedido() === "venda") preencherSelectResiduos(campos.residuo, item ? item.residuoId : null, true);
+    else campos.residuo.replaceChildren();
+    campos.descricao.value = item && item.descricao ? item.descricao : "";
     campos.quantidade.value = item && item.quantidade ? String(item.quantidade) : "";
     campos.preco.value = item && item.precoUnitario !== undefined && item.precoUnitario !== null ? Number(item.precoUnitario).toFixed(2) : "";
     $("pedido-itens").append(linha);
@@ -2036,18 +2100,19 @@ function removerLinhaItem(linha) {
     const linhas = linhasItens();
     if (linhas.length === 1) {
         const campos = camposDaLinha(linha);
+        campos.descricao.value = "";
         campos.residuo.value = "";
         campos.quantidade.value = "";
         campos.preco.value = "";
         atualizarItens();
-        campos.residuo.focus();
+        primeiroCampoDaLinha(linha).focus();
         return;
     }
     const indice = linhas.indexOf(linha);
     linha.remove();
     atualizarItens();
     const proxima = linhasItens()[Math.min(indice, linhasItens().length - 1)];
-    if (proxima) camposDaLinha(proxima).residuo.focus();
+    if (proxima) primeiroCampoDaLinha(proxima).focus();
 }
 
 function atualizarTotalPedido() {
@@ -2063,20 +2128,57 @@ function atualizarTotalPedido() {
     $("pedido-total").textContent = formatarMoeda(total);
 }
 
+const MAXIMO_ITENS_COLETA = 30;
+
 function atualizarItens() {
     const linhas = linhasItens();
-    const escolhidos = linhas.map((linha) => camposDaLinha(linha).residuo.value);
     linhas.forEach((linha, indice) => {
-        const select = camposDaLinha(linha).residuo;
-        [...select.options].forEach((opcao) => {
-            opcao.disabled = opcao.value !== "" && opcao.value !== select.value && escolhidos.includes(opcao.value);
-        });
         linha.querySelector(".item-remover").setAttribute("aria-label", `Remover item ${indice + 1}`);
     });
-    const primeiro = linhas.length ? camposDaLinha(linhas[0]).residuo : null;
-    const disponiveis = primeiro ? [...primeiro.options].filter((opcao) => opcao.value !== "").length : 0;
-    $("adicionar-item").disabled = linhas.length >= disponiveis;
+    if (tipoDoFormularioPedido() === "venda") {
+        // Na venda, cada resíduo aparece uma vez só no pedido.
+        const escolhidos = linhas.map((linha) => camposDaLinha(linha).residuo.value);
+        linhas.forEach((linha) => {
+            const select = camposDaLinha(linha).residuo;
+            [...select.options].forEach((opcao) => {
+                opcao.disabled = opcao.value !== "" && opcao.value !== select.value && escolhidos.includes(opcao.value);
+            });
+        });
+        const primeiro = linhas.length ? camposDaLinha(linhas[0]).residuo : null;
+        const disponiveis = primeiro ? [...primeiro.options].filter((opcao) => opcao.value !== "").length : 0;
+        $("adicionar-item").disabled = linhas.length >= disponiveis;
+    } else {
+        $("adicionar-item").disabled = linhas.length >= MAXIMO_ITENS_COLETA;
+    }
     atualizarTotalPedido();
+}
+
+// Itens de um pedido de coleta já criado: só leitura (a equipe não altera o que o cliente pediu).
+function renderizarItensFixos(pedido, cliente) {
+    const itens = Array.isArray(pedido.itens) ? pedido.itens : [];
+    const vinculado = (item) => {
+        if (item.residuoId === null || item.residuoId === undefined) {
+            return cliente ? "Aguardando classificação" : "Vinculado na conclusão";
+        }
+        return cliente ? "Classificado pela equipe" : nomeResiduo(item.residuoId);
+    };
+    const corpo = $("pedido-itens-fixos-lista");
+    if (!itens.length) {
+        linhaMensagem(corpo, 4, "Sem itens.");
+        return;
+    }
+    corpo.replaceChildren(
+        ...itens.map((item, indice) => {
+            const linha = criar("tr");
+            linha.append(
+                celula(String(indice + 1).padStart(2, "0"), "num codigo"),
+                celula(item.descricao, "forte"),
+                celula(formatarQuantidade(item.quantidade), "num"),
+                celula(vinculado(item), "secundario")
+            );
+            return linha;
+        })
+    );
 }
 
 function textoInfoPedido(tipo, pedido) {
@@ -2116,9 +2218,12 @@ function prepararDialogoPedido(tipo, pedido, opcoes = {}) {
     const info = $("pedido-info");
     info.textContent = cliente ? textoInfoPedidoCliente(pedido) : pedido ? textoInfoPedido(tipo, pedido) : "";
     info.hidden = !info.textContent;
+    const coleta = tipo === "coleta";
+    // Coleta já criada: o PUT só aceita data, status e ponto; pessoa e itens ficam fixos.
+    const itensFixos = coleta && Boolean(pedido);
     $("campo-pedido-pessoa").hidden = cliente;
     if (!cliente) preencherSelectPessoas($("pedido-pessoa"), pedido ? pedido.pessoaId : null);
-    const coleta = tipo === "coleta";
+    $("pedido-pessoa").disabled = itensFixos;
     $("campo-pedido-ponto").hidden = !coleta;
     if (coleta) preencherSelectPontos($("pedido-ponto"), pedido ? pedido.pontoColetaId : opcoes.pontoId ?? null);
     $("campo-pedido-data").hidden = !coleta;
@@ -2127,12 +2232,24 @@ function prepararDialogoPedido(tipo, pedido, opcoes = {}) {
     $("campo-pedido-status").hidden = !pedido;
     if (pedido) preencherSelectStatus($("pedido-status"), tipo, pedido.status);
     else $("pedido-status").replaceChildren();
+    $("pedido-status-dica").textContent = coleta
+        ? "Só aparecem os status permitidos a partir do atual. Para concluir, use o botão Concluir na lista de pedidos."
+        : "Só aparecem os status permitidos a partir do atual.";
     $("pedido-itens").replaceChildren();
-    const itens = pedido && Array.isArray(pedido.itens) && pedido.itens.length ? pedido.itens : [null];
-    itens.forEach((item) => adicionarLinhaItem(item));
-    $("pedido-estoque-dica").textContent = cliente
-        ? "Depois de enviado, acompanhe a situação do pedido em Meus pedidos."
-        : PEDIDOS[tipo].efeito;
+    $("pedido-itens").hidden = itensFixos;
+    $("adicionar-item").hidden = itensFixos;
+    $("pedido-itens-fixos").hidden = !itensFixos;
+    if (itensFixos) {
+        renderizarItensFixos(pedido, cliente);
+    } else {
+        const itens = pedido && Array.isArray(pedido.itens) && pedido.itens.length ? pedido.itens : [null];
+        itens.forEach((item) => adicionarLinhaItem(item));
+    }
+    let dica = PEDIDOS[tipo].efeito;
+    if (cliente) dica = "Descreva cada item com suas palavras. Depois de enviado, acompanhe a situação do pedido em Meus pedidos.";
+    else if (coleta && pedido) dica = "Os itens foram definidos na criação do pedido e não podem ser alterados. O estoque só aumenta na conclusão, quando cada item é vinculado a um resíduo.";
+    else if (coleta) dica = "Descreva os itens como o cliente informou. O vínculo com os resíduos do estoque é feito na conclusão do pedido.";
+    $("pedido-estoque-dica").textContent = dica;
     $("pedido-campos").disabled = leitura;
     $("pedido-salvar").hidden = leitura;
     $("pedido-salvar").textContent = cliente ? "Enviar pedido" : "Salvar";
@@ -2149,8 +2266,8 @@ function abrirNovoPedido(tipo, origem) {
         avisar("Não há pessoas ativas para criar pedidos.", "erro");
         return;
     }
-    if (!estado.dados.residuos.length) {
-        avisar("Cadastre ou reative ao menos um resíduo antes de criar pedidos.", "erro");
+    if (tipo === "venda" && !estado.dados.residuos.length) {
+        avisar("Cadastre ou reative ao menos um resíduo antes de criar pedidos de venda.", "erro");
         return;
     }
     if (tipo === "coleta" && !estado.dados.pontos.length) {
@@ -2183,10 +2300,6 @@ function abrirSolicitacao(origem, pontoId) {
         avisar("Nenhum ponto de coleta está disponível no momento.", "erro");
         return;
     }
-    if (!estado.dados.residuos.length) {
-        avisar("Nenhum tipo de resíduo está disponível para descarte no momento.", "erro");
-        return;
-    }
     prepararDialogoPedido("coleta", null, { cliente: true, pontoId });
     abrirDialogo($("dialogo-pedido"), origem);
 }
@@ -2196,15 +2309,27 @@ function abrirPedidoCliente(pedido, origem) {
     abrirDialogo($("dialogo-pedido"), origem);
 }
 
+const DESCRICAO_ITEM_MAXIMO = 120;
+
+// Coleta: { descricao, quantidade }. Venda: { residuoId, quantidade, precoUnitario }.
 function coletarItens(tipo, erros) {
     return linhasItens().map((linha) => {
         const campos = camposDaLinha(linha);
-        if (!campos.residuo.value) erros.push([campos.residuo, "Selecione o resíduo."]);
+        let item;
+        if (tipo === "coleta") {
+            const descricao = campos.descricao.value.trim();
+            if (!descricao) erros.push([campos.descricao, "Descreva o item."]);
+            else if (descricao.length > DESCRICAO_ITEM_MAXIMO) erros.push([campos.descricao, `Use no máximo ${DESCRICAO_ITEM_MAXIMO} caracteres.`]);
+            item = { descricao };
+        } else {
+            if (!campos.residuo.value) erros.push([campos.residuo, "Selecione o resíduo."]);
+            item = { residuoId: Number(campos.residuo.value) };
+        }
         const quantidade = Number(campos.quantidade.value);
         if (!campos.quantidade.value || !Number.isInteger(quantidade) || quantidade <= 0) {
             erros.push([campos.quantidade, "Informe um número inteiro maior que zero."]);
         }
-        const item = { residuoId: Number(campos.residuo.value), quantidade };
+        item.quantidade = quantidade;
         if (tipo === "venda") {
             const preco = Number(campos.preco.value);
             if (!campos.preco.value || !Number.isFinite(preco) || preco <= 0) erros.push([campos.preco, "Informe um preço maior que zero."]);
@@ -2221,29 +2346,31 @@ async function salvarPedido(evento) {
     const { tipo, pedido, leitura, cliente } = estado.edicao.pedido;
     if (leitura) return;
     const erros = [];
+    const coleta = tipo === "coleta";
+    const itensFixos = coleta && Boolean(pedido);
     const pessoa = $("pedido-pessoa");
-    if (!cliente && !pessoa.value) erros.push([pessoa, "Selecione a pessoa."]);
+    if (!cliente && !itensFixos && !pessoa.value) erros.push([pessoa, "Selecione a pessoa."]);
     const ponto = $("pedido-ponto");
-    if (tipo === "coleta" && !ponto.value) erros.push([ponto, "Selecione o ponto de coleta."]);
+    if (coleta && !ponto.value) erros.push([ponto, "Selecione o ponto de coleta."]);
     const data = $("pedido-data");
-    if (tipo === "coleta" && !data.value) erros.push([data, "Informe a data desejada."]);
+    if (coleta && !data.value) erros.push([data, "Informe a data desejada."]);
     else if (cliente && data.value < hojeIso()) erros.push([data, "A data desejada não pode estar no passado."]);
-    const itens = coletarItens(tipo, erros);
+    const itens = itensFixos ? [] : coletarItens(tipo, erros);
     if (reportarErros(erros)) return;
-    if (!itens.length) {
+    if (!itensFixos && !itens.length) {
         mostrarErroForm(form, "Adicione ao menos um item.");
         return;
     }
-    if (new Set(itens.map((item) => item.residuoId)).size !== itens.length) {
+    if (tipo === "venda" && new Set(itens.map((item) => item.residuoId)).size !== itens.length) {
         mostrarErroForm(form, "Não repita o mesmo resíduo em mais de um item.");
         return;
     }
 
+    // Nenhum corpo leva usuarioId nem credenciais: o servidor identifica quem age pelo token.
     if (cliente) {
         let criado = null;
         const sucesso = await enviar(form, "Enviando…", async () => {
             criado = await api.criar("/pedidos-coleta/cliente", {
-                autorizacao: credenciaisCliente(),
                 dataDesejada: data.value,
                 itens,
                 pontoColetaId: Number(ponto.value)
@@ -2256,16 +2383,15 @@ async function salvarPedido(evento) {
         return;
     }
 
-    const corpo = {
-        pessoaId: Number(pessoa.value),
-        // Na coleta vai sempre quem está logado: no PUT, passa a constar o funcionário que atendeu.
-        usuarioId: tipo === "coleta" || !pedido ? estado.usuario.id : pedido.usuarioId,
-        status: pedido ? $("pedido-status").value : "PENDENTE",
-        itens
-    };
-    if (tipo === "coleta") {
-        corpo.dataDesejada = data.value;
-        corpo.pontoColetaId = Number(ponto.value);
+    let corpo;
+    if (itensFixos) {
+        corpo = { dataDesejada: data.value, status: $("pedido-status").value, pontoColetaId: Number(ponto.value) };
+    } else {
+        corpo = { pessoaId: Number(pessoa.value), status: pedido ? $("pedido-status").value : "PENDENTE", itens };
+        if (coleta) {
+            corpo.dataDesejada = data.value;
+            corpo.pontoColetaId = Number(ponto.value);
+        }
     }
     const rota = PEDIDOS[tipo].rota;
     const sucesso = await enviar(form, "Salvando…", async () => {
@@ -2276,6 +2402,106 @@ async function salvarPedido(evento) {
     fecharDialogo($("dialogo-pedido"));
     avisar(pedido ? `Pedido nº ${pedido.id} atualizado.` : "Pedido criado.");
     await carregar(["residuos", "residuosInativos", tipo]);
+}
+
+/* ------------------------------------------------------------
+   Conclusão do pedido de coleta: cada item (texto do cliente) é
+   vinculado a um único resíduo ativo; o estoque soma as quantidades.
+   ------------------------------------------------------------ */
+function linhasVinculo() {
+    return [...$("concluir-itens").children];
+}
+
+function atualizarProgressoConclusao() {
+    const linhas = linhasVinculo();
+    const vinculados = linhas.filter((linha) => linha.querySelector("select").value).length;
+    const completo = linhas.length > 0 && vinculados === linhas.length;
+    $("concluir-confirmar").disabled = !completo;
+    let texto = `${formatarQuantidade(vinculados)} de ${plural(linhas.length, "item vinculado", "itens vinculados")}. Escolha um resíduo para cada item para concluir.`;
+    if (completo) {
+        texto = linhas.length === 1
+            ? "O item está vinculado. Confira e conclua o pedido."
+            : `Todos os ${formatarQuantidade(linhas.length)} itens estão vinculados. Confira e conclua o pedido.`;
+    }
+    $("concluir-progresso").textContent = texto;
+}
+
+function prepararConclusao(pedido) {
+    const form = $("form-concluir");
+    form.reset();
+    limparErros(form);
+    estado.edicao.conclusao = pedido;
+    $("titulo-dialogo-concluir").textContent = `Concluir pedido de coleta nº ${pedido.id}`;
+    $("concluir-info").textContent = `${nomePessoa(pedido.pessoaId)} · ${nomePonto(pedido.pontoColetaId)} · data desejada ${formatarData(pedido.dataDesejada)}.`;
+    const lista = $("concluir-itens");
+    lista.replaceChildren(
+        ...(pedido.itens || []).map((item, indice) => {
+            const linha = $("modelo-vinculo").content.firstElementChild.cloneNode(true);
+            const select = linha.querySelector("select");
+            select.id = `vinculo-${item.id}`;
+            select.dataset.itemId = String(item.id);
+            linha.querySelector("label").htmlFor = select.id;
+            linha.querySelector(".vinculo-descricao").textContent = item.descricao || "—";
+            linha.querySelector(".vinculo-quantidade").textContent = `Quantidade: ${formatarQuantidade(item.quantidade)}`;
+            linha.querySelector(".vinculo-item").id = `vinculo-${item.id}-item`;
+            select.setAttribute("aria-describedby", `vinculo-${item.id}-item`);
+            select.dataset.descricao = select.getAttribute("aria-describedby");
+            linha.setAttribute("aria-label", `Item ${indice + 1}`);
+            // Só resíduos ativos aceitam vínculo novo; a lista mostra o estoque atual de cada um.
+            preencherSelectResiduos(select, null, true);
+            return linha;
+        })
+    );
+    atualizarProgressoConclusao();
+}
+
+async function abrirConclusao(id, origem) {
+    if (estado.carregando) {
+        avisar("Aguarde o carregamento dos dados.", "erro");
+        return;
+    }
+    if (!estado.dados.residuos.length) {
+        avisar("Cadastre ou reative ao menos um resíduo para vincular os itens na conclusão.", "erro");
+        return;
+    }
+    await comCarregamento(origem, "Abrindo…", async () => {
+        try {
+            const pedido = await api.obter(`/pedidos-coleta/${id}`);
+            if (pedidoFinalizado(pedido)) {
+                avisar("O pedido já foi finalizado.", "erro");
+                await carregar(["coleta"]);
+                return;
+            }
+            prepararConclusao(pedido);
+            abrirDialogo($("dialogo-concluir"), origem);
+            const primeiro = linhasVinculo()[0];
+            if (primeiro) primeiro.querySelector("select").focus();
+        } catch (erro) {
+            avisar(mensagemErro(erro), "erro");
+            if (erro instanceof ErroApi && erro.status === 404) await carregar(["coleta"]);
+        }
+    });
+}
+
+async function salvarConclusao(evento) {
+    evento.preventDefault();
+    const form = evento.currentTarget;
+    limparErros(form);
+    const pedido = estado.edicao.conclusao;
+    if (!pedido) return;
+    const erros = [];
+    const vinculos = linhasVinculo().map((linha) => {
+        const select = linha.querySelector("select");
+        if (!select.value) erros.push([select, "Escolha o resíduo deste item."]);
+        return { itemId: Number(select.dataset.itemId), residuoId: Number(select.value) };
+    });
+    if (reportarErros(erros)) return;
+    const sucesso = await enviar(form, "Concluindo…", () => api.criar(`/pedidos-coleta/${pedido.id}/concluir`, { vinculos }));
+    if (!sucesso) return;
+    estado.edicao.conclusao = null;
+    fecharDialogo($("dialogo-concluir"));
+    avisar(`Pedido nº ${pedido.id} concluído. O estoque dos resíduos foi atualizado.`);
+    await carregar(["residuos", "residuosInativos", "coleta"]);
 }
 
 function confirmarExclusaoPedido(tipo, pedido, origem) {
@@ -2317,12 +2543,24 @@ function configurarDialogoPedido() {
     $("adicionar-item").addEventListener("click", () => {
         const linha = adicionarLinhaItem(null);
         atualizarItens();
-        camposDaLinha(linha).residuo.focus();
+        primeiroCampoDaLinha(linha).focus();
     });
     $("form-pedido").addEventListener("submit", salvarPedido);
+    $("concluir-itens").addEventListener("change", (evento) => {
+        if (!evento.target.matches("select")) return;
+        // Ao escolher o resíduo, some o erro daquela linha.
+        const container = evento.target.closest(".campo");
+        const erro = container && container.querySelector(".erro-campo");
+        if (erro && evento.target.value) {
+            erro.remove();
+            evento.target.removeAttribute("aria-invalid");
+            evento.target.setAttribute("aria-describedby", evento.target.dataset.descricao || "");
+        }
+        atualizarProgressoConclusao();
+    });
+    $("form-concluir").addEventListener("submit", salvarConclusao);
     $("form-confirmar").addEventListener("submit", executarConfirmacao);
     $("form-admin").addEventListener("submit", executarAutorizacao);
-    aplicarMascaraAoDigitar($("admin-cpf"), formatarCpf);
 }
 
 /* ============================================================
@@ -2356,14 +2594,15 @@ function confirmarSituacaoUsuario(usuario, ativar, origem) {
 
 function alterarPerfilUsuario(usuario, origem) {
     const atual = usuario.perfil;
-    pedirAutorizacaoAdmin({
+    escolherPerfil({
         titulo: "Alterar perfil",
         mensagem: `Escolha o novo perfil de ${usuario.nome} (perfil atual: ${PERFIS[atual] || atual}).`,
         rotulo: "Alterar perfil",
         carregando: "Alterando…",
-        perfil: { atual, sugerido: atual === "ADMINISTRADOR" ? "FUNCIONARIO" : "ADMINISTRADOR" },
+        atual,
+        sugerido: atual === "ADMINISTRADOR" ? "FUNCIONARIO" : "ADMINISTRADOR",
         origem,
-        acao: (credenciais, perfil) => api.alterar(`/usuarios/${usuario.id}/perfil`, { ...credenciais, perfil }),
+        acao: (perfil) => api.alterar(`/usuarios/${usuario.id}/perfil`, { perfil }),
         depois: async () => {
             avisar("Perfil alterado.");
             await carregar(["usuarios"]);
@@ -2371,15 +2610,15 @@ function alterarPerfilUsuario(usuario, origem) {
     });
 }
 
+// Sem corpo: quem solicita é o administrador do token.
 function anonimizarUsuario(usuario, origem) {
-    pedirAutorizacaoAdmin({
+    confirmar({
         titulo: "Anonimizar usuário",
         mensagem: `Os dados pessoais de ${usuario.nome} serão apagados e a conta não poderá mais ser usada nem reativada. Esta ação não pode ser desfeita.`,
         rotulo: "Anonimizar",
         carregando: "Anonimizando…",
-        perigo: true,
         origem,
-        acao: (credenciais) => api.criar(`/usuarios/${usuario.id}/anonimizar`, { ...credenciais, solicitanteId: estado.usuario.id }),
+        acao: () => api.criar(`/usuarios/${usuario.id}/anonimizar`),
         depois: async () => {
             avisar("Usuário anonimizado.");
             await carregar(["usuarios", "usuariosInativos", "coleta", "venda"]);
@@ -2436,7 +2675,6 @@ function abrirNovoUsuario(origem) {
     const form = $("form-usuario");
     form.reset();
     limparErros(form);
-    $("usuario-admin-cpf").value = ehAdmin() && estado.usuario.cpf ? formatarCpf(estado.usuario.cpf) : "";
     abrirDialogo($("dialogo-usuario"), origem);
 }
 
@@ -2449,25 +2687,19 @@ async function salvarUsuario(evento) {
     const telefone = $("usuario-telefone");
     const senha = $("usuario-senha");
     const confirmacao = $("usuario-confirmar");
-    const adminCpf = $("usuario-admin-cpf");
-    const adminSenha = $("usuario-admin-senha");
     const erros = [];
     validarObrigatorio(nome, "Informe o nome.", erros);
     validarCpfCampo(cpf, erros);
     validarTelefoneCampo(telefone, erros, true);
     validarSenhaNova(senha, erros);
     validarConfirmacao(senha, confirmacao, erros);
-    validarCpfCampo(adminCpf, erros);
-    validarSenhaInformada(adminSenha, erros, "Informe a senha do administrador.");
     if (reportarErros(erros)) return;
+    // Corpo direto: quem autoriza o cadastro é o token do administrador.
     const corpo = {
-        usuario: {
-            cpf: somenteDigitos(cpf.value),
-            nome: nome.value.trim(),
-            telefone: somenteDigitos(telefone.value) || null,
-            senha: senha.value
-        },
-        autorizacao: { cpf: somenteDigitos(adminCpf.value), senha: adminSenha.value }
+        cpf: somenteDigitos(cpf.value),
+        nome: nome.value.trim(),
+        telefone: somenteDigitos(telefone.value) || null,
+        senha: senha.value
     };
     const sucesso = await enviar(form, "Cadastrando…", async () => {
         const salvo = await api.criar("/usuarios", corpo);
@@ -2488,7 +2720,6 @@ function configurarUsuarios() {
     $("novo-usuario").addEventListener("click", (evento) => abrirNovoUsuario(evento.currentTarget));
     $("form-usuario").addEventListener("submit", salvarUsuario);
     aplicarMascaraAoDigitar($("usuario-cpf"), formatarCpf);
-    aplicarMascaraAoDigitar($("usuario-admin-cpf"), formatarCpf);
     aplicarMascaraAoDigitar($("usuario-telefone"), formatarTelefone);
 }
 
@@ -2628,11 +2859,11 @@ async function salvarSenha(evento) {
     if (atual.value && nova.value && atual.value === nova.value) erros.push([nova, "A nova senha deve ser diferente da atual."]);
     validarConfirmacao(nova, confirmacao, erros);
     if (reportarErros(erros)) return;
+    // O cliente é o do token: a rota não leva o id.
     const sucesso = await enviar(form, "Trocando…", () =>
-        api.alterar(`/clientes/${estado.cliente.id}/senha`, { senhaAtual: atual.value, novaSenha: nova.value })
+        api.alterar("/clientes/senha", { senhaAtual: atual.value, novaSenha: nova.value })
     );
     if (!sucesso) return;
-    estado.senhaCliente = nova.value;
     fecharDialogo($("dialogo-senha"));
     avisar("Senha alterada com sucesso.");
 }
@@ -2778,16 +3009,25 @@ function iniciarSessao() {
     carregarTudo();
 }
 
-function iniciarSessaoFuncionario(usuario) {
-    estado.usuario = usuario;
+function exigirToken(dados) {
+    if (!dados || dados.id === undefined || dados.id === null || typeof dados.token !== "string" || !dados.token) {
+        throw new ErroApi(500, "");
+    }
+}
+
+function iniciarSessaoFuncionario(resposta) {
+    exigirToken(resposta);
+    estado.token = resposta.token;
+    estado.usuario = semToken(resposta);
     estado.cliente = null;
-    estado.senhaCliente = null;
     iniciarSessao();
 }
 
-function iniciarSessaoCliente(cliente, senha) {
-    estado.cliente = cliente;
-    estado.senhaCliente = senha;
+function iniciarSessaoCliente(resposta, documentoInformado) {
+    exigirToken(resposta);
+    estado.token = resposta.token;
+    const cliente = semToken(resposta);
+    estado.cliente = { ...cliente, documento: cliente.documento || documentoInformado };
     estado.usuario = null;
     iniciarSessao();
 }
@@ -2805,18 +3045,24 @@ function restaurarFiltros() {
     $("resultado-busca-ponto").hidden = true;
 }
 
-function sair() {
+// Limpa token, pessoa logada, dados e filtros (usado ao sair e quando a sessão expira).
+function encerrarSessao() {
     document.querySelectorAll("dialog[open]").forEach((dialogo) => dialogo.close());
     estado.usuario = null;
     estado.cliente = null;
-    estado.senhaCliente = null;
+    estado.token = null;
     estado.carregando = false;
+    estado.senhaProvisoria = null;
     salvarSessao();
     estado.dados = dadosVazios();
     restaurarFiltros();
     atualizarMapas();
     window.history.replaceState(null, "", window.location.pathname + window.location.search);
     limparFormulariosAcesso();
+}
+
+function sair() {
+    encerrarSessao();
     mostrarAcesso();
     $("login-documento").focus();
     avisar("Sessão encerrada.");
@@ -2834,14 +3080,14 @@ async function entrar(evento) {
     else validarCpfCampo(documento, erros);
     validarSenhaInformada(senha, erros);
     if (reportarErros(erros)) return;
+    // 401 no login é credencial errada ou cadastro inativo: a mensagem da API aparece no formulário.
     await enviar(form, "Entrando…", async () => {
         if (cliente) {
-            const dados = await api.criar("/clientes/login", { documento: limparCnpj(documento.value), senha: senha.value });
-            if (!dados || dados.id === undefined || dados.id === null) throw new ErroApi(500, "");
-            iniciarSessaoCliente({ ...dados, documento: dados.documento || limparCnpj(documento.value) }, senha.value);
+            const informado = limparCnpj(documento.value);
+            const dados = await api.criarPublico("/clientes/login", { documento: informado, senha: senha.value });
+            iniciarSessaoCliente(dados, informado);
         } else {
-            const usuario = await api.criar("/usuarios/login", { cpf: somenteDigitos(documento.value), senha: senha.value });
-            if (!usuario || usuario.id === undefined || usuario.id === null) throw new ErroApi(500, "");
+            const usuario = await api.criarPublico("/usuarios/login", { cpf: somenteDigitos(documento.value), senha: senha.value });
             iniciarSessaoFuncionario(usuario);
         }
     });
@@ -2879,11 +3125,10 @@ async function cadastrarCliente(evento) {
     const senhaInformada = senha.value;
     let criada = false;
     const sucesso = await enviar(form, "Criando conta…", async () => {
-        await api.criar("/pessoas/fisica", corpo);
+        await api.criarPublico("/pessoas/fisica", corpo);
         criada = true;
-        const cliente = await api.criar("/clientes/login", { documento, senha: senhaInformada });
-        if (!cliente || cliente.id === undefined || cliente.id === null) throw new ErroApi(500, "");
-        iniciarSessaoCliente({ ...cliente, documento: cliente.documento || documento }, senhaInformada);
+        const cliente = await api.criarPublico("/clientes/login", { documento, senha: senhaInformada });
+        iniciarSessaoCliente(cliente, documento);
     });
     if (sucesso) {
         avisar("Conta criada. Boas-vindas à Reverde!");
@@ -2939,23 +3184,19 @@ function iniciar() {
     window.addEventListener("hashchange", () => {
         if (perfilAtual()) mostrarTela(telaDoEndereco(), true);
     });
+    // Recarregar a página mantém a sessão enquanto o token valer (8 horas);
+    // se ele tiver expirado, o primeiro 401 limpa a sessão e volta ao login.
     const sessao = lerSessaoSalva();
-    if (sessao && sessao.tipo === "funcionario") {
-        estado.usuario = sessao.usuario;
-        salvarSessao();
+    if (sessao) {
+        estado.token = sessao.token;
+        estado.usuario = sessao.tipo === "funcionario" ? sessao.usuario : null;
+        estado.cliente = sessao.tipo === "cliente" ? sessao.cliente : null;
+        estado.carregando = true;
         mostrarAplicacao(false);
         carregarTudo();
         return;
     }
-    if (sessao && sessao.tipo === "cliente") {
-        // A senha do cliente não fica salva: depois de recarregar, ele confirma a senha.
-        removerArmazenado("sessao", CHAVE_SESSAO);
-        mostrarAcesso("cliente");
-        $("login-documento").value = formatarDocumento(sessao.cliente.documento);
-        $("login-senha").focus();
-        avisar("Por segurança, informe sua senha novamente.");
-        return;
-    }
+    removerArmazenado("sessao", CHAVE_SESSAO);
     mostrarAcesso("funcionario");
 }
 

@@ -930,12 +930,8 @@
                     <label for="pessoa-razao">Razão social</label>
                     <input id="pessoa-razao" type="text" maxlength="255" autocomplete="off">
                 </div>
-                <div class="campo campo-largo">
-                    <label for="pessoa-senha" id="pessoa-senha-rotulo">Sua senha</label>
-                    <input id="pessoa-senha" type="password" autocomplete="current-password" maxlength="50" aria-describedby="pessoa-senha-dica">
-                    <p class="dica" id="pessoa-senha-dica"></p>
-                </div>
             </div>
+            <p class="nota" id="pessoa-nota" hidden></p>
         </div>
         <div class="dialogo-rodape">
             <button type="button" class="botao" data-fechar>Cancelar</button>
@@ -981,6 +977,20 @@
                     </button>
                 </div>
                 <div class="itens-lista" id="pedido-itens" role="group" aria-labelledby="titulo-itens"></div>
+                <div class="tabela-rolagem" id="pedido-itens-fixos" hidden>
+                    <table class="tabela">
+                        <caption class="sr-only">Itens do pedido</caption>
+                        <thead>
+                        <tr>
+                            <th scope="col" class="num">Nº</th>
+                            <th scope="col">Descrição do cliente</th>
+                            <th scope="col" class="num">Quantidade</th>
+                            <th scope="col">Resíduo vinculado</th>
+                        </tr>
+                        </thead>
+                        <tbody id="pedido-itens-fixos-lista"></tbody>
+                    </table>
+                </div>
                 <div class="pedido-resumo" id="pedido-resumo" hidden>
                     <span>Total estimado</span>
                     <span class="pedido-total" id="pedido-total">R$ 0,00</span>
@@ -991,6 +1001,25 @@
         <div class="dialogo-rodape">
             <button type="button" class="botao" id="pedido-cancelar" data-fechar>Cancelar</button>
             <button type="submit" class="botao botao-primario" id="pedido-salvar">Salvar</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="dialogo dialogo-largo" id="dialogo-concluir" aria-labelledby="titulo-dialogo-concluir" aria-describedby="concluir-texto">
+    <form id="form-concluir" novalidate>
+        <div class="dialogo-cabecalho">
+            <h2 id="titulo-dialogo-concluir">Concluir pedido de coleta</h2>
+            <p class="dialogo-subtitulo" id="concluir-info"></p>
+        </div>
+        <div class="dialogo-corpo">
+            <p class="erro-form" role="alert" hidden></p>
+            <p class="confirmar-texto" id="concluir-texto">Vincule cada item descrito pelo cliente a um resíduo do estoque. Ao concluir, a quantidade de cada item é somada ao estoque do resíduo escolhido.</p>
+            <div class="itens-lista" id="concluir-itens" role="group" aria-label="Vínculo dos itens com os resíduos"></div>
+            <p class="nota" id="concluir-progresso" role="status"></p>
+        </div>
+        <div class="dialogo-rodape">
+            <button type="button" class="botao" data-fechar>Cancelar</button>
+            <button type="submit" class="botao botao-primario" id="concluir-confirmar" disabled>Concluir pedido</button>
         </div>
     </form>
 </dialog>
@@ -1087,7 +1116,7 @@
 <dialog class="dialogo dialogo-estreito" id="dialogo-admin" aria-labelledby="titulo-dialogo-admin" aria-describedby="mensagem-admin">
     <form id="form-admin" novalidate>
         <div class="dialogo-cabecalho">
-            <h2 id="titulo-dialogo-admin">Autorização do administrador</h2>
+            <h2 id="titulo-dialogo-admin">Alterar perfil</h2>
         </div>
         <div class="dialogo-corpo">
             <p class="erro-form" role="alert" hidden></p>
@@ -1095,14 +1124,6 @@
             <div class="campo" id="campo-admin-perfil">
                 <label for="admin-perfil">Novo perfil</label>
                 <select id="admin-perfil"></select>
-            </div>
-            <div class="campo">
-                <label for="admin-cpf">CPF do administrador</label>
-                <input id="admin-cpf" type="text" inputmode="numeric" autocomplete="username" maxlength="14" placeholder="000.000.000-00">
-            </div>
-            <div class="campo">
-                <label for="admin-senha">Senha do administrador</label>
-                <input id="admin-senha" type="password" autocomplete="current-password" maxlength="50">
             </div>
         </div>
         <div class="dialogo-rodape">
@@ -1143,19 +1164,6 @@
                     <input id="usuario-confirmar" type="password" autocomplete="new-password" maxlength="50">
                 </div>
             </div>
-            <div class="itens-cabecalho">
-                <h3>Autorização do administrador</h3>
-            </div>
-            <div class="grade-campos">
-                <div class="campo">
-                    <label for="usuario-admin-cpf">CPF do administrador</label>
-                    <input id="usuario-admin-cpf" type="text" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off">
-                </div>
-                <div class="campo">
-                    <label for="usuario-admin-senha">Senha do administrador</label>
-                    <input id="usuario-admin-senha" type="password" autocomplete="off" maxlength="50">
-                </div>
-            </div>
         </div>
         <div class="dialogo-rodape">
             <button type="button" class="botao" data-fechar>Cancelar</button>
@@ -1167,6 +1175,10 @@
 <template id="modelo-item">
     <div class="item-linha">
         <span class="item-numero" aria-hidden="true"></span>
+        <div class="campo item-descricao">
+            <label>Descrição do item</label>
+            <input type="text" maxlength="120" autocomplete="off" placeholder="Ex.: notebook antigo, memória RAM 8 GB">
+        </div>
         <div class="campo item-residuo">
             <label>Resíduo</label>
             <select></select>
@@ -1180,6 +1192,21 @@
             <input type="number" min="0.01" step="0.01" inputmode="decimal">
         </div>
         <button type="button" class="botao botao-discreto botao-pequeno item-remover">Remover</button>
+    </div>
+</template>
+
+<template id="modelo-vinculo">
+    <div class="item-linha vinculo-linha">
+        <span class="item-numero" aria-hidden="true"></span>
+        <div class="vinculo-item">
+            <span class="rotulo">Item do cliente</span>
+            <span class="vinculo-descricao"></span>
+            <span class="vinculo-quantidade"></span>
+        </div>
+        <div class="campo vinculo-residuo">
+            <label>Resíduo do estoque</label>
+            <select></select>
+        </div>
     </div>
 </template>
 

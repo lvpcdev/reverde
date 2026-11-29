@@ -593,7 +593,8 @@ a {
 }
 
 .campo label,
-.campo .rotulo {
+.campo .rotulo,
+.vinculo-item .rotulo {
     font-size: .78rem;
     font-weight: 600;
     letter-spacing: .04em;
@@ -1987,8 +1988,43 @@ select[aria-invalid="true"] {
     grid-template-columns: 34px minmax(0, 1fr) 110px 150px auto;
 }
 
-[data-tipo="coleta"] .item-preco {
+/* coleta: item em texto livre; venda: item ligado a um resíduo do estoque */
+[data-tipo="coleta"] .item-preco,
+[data-tipo="coleta"] .item-residuo,
+[data-tipo="venda"] .item-descricao {
     display: none;
+}
+
+/* conclusão do pedido de coleta: item do cliente → resíduo do estoque */
+.vinculo-linha {
+    grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.vinculo-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-self: center;
+    min-width: 0;
+}
+
+.vinculo-descricao {
+    font-weight: 600;
+    color: var(--texto);
+    overflow-wrap: anywhere;
+}
+
+.vinculo-quantidade {
+    font-size: .85rem;
+    color: var(--texto-2);
+}
+
+#pedido-itens-fixos {
+    margin-top: 0;
+}
+
+#concluir-progresso {
+    margin-top: 16px;
 }
 
 .item-numero {
@@ -2525,8 +2561,15 @@ select[aria-invalid="true"] {
         justify-self: start;
     }
 
-    .item-residuo {
+    .item-residuo,
+    .item-descricao,
+    .vinculo-item,
+    .vinculo-residuo {
         grid-column: 1 / -1;
+    }
+
+    .vinculo-linha {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     [data-tipo="venda"] .item-remover {
