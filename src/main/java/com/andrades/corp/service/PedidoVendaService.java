@@ -6,7 +6,7 @@ import com.andrades.corp.entities.PedidoVenda.Status;
 import com.andrades.corp.repository.PedidoVendaRepository;
 import com.andrades.corp.repository.PessoaRepository;
 import com.andrades.corp.repository.ResiduoRepository;
-import com.andrades.corp.repository.UsuarioRepository;
+import com.andrades.corp.security.Autenticado;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,23 +23,27 @@ public class PedidoVendaService {
     private final PedidoVendaRepository pedidoVendaRepository;
     private final ResiduoRepository residuoRepository;
     private final PessoaRepository pessoaRepository;
-    private final UsuarioRepository usuarioRepository;
+    private final UsuarioService usuarioService;
 
-    public PedidoVendaService(PedidoVendaRepository pedidoVendaRepository, ResiduoRepository residuoRepository, PessoaRepository pessoaRepository, UsuarioRepository usuarioRepository) {
+    public PedidoVendaService(PedidoVendaRepository pedidoVendaRepository, ResiduoRepository residuoRepository, PessoaRepository pessoaRepository, UsuarioService usuarioService) {
         this.pedidoVendaRepository = pedidoVendaRepository;
         this.residuoRepository = residuoRepository;
         this.pessoaRepository = pessoaRepository;
-        this.usuarioRepository = usuarioRepository;
+        this.usuarioService = usuarioService;
     }
 
     @Transactional
-    public PedidoVendaResponseDTO criar(PedidoVendaRequestDTO dto) {
+    public PedidoVendaResponseDTO criar(PedidoVendaRequestDTO dto, Autenticado autenticado) {
+        Usuario usuario = usuarioService.exigirUsuarioAtivo(autenticado);
+
         PedidoVenda pedido = new PedidoVenda();
+        pedido.setUsuario(usuario);
         atualizarDados(pedido, dto);
         pedido.setStatus(Status.PENDENTE);
         pedido.setDataCriacao(LocalDateTime.now());
         return toDTO(pedidoVendaRepository.save(pedido));
     }
+
 
     @Transactional(readOnly = true)
     public List<PedidoVendaResponseDTO> listarTodos() {
@@ -52,7 +56,9 @@ public class PedidoVendaService {
     }
 
     @Transactional
-    public PedidoVendaResponseDTO atualizar(Long id, PedidoVendaRequestDTO dto) {
+    public PedidoVendaResponseDTO atualizar(Long id, PedidoVendaRequestDTO dto, Autenticado autenticado) {
+        usuarioService.exigirUsuarioAtivo(autenticado);
+
         PedidoVenda pedido = buscarPedido(id);
         Status statusAtual = pedido.getStatus();
 
@@ -94,14 +100,9 @@ public class PedidoVendaService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pessoa não encontrada."));
     }
 
-    private Usuario buscarUsuario(Long id) {
-        return usuarioRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado."));
-    }
 
     private void atualizarDados(PedidoVenda pedido, PedidoVendaRequestDTO dto) {
         Long pessoaAtualId = pedido.getPessoa() == null ? null : pedido.getPessoa().getId();
-        Long usuarioAtualId = pedido.getUsuario() == null ? null : pedido.getUsuario().getId();
 
         Set<Long> residuosAtuais = pedido.getItens().stream()
                 .map(item -> item.getResiduo().getId())
@@ -111,12 +112,6 @@ public class PedidoVendaService {
         if (!pessoa.getId().equals(pessoaAtualId)) {
             pessoa.exigirAtivo();
             pedido.setPessoa(pessoa);
-        }
-
-        Usuario usuario = buscarUsuario(dto.usuarioId());
-        if (!usuario.getId().equals(usuarioAtualId)) {
-            usuario.exigirAtivo();
-            pedido.setUsuario(usuario);
         }
 
         List<PedidoVendaItem> itens = dto.itens().stream()

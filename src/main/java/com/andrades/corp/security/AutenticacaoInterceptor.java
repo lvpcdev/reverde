@@ -31,7 +31,7 @@ public class AutenticacaoInterceptor implements HandlerInterceptor {
         String cabecalho = request.getHeader("Authorization");
 
         if (cabecalho == null || !cabecalho.startsWith("Bearer ")) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token não informado");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token não informado.");
         }
 
         Autenticado autenticado = jwtService.validar(cabecalho.substring(7));

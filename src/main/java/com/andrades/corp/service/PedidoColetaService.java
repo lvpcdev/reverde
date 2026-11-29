@@ -1,10 +1,10 @@
 package com.andrades.corp.service;
 
-import com.andrades.corp.dto.ClienteDTO.*;
 import com.andrades.corp.dto.PedidoColetaDTO.*;
 import com.andrades.corp.entities.*;
 import com.andrades.corp.entities.PedidoColeta.Status;
 import com.andrades.corp.repository.*;
+import com.andrades.corp.security.Autenticado;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,48 +18,40 @@ public class PedidoColetaService {
     private final PedidoColetaRepository pedidoColetaRepository;
     private final ResiduoRepository residuoRepository;
     private final PessoaRepository pessoaRepository;
-    private final UsuarioRepository usuarioRepository;
     private final PontoColetaRepository pontoColetaRepository;
     private final ClienteService clienteService;
+    private final UsuarioService usuarioService;
 
-    public PedidoColetaService(PedidoColetaRepository pedidoColetaRepository, ResiduoRepository residuoRepository, PessoaRepository pessoaRepository, UsuarioRepository usuarioRepository, PontoColetaRepository pontoColetaRepository, ClienteService clienteService) {
+    public PedidoColetaService(PedidoColetaRepository pedidoColetaRepository, ResiduoRepository residuoRepository, PessoaRepository pessoaRepository, PontoColetaRepository pontoColetaRepository, ClienteService clienteService, UsuarioService usuarioService) {
         this.pedidoColetaRepository = pedidoColetaRepository;
         this.residuoRepository = residuoRepository;
         this.pessoaRepository = pessoaRepository;
-        this.usuarioRepository = usuarioRepository;
         this.pontoColetaRepository = pontoColetaRepository;
         this.clienteService = clienteService;
+        this.usuarioService = usuarioService;
     }
 
     @Transactional
-    public PedidoColetaResponseDTO criar(PedidoColetaRequestDTO dto) {
-        if (dto.usuarioId() == null)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O usuário é obrigatório.");
-        return registrar(dto);
+    public PedidoColetaResponseDTO criar(PedidoColetaRequestDTO dto, Autenticado autenticado) {
+        Usuario usuario = usuarioService.exigirUsuarioAtivo(autenticado);
+        return registrar(dto, usuario);
     }
 
     @Transactional
-    public PedidoColetaResponseDTO criarComoCliente(PedidoColetaClienteRequestDTO dto) {
-        Pessoa pessoa = clienteService.autenticar(dto.autorizacao().documento(), dto.autorizacao().senha());
-
+    public PedidoColetaResponseDTO criarComoCliente(PedidoColetaClienteRequestDTO dto, Autenticado autenticado) {
+        Pessoa pessoa = clienteService.exigirClienteAtivo(autenticado);
         PedidoColetaRequestDTO pedido = new PedidoColetaRequestDTO(
-                pessoa.getId(),
-                null,
-                dto.dataDesejada(),
-                Status.PENDENTE,
-                dto.itens(),
-                dto.pontoColetaId()
-        );
-        return registrar(pedido);
+                pessoa.getId(), dto.dataDesejada(), Status.PENDENTE, dto.itens(), dto.pontoColetaId());
+        return registrar(pedido, null);
     }
 
     @Transactional(readOnly = true)
-    public List<PedidoColetaResponseDTO> listarDoCliente(LoginClienteRequestDTO dto) {
-        Pessoa pessoa = clienteService.autenticar(dto.documento(), dto.senha());
+    public List<PedidoColetaResponseDTO> listarDoCliente(Autenticado autenticado) {
+        Pessoa pessoa = clienteService.exigirClienteAtivo(autenticado);
         return pedidoColetaRepository.findByPessoaId(pessoa.getId()).stream().map(this::toDTO).toList();
     }
 
-    private PedidoColetaResponseDTO registrar(PedidoColetaRequestDTO dto) {
+    private PedidoColetaResponseDTO registrar(PedidoColetaRequestDTO dto, Usuario usuario) {
         PedidoColeta pedido = new PedidoColeta();
         pedido.setDataDesejada(dto.dataDesejada());
 
@@ -67,11 +59,7 @@ public class PedidoColetaService {
         pessoa.exigirAtivo();
         pedido.setPessoa(pessoa);
 
-        if (dto.usuarioId() != null) {
-            Usuario usuario = buscarUsuario(dto.usuarioId());
-            usuario.exigirAtivo();
-            pedido.setUsuario(usuario);
-        }
+        pedido.setUsuario(usuario);
 
         PontoColeta pontoColeta = buscarPontoColeta(dto.pontoColetaId());
         pontoColeta.exigirAtivo();
@@ -102,7 +90,8 @@ public class PedidoColetaService {
     }
 
     @Transactional
-    public PedidoColetaResponseDTO atualizar(Long id, PedidoColetaAtualizacaoRequestDTO dto) {
+    public PedidoColetaResponseDTO atualizar(Long id, PedidoColetaAtualizacaoRequestDTO dto, Autenticado autenticado) {
+        Usuario usuario = usuarioService.exigirUsuarioAtivo(autenticado);
         PedidoColeta pedido = buscarPedido(id);
         Status statusAtual = pedido.getStatus();
 
@@ -122,13 +111,8 @@ public class PedidoColetaService {
             pedido.setPontoColeta(pontoColeta);
         }
 
-        if (dto.usuarioId() != null) {
-            Usuario usuario = buscarUsuario(dto.usuarioId());
-            Long usuarioAtualId = pedido.getUsuario() == null ? null : pedido.getUsuario().getId();
-            if (!usuario.getId().equals(usuarioAtualId)) {
-                usuario.exigirAtivo();
-                pedido.setUsuario(usuario);
-            }
+        if (pedido.getUsuario() == null) {
+            pedido.setUsuario(usuario);
         }
 
         pedido.setStatus(dto.status());
@@ -139,14 +123,13 @@ public class PedidoColetaService {
     }
 
     @Transactional
-    public PedidoColetaResponseDTO concluir(Long id, ConcluirPedidoColetaRequestDTO dto) {
+    public PedidoColetaResponseDTO concluir(Long id, ConcluirPedidoColetaRequestDTO dto, Autenticado autenticado) {
         PedidoColeta pedido = buscarPedido(id);
 
         if (pedido.getStatus() == Status.CONCLUIDO || pedido.getStatus() == Status.CANCELADO)
             throw new ResponseStatusException(HttpStatus.CONFLICT, "O pedido já foi finalizado.");
 
-        Usuario usuario = buscarUsuario(dto.usuarioId());
-        usuario.exigirAtivo();
+        Usuario usuario = usuarioService.exigirUsuarioAtivo(autenticado);
 
         Map<Long, Long> vinculos = new HashMap<>();
         for (VinculoItemRequestDTO vinculo : dto.vinculos()) {
@@ -198,11 +181,6 @@ public class PedidoColetaService {
     private Pessoa buscarPessoa(Long id) {
         return pessoaRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pessoa não encontrada."));
-    }
-
-    private Usuario buscarUsuario(Long id) {
-        return usuarioRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado."));
     }
 
     private PontoColeta buscarPontoColeta(Long id) {

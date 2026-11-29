@@ -1,6 +1,5 @@
 package com.andrades.corp.entities;
 
-import com.andrades.corp.exceptions.TransicaoInvalidaException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;

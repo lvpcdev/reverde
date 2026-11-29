@@ -9,6 +9,7 @@ import com.andrades.corp.enums.TipoPessoa;
 import com.andrades.corp.repository.PessoaFisicaRepository;
 import com.andrades.corp.repository.PessoaJuridicaRepository;
 import com.andrades.corp.repository.PessoaRepository;
+import com.andrades.corp.security.Autenticado;
 import com.andrades.corp.security.JWTService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -56,14 +57,30 @@ public class ClienteService {
         return pessoa;
     }
 
-    @Transactional
-    public void trocarSenha(Long id, TrocarSenhaRequestDTO dto) {
-        Pessoa pessoa = pessoaRepository.findById(id)
+    public Pessoa exigirClienteAtivo(Autenticado autenticado) {
+        if (autenticado.papel() != Papel.CLIENTE) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Acesso restrito a clientes.");
+        }
+
+        Pessoa pessoa = pessoaRepository.findById(autenticado.id())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cliente não encontrado."));
 
         if (!pessoa.estaAtivo()) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Cadastro inativo.");
         }
+
+        return pessoa;
+    }
+
+    public void exigirProprio(Autenticado autenticado, Long id) {
+        if (autenticado.papel() == Papel.CLIENTE && !autenticado.id().equals(id)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Você só pode acessar os seus próprios dados.");
+        }
+    }
+
+    @Transactional
+    public void trocarSenha(Autenticado autenticado, TrocarSenhaRequestDTO dto) {
+        Pessoa pessoa = exigirClienteAtivo(autenticado);
 
         if (!passwordEncoder.matches(dto.senhaAtual(), pessoa.getSenha())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Senha atual inválida.");

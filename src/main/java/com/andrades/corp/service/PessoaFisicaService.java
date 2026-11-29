@@ -1,11 +1,10 @@
 package com.andrades.corp.service;
 
 import com.andrades.corp.dto.PessoaFisicaDTO.*;
-import com.andrades.corp.dto.UsuarioDTO.*;
-import com.andrades.corp.entities.Pessoa;
 import com.andrades.corp.entities.PessoaFisica;
 import com.andrades.corp.enums.Situacao;
 import com.andrades.corp.repository.PessoaFisicaRepository;
+import com.andrades.corp.security.Autenticado;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
@@ -50,28 +49,6 @@ public class PessoaFisicaService {
         return toDTO(pessoaFisicaRepository.save(pessoaFisica));
     }
 
-    @Transactional
-    public PessoaFisicaResponseDTO atualizar(AtualizarPessoaFisicaRequestDTO dto, Long id) {
-
-        Pessoa autenticada = clienteService.autenticar(
-                dto.autorizacao().documento(), dto.autorizacao().senha());
-
-        if (!autenticada.getId().equals(id))
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Você só pode alterar os seus próprios dados.");
-
-
-        PessoaFisica pessoaFisica = buscarPessoaFisica(id);
-        String cpf = normalizarCpf(dto.dados().cpf());
-        if (pessoaFisicaRepository.existsByCpfAndIdNot(cpf, id))
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe uma pessoa física com este CPF.");
-        atualizarDados(pessoaFisica, dto.dados(), cpf);
-        return toDTO(pessoaFisicaRepository.save(pessoaFisica));
-    }
-
-    @Transactional(readOnly = true)
-    public PessoaFisicaResponseDTO buscarPorId(Long id) {
-        return toDTO(buscarPessoaFisica(id));
-    }
 
     @Transactional(readOnly = true)
     public List<PessoaFisicaResponseDTO> listarTodos() {
@@ -98,8 +75,27 @@ public class PessoaFisicaService {
     }
 
     @Transactional
-    public void anonimizar(Long id, AutorizacaoRequestDTO dto) {
-        usuarioService.exigirAdministrador(dto.cpf(), dto.senha());
+    public PessoaFisicaResponseDTO atualizar(PessoaFisicaRequestDTO dto, Long id, Autenticado autenticado) {
+        clienteService.exigirClienteAtivo(autenticado);
+        clienteService.exigirProprio(autenticado, id);
+
+        PessoaFisica pessoaFisica = buscarPessoaFisica(id);
+        String cpf = normalizarCpf(dto.cpf());
+        if (pessoaFisicaRepository.existsByCpfAndIdNot(cpf, id))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe uma pessoa física com este CPF.");
+        atualizarDados(pessoaFisica, dto, cpf);
+        return toDTO(pessoaFisicaRepository.save(pessoaFisica));
+    }
+
+    @Transactional(readOnly = true)
+    public PessoaFisicaResponseDTO buscarPorId(Long id, Autenticado autenticado) {
+        clienteService.exigirProprio(autenticado, id);
+        return toDTO(buscarPessoaFisica(id));
+    }
+
+    @Transactional
+    public void anonimizar(Long id, Autenticado autenticado) {
+        usuarioService.exigirAdministrador(autenticado);
 
         PessoaFisica pessoaFisica = buscarPessoaFisica(id);
         pessoaFisica.anonimizar();

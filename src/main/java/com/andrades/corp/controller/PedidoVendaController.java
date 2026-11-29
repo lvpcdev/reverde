@@ -2,6 +2,7 @@ package com.andrades.corp.controller;
 
 import com.andrades.corp.dto.PedidoVendaDTO.*;
 import com.andrades.corp.enums.Papel;
+import com.andrades.corp.security.Autenticado;
 import com.andrades.corp.security.Papeis;
 import com.andrades.corp.service.PedidoVendaService;
 import org.springframework.http.ResponseEntity;
@@ -23,12 +24,6 @@ public class PedidoVendaController {
         this.pedidoVendaService = pedidoVendaService;
     }
 
-    @PostMapping
-    public ResponseEntity<PedidoVendaResponseDTO> criar(@Valid @RequestBody PedidoVendaRequestDTO dto) {
-        PedidoVendaResponseDTO pedido = pedidoVendaService.criar(dto);
-        return ResponseEntity.created(URI.create("/pedidos-venda/" + pedido.id())).body(pedido);
-    }
-
 
     @GetMapping
     public List<PedidoVendaResponseDTO> listarTodos() {
@@ -40,9 +35,15 @@ public class PedidoVendaController {
         return pedidoVendaService.buscarPorId(id);
     }
 
+    @PostMapping
+    public ResponseEntity<PedidoVendaResponseDTO> criar(@Valid @RequestBody PedidoVendaRequestDTO dto, @RequestAttribute("autenticado") Autenticado autenticado) {
+        PedidoVendaResponseDTO pedido = pedidoVendaService.criar(dto, autenticado);
+        return ResponseEntity.created(URI.create("/pedidos-venda/" + pedido.id())).body(pedido);
+    }
+
     @PutMapping("/{id}")
-    public PedidoVendaResponseDTO atualizar(@PathVariable Long id, @Valid @RequestBody PedidoVendaRequestDTO dto) {
-        return pedidoVendaService.atualizar(id, dto);
+    public PedidoVendaResponseDTO atualizar(@PathVariable Long id, @Valid @RequestBody PedidoVendaRequestDTO dto, @RequestAttribute("autenticado") Autenticado autenticado) {
+        return pedidoVendaService.atualizar(id, dto, autenticado);
     }
 
     @DeleteMapping("/{id}")

@@ -2,6 +2,7 @@ package com.andrades.corp.controller;
 
 import com.andrades.corp.dto.ClienteDTO.*;
 import com.andrades.corp.enums.Papel;
+import com.andrades.corp.security.Autenticado;
 import com.andrades.corp.security.Papeis;
 import com.andrades.corp.security.Publico;
 import com.andrades.corp.service.ClienteService;
@@ -26,9 +27,9 @@ public class ClienteController {
     }
 
     @Papeis(Papel.CLIENTE)
-    @PatchMapping("/{id}/senha")
-    public ResponseEntity<Void> trocarSenha(@PathVariable Long id, @Valid @RequestBody TrocarSenhaRequestDTO dto) {
-        clienteService.trocarSenha(id, dto);
+    @PatchMapping("/senha")
+    public ResponseEntity<Void> trocarSenha(@Valid @RequestBody TrocarSenhaRequestDTO dto, @RequestAttribute("autenticado") Autenticado autenticado) {
+        clienteService.trocarSenha(autenticado, dto);
         return ResponseEntity.noContent().build();
     }
 }

@@ -1,10 +1,10 @@
 package com.andrades.corp.service;
 
 import com.andrades.corp.dto.PessoaJuridicaDTO.*;
-import com.andrades.corp.entities.Pessoa;
 import com.andrades.corp.entities.PessoaJuridica;
 import com.andrades.corp.enums.Situacao;
 import com.andrades.corp.repository.PessoaJuridicaRepository;
+import com.andrades.corp.security.Autenticado;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -36,9 +36,9 @@ public class PessoaJuridicaService {
     }
 
     @Transactional
-    public PessoaJuridicaCriadaResponseDTO criar(CriarPessoaJuridicaRequestDTO dto) {
-        usuarioService.exigirUsuarioAtivo(dto.autorizacao().cpf(),dto.autorizacao().senha());
-        String cnpj = normalizarCnpj(dto.pessoa().cnpj());
+    public PessoaJuridicaCriadaResponseDTO criar(PessoaJuridicaRequestDTO dto, Autenticado autenticado) {
+        usuarioService.exigirUsuarioAtivo(autenticado);
+        String cnpj = normalizarCnpj(dto.cnpj());
 
         pessoaJuridicaRepository.findByCnpj(cnpj).ifPresent(existente -> {
             String mensagem = existente.estaAtivo()
@@ -51,32 +51,31 @@ public class PessoaJuridicaService {
 
         PessoaJuridica pessoaJuridica = new PessoaJuridica();
         pessoaJuridica.setSenha(passwordEncoder.encode(senha));
-        pessoaJuridica.setNome(dto.pessoa().nome());
-        pessoaJuridica.setTelefone(dto.pessoa().telefone());
-        pessoaJuridica.setEndereco(dto.pessoa().endereco());
+        pessoaJuridica.setNome(dto.nome());
+        pessoaJuridica.setTelefone(dto.telefone());
+        pessoaJuridica.setEndereco(dto.endereco());
         pessoaJuridica.setCnpj(cnpj);
-        pessoaJuridica.setRazaoSocial(dto.pessoa().razaoSocial());
+        pessoaJuridica.setRazaoSocial(dto.razaoSocial());
 
         return new PessoaJuridicaCriadaResponseDTO(toDTO(pessoaJuridicaRepository.save(pessoaJuridica)), senha);
     }
 
     @Transactional
-    public PessoaJuridicaResponseDTO atualizar(AtualizarPessoaJuridicaRequestDTO dto, Long id) {
-        Pessoa autenticada = clienteService.autenticar(dto.autorizacao().documento(), dto.autorizacao().senha());
-
-        if (!autenticada.getId().equals(id)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Você só pode alterar os seus próprios dados.");
-
+    public PessoaJuridicaResponseDTO atualizar(PessoaJuridicaRequestDTO dto, Long id, Autenticado autenticado) {
+        clienteService.exigirClienteAtivo(autenticado);
+        clienteService.exigirProprio(autenticado, id);
 
         PessoaJuridica pessoaJuridica = buscarPessoaJuridica(id);
-        String cnpj = normalizarCnpj(dto.dados().cnpj());
+        String cnpj = normalizarCnpj(dto.cnpj());
         if (pessoaJuridicaRepository.existsByCnpjAndIdNot(cnpj, id))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe uma pessoa jurídica com este CNPJ.");
-        atualizarDados(pessoaJuridica, dto.dados(), cnpj);
+        atualizarDados(pessoaJuridica, dto, cnpj);
         return toDTO(pessoaJuridicaRepository.save(pessoaJuridica));
     }
 
     @Transactional(readOnly = true)
-    public PessoaJuridicaResponseDTO buscarPorId(Long id) {
+    public PessoaJuridicaResponseDTO buscarPorId(Long id, Autenticado autenticado) {
+        clienteService.exigirProprio(autenticado, id);
         return toDTO(buscarPessoaJuridica(id));
     }
 

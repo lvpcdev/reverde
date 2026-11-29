@@ -2,6 +2,7 @@ package com.andrades.corp.controller;
 
 import com.andrades.corp.dto.UsuarioDTO.*;
 import com.andrades.corp.enums.Papel;
+import com.andrades.corp.security.Autenticado;
 import com.andrades.corp.security.Papeis;
 import com.andrades.corp.security.Publico;
 import com.andrades.corp.service.UsuarioService;
@@ -25,8 +26,8 @@ public class UsuarioController {
 
 
     @PostMapping
-    public ResponseEntity<UsuarioResponseDTO> criar(@Valid @RequestBody CriarUsuarioRequestDTO dto) {
-        UsuarioResponseDTO usuario = usuarioService.criar(dto);
+    public ResponseEntity<UsuarioResponseDTO> criar(@Valid @RequestBody UsuarioRequestDTO dto, @RequestAttribute("autenticado") Autenticado autenticado) {
+        UsuarioResponseDTO usuario = usuarioService.criar(dto, autenticado);
         return ResponseEntity.created(URI.create("/usuarios/" + usuario.id())).body(usuario);
     }
 
@@ -69,13 +70,13 @@ public class UsuarioController {
     }
 
     @PostMapping("/{id}/anonimizar")
-    public ResponseEntity<Void> anonimizar(@PathVariable Long id, @Valid @RequestBody AnonimizarRequestDTO dto) {
-        usuarioService.anonimizar(id, dto);
+    public ResponseEntity<Void> anonimizar(@PathVariable Long id, @RequestAttribute("autenticado") Autenticado autenticado) {
+        usuarioService.anonimizar(id, autenticado);
         return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/{id}/perfil")
-    public UsuarioResponseDTO alterarPerfil(@PathVariable Long id, @Valid @RequestBody AlterarPerfilRequestDTO dto) {
-        return usuarioService.alterarPerfil(id, dto);
+    public UsuarioResponseDTO alterarPerfil(@PathVariable Long id, @Valid @RequestBody AlterarPerfilRequestDTO dto, @RequestAttribute("autenticado") Autenticado autenticado) {
+        return usuarioService.alterarPerfil(id, dto, autenticado);
     }
 }
