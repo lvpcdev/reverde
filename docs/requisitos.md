@@ -19,7 +19,7 @@ A partir do que o projeto implementa, identificamos três perfis:
    Quem precisa descartar resíduos eletrônicos. Pode se cadastrar, autenticar, registrar solicitações de coleta e consultar o histórico das próprias solicitações.
 
 2. **Funcionário**
-   Usuário interno que opera o sistema no dia a dia: mantém resíduos, pontos de coleta, pedidos (coleta e venda), atualiza o status das solicitações, cadastra pessoa jurídica, lista, inativa e reativa.. Todo usuário interno é criado com este perfil.
+   Usuário interno que opera o sistema no dia a dia: mantém resíduos, pontos de coleta, pedidos (coleta), atualiza o status das solicitações, cadastra pessoa jurídica, lista, inativa e reativa.. Todo usuário interno é criado com este perfil.
 
 3. **Administrador**
    Possui as mesmas capacidades do funcionário e, adicionalmente, é o único que cria usuários internos, altera perfis e anonimiza cadastros. Existe uma conta padrão do sistema, criada na inicialização, que não pode ser inativada, anonimizada nem ter o perfil alterado.
@@ -115,7 +115,7 @@ Como funcionário ou administrador, quero cadastrar resíduos e classificá-los 
 - Resíduo ativo pode ser atualizado e inativado; resíduo inativo pode ser reativado, mas não pode ser alterado.
 
 **Regras de negócio**
-- RN09: a quantidade em estoque inicia em 0 e só varia por pedidos (aumenta ao concluir um pedido de coleta; diminui ao entregar um pedido de venda).
+- RN09: a quantidade em estoque inicia em 0 e só varia por pedidos.
 - RN10: toda movimentação de estoque exige quantidade maior que zero e não pode remover mais do que o disponível.
 - RN11: resíduo inativo não pode entrar em novos pedidos.
 
@@ -173,24 +173,9 @@ Como cliente, quero acompanhar a situação dos meus pedidos; como funcionário 
 
 ---
 
-### HU08 — Pedidos de venda
 
-Como funcionário ou administrador, quero registrar e acompanhar pedidos de venda de resíduos para controlar a saída do estoque.
 
-**Critérios de aceitação**
-- Pessoa e usuário ativos, resíduos ativos e itens com quantidade e preço unitário positivos criam o pedido com status PENDENTE e valor total igual à soma dos subtotais (quantidade × preço).
-- Lista de itens vazia, quantidade ou preço não positivos, ou usuário ausente são rejeitados.
-- Transição inválida é rejeitada.
-- Ao entregar o pedido, o estoque diminui; se o estoque for insuficiente, a operação é rejeitada.
-- Cancelar ou excluir um pedido entregue devolve os itens ao estoque.
-
-**Regras de negócio**
-- RN19: transições permitidas no pedido de venda: PENDENTE → PAGO ou CANCELADO; PAGO → ENVIADO, ENTREGUE ou CANCELADO; ENVIADO → ENTREGUE ou CANCELADO; ENTREGUE → CANCELADO; CANCELADO é final.
-- RN20: o estoque só é baixado quando o pedido está ENTREGUE.
-
----
-
-### HU09 — Situação dos cadastros e proteção de dados
+### HU08 — Situação dos cadastros e proteção de dados
 
 Como administrador, quero controlar a situação dos cadastros e anonimizar dados pessoais para manter a base organizada e proteger a privacidade.
 
@@ -201,5 +186,5 @@ Como administrador, quero controlar a situação dos cadastros e anonimizar dado
 - Cadastro anonimizado não pode ser reativado nem inativado.
 
 **Regras de negócio**
-- RN21: a situação segue ATIVO → INATIVO ou ANONIMIZADO; INATIVO → ATIVO ou ANONIMIZADO; ANONIMIZADO é final.
-- RN22: cadastros inativos ou anonimizados não entram em novos pedidos.
+- RN19: a situação segue ATIVO → INATIVO ou ANONIMIZADO; INATIVO → ATIVO ou ANONIMIZADO; ANONIMIZADO é final.
+- RN20: cadastros inativos ou anonimizados não entram em novos pedidos.
