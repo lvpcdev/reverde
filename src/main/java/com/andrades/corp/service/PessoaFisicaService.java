@@ -41,7 +41,6 @@ public class PessoaFisicaService {
         PessoaFisica pessoaFisica = new PessoaFisica();
         pessoaFisica.setNome(dto.nome());
         pessoaFisica.setTelefone(dto.telefone());
-        pessoaFisica.setEndereco(dto.endereco());
         pessoaFisica.setCpf(cpf);
         pessoaFisica.setSenha(passwordEncoder.encode(dto.senha()));
         pessoaFisica.setDataNascimento(dto.dataNascimento());
@@ -107,7 +106,6 @@ public class PessoaFisicaService {
         pessoaFisica.setCpf(cpf);
         pessoaFisica.setNome(dto.nome());
         pessoaFisica.setTelefone(dto.telefone());
-        pessoaFisica.setEndereco(dto.endereco());
         pessoaFisica.setDataNascimento(dto.dataNascimento());
     }
 
@@ -120,7 +118,6 @@ public class PessoaFisicaService {
                 pessoaFisica.getId(),
                 pessoaFisica.getNome(),
                 pessoaFisica.getTelefone(),
-                pessoaFisica.getEndereco(),
                 pessoaFisica.getCpf(),
                 pessoaFisica.getDataNascimento()
         );

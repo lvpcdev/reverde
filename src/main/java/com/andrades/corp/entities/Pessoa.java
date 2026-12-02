@@ -18,9 +18,6 @@ public abstract class Pessoa extends EntidadeComSituacao {
     protected String telefone;
 
     @Column(nullable = false)
-    protected String endereco;
-
-    @Column(nullable = false)
     protected String senha;
 
     protected Pessoa() {
@@ -48,14 +45,6 @@ public abstract class Pessoa extends EntidadeComSituacao {
 
     public void setTelefone(String telefone) {
         this.telefone = telefone;
-    }
-
-    public String getEndereco() {
-        return endereco;
-    }
-
-    public void setEndereco(String endereco) {
-        this.endereco = endereco;
     }
 
     public String getSenha() {

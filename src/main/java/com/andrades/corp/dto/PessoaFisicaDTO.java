@@ -15,9 +15,6 @@ public final class PessoaFisicaDTO {
             @NotBlank(message = "O telefone não pode estar em branco.")
             String telefone,
 
-            @NotBlank(message = "O endereço não pode estar em branco.")
-            String endereco,
-
             @CPF(message = "O CPF deve ser válido.")
             @NotBlank(message = "O CPF não pode estar em branco.")
             String cpf,
@@ -30,7 +27,6 @@ public final class PessoaFisicaDTO {
             Long id,
             String nome,
             String telefone,
-            String endereco,
             String cpf,
             LocalDate dataNascimento
     ) {
@@ -42,9 +38,6 @@ public final class PessoaFisicaDTO {
 
             @NotBlank(message = "O telefone não pode estar em branco.")
             String telefone,
-
-            @NotBlank(message = "O endereço não pode estar em branco.")
-            String endereco,
 
             @CPF(message = "O CPF deve ser válido.")
             @NotBlank(message = "O CPF não pode estar em branco.")

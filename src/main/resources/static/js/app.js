@@ -1674,7 +1674,6 @@ function linhaFisica(pessoa) {
         celula(blocoPessoa(pessoa.nome, pessoa.id, false)),
         celula(formatarCpf(pessoa.cpf), "nowrap"),
         celula(formatarTelefone(pessoa.telefone), "nowrap"),
-        celula(pessoa.endereco, "endereco"),
         celula(formatarData(pessoa.dataNascimento), "nowrap"),
         acoesPessoa("fisica", pessoa)
     );
@@ -1689,7 +1688,6 @@ function linhaJuridica(pessoa) {
         celula(pessoa.razaoSocial),
         celula(formatarCnpj(pessoa.cnpj), "nowrap"),
         celula(formatarTelefone(pessoa.telefone), "nowrap"),
-        celula(pessoa.endereco, "endereco"),
         acoesPessoa("juridica", pessoa)
     );
     return linha;
@@ -1709,7 +1707,7 @@ function renderizarPessoas() {
     }
     $("tabela-fisica").hidden = !fisica;
     $("tabela-juridica").hidden = fisica;
-    preencherTabela($(fisica ? "lista-fisica" : "lista-juridica"), 7, itens, fisica ? linhaFisica : linhaJuridica, vazio);
+    preencherTabela($(fisica ? "lista-fisica" : "lista-juridica"), 6, itens, fisica ? linhaFisica : linhaJuridica, vazio);
     atualizarContagem("contagem-pessoas", itens.length, "pessoa", "pessoas");
     $("nova-pessoa").hidden = fisica;
     $("pessoas-descricao").textContent = fisica
@@ -1741,7 +1739,6 @@ function prepararDialogoPessoa(modo, tipo, pessoa) {
     if (pessoa) {
         $("pessoa-nome").value = pessoa.nome || "";
         $("pessoa-telefone").value = formatarTelefone(pessoa.telefone);
-        $("pessoa-endereco").value = pessoa.endereco || "";
         $("pessoa-cpf").value = fisica ? formatarCpf(pessoa.cpf) : "";
         $("pessoa-nascimento").value = fisica && pessoa.dataNascimento ? String(pessoa.dataNascimento).slice(0, 10) : "";
         $("pessoa-cnpj").value = fisica ? "" : formatarCnpj(pessoa.cnpj);
@@ -1769,7 +1766,6 @@ function validarPessoa(tipo) {
     validarTelefoneCampo($("pessoa-telefone"), erros);
     if (tipo === "fisica") validarCpfCampo($("pessoa-cpf"), erros);
     else validarCnpjCampo($("pessoa-cnpj"), erros);
-    validarObrigatorio($("pessoa-endereco"), "Informe o endereço.", erros);
     if (tipo === "fisica") {
         const nascimento = $("pessoa-nascimento");
         if (nascimento.value && nascimento.value > hojeIso()) erros.push([nascimento, "A data de nascimento não pode ser futura."]);
@@ -1782,8 +1778,7 @@ function validarPessoa(tipo) {
 function corpoPessoa(tipo) {
     const base = {
         nome: $("pessoa-nome").value.trim(),
-        telefone: somenteDigitos($("pessoa-telefone").value),
-        endereco: $("pessoa-endereco").value.trim()
+        telefone: somenteDigitos($("pessoa-telefone").value)
     };
     if (tipo === "fisica") {
         return { ...base, cpf: somenteDigitos($("pessoa-cpf").value), dataNascimento: $("pessoa-nascimento").value || null };
@@ -2895,7 +2890,6 @@ function renderizarConta() {
         [fisica ? "CPF" : "CNPJ", fisica ? formatarCpf(conta.cpf) : formatarCnpj(conta.cnpj)],
         ...(fisica ? [] : [["Razão social", conta.razaoSocial]]),
         ["Telefone", formatarTelefone(conta.telefone)],
-        ["Endereço", conta.endereco],
         ...(fisica ? [["Data de nascimento", formatarData(conta.dataNascimento)]] : []),
         ["Tipo de cadastro", TIPOS_CLIENTE[estado.cliente.tipo] || "—"]
     ];
@@ -3185,7 +3179,6 @@ async function cadastrarCliente(evento) {
     const nome = $("cad-nome");
     const cpf = $("cad-cpf");
     const telefone = $("cad-telefone");
-    const endereco = $("cad-endereco");
     const nascimento = $("cad-nascimento");
     const senha = $("cad-senha");
     const confirmacao = $("cad-confirmar");
@@ -3193,7 +3186,6 @@ async function cadastrarCliente(evento) {
     validarObrigatorio(nome, "Informe o nome.", erros);
     validarCpfCampo(cpf, erros);
     validarTelefoneCampo(telefone, erros);
-    validarObrigatorio(endereco, "Informe o endereço.", erros);
     if (nascimento.value && nascimento.value > hojeIso()) erros.push([nascimento, "A data de nascimento não pode ser futura."]);
     validarSenhaNova(senha, erros);
     validarConfirmacao(senha, confirmacao, erros);
@@ -3202,7 +3194,6 @@ async function cadastrarCliente(evento) {
     const corpo = {
         nome: nome.value.trim(),
         telefone: somenteDigitos(telefone.value),
-        endereco: endereco.value.trim(),
         cpf: documento,
         dataNascimento: nascimento.value || null,
         senha: senha.value

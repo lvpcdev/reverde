@@ -53,7 +53,6 @@ public class PessoaJuridicaService {
         pessoaJuridica.setSenha(passwordEncoder.encode(senha));
         pessoaJuridica.setNome(dto.nome());
         pessoaJuridica.setTelefone(dto.telefone());
-        pessoaJuridica.setEndereco(dto.endereco());
         pessoaJuridica.setCnpj(cnpj);
         pessoaJuridica.setRazaoSocial(dto.razaoSocial());
 
@@ -120,7 +119,6 @@ public class PessoaJuridicaService {
         pessoaJuridica.setCnpj(cnpj);
         pessoaJuridica.setNome(dto.nome());
         pessoaJuridica.setTelefone(dto.telefone());
-        pessoaJuridica.setEndereco(dto.endereco());
         pessoaJuridica.setRazaoSocial(dto.razaoSocial());
     }
 
@@ -133,7 +131,6 @@ public class PessoaJuridicaService {
                 pessoaJuridica.getId(),
                 pessoaJuridica.getNome(),
                 pessoaJuridica.getTelefone(),
-                pessoaJuridica.getEndereco(),
                 pessoaJuridica.getCnpj(),
                 pessoaJuridica.getRazaoSocial()
         );
