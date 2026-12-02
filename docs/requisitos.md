@@ -54,7 +54,7 @@ Cada história segue o formato "Como [perfil], quero [ação] para [benefício]"
 
 Como pessoa física, quero me cadastrar para poder solicitar descartes. Como funcionário ou administrador, quero cadastrar uma pessoa jurídica para que ela possa solicitar descartes.
 **Critérios de aceitação**
-- Dados válidos (nome, telefone, endereço, CPF ou CNPJ e senha; para pessoa jurídica, também a razão social) criam o cadastro com situação ATIVO.
+- Dados válidos (nome, telefone, CPF ou CNPJ e senha; para pessoa jurídica, também a razão social) criam o cadastro com situação ATIVO.
 - O cadastro de pessoa jurídica só é aceito com credenciais de um usuário interno ativo; sem elas, é rejeitado.
 - Ao cadastrar uma pessoa jurídica, o sistema gera uma senha provisória e a devolve na resposta.
 - Documento já cadastrado é rejeitado com conflito. Se o cadastro existente estiver inativo, a mensagem orienta a reativá-lo.
@@ -63,7 +63,7 @@ Como pessoa física, quero me cadastrar para poder solicitar descartes. Como fun
 **Regras de negócio**
 - RN01: CPF e CNPJ devem ser válidos (o CNPJ aceita formato alfanumérico) e únicos.
 - RN02: a é armazenada com hash (BCrypt).
-- RN03: nome, telefone e endereço são obrigatórios.
+- RN03: nome e telefone são obrigatórios.
 
 ---
 
