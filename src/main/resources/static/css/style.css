@@ -1489,6 +1489,10 @@ textarea {
     flex: 0 1 320px;
 }
 
+.campo-select {
+    flex: 0 1 260px;
+}
+
 .campo-chips {
     flex: 0 1 auto;
 }
@@ -2483,6 +2487,7 @@ textarea {
     }
 
     .campo-busca,
+    .campo-select,
     .campo-chips {
         flex: 1 1 100%;
     }

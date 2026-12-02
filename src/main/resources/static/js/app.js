@@ -67,7 +67,7 @@ const FONTES = {
     pontosInativos: "/pontos-coleta/inativos",
     usuarios: "/usuarios",
     usuariosInativos: "/usuarios/inativos",
-    baixas: "/baixas-estoque",
+    baixas: () => api.obter(rotaBaixas()),
     coleta: "/pedidos-coleta",
     meus: "/pedidos-coleta/meus",
     conta: () => api.obter(rotaContaCliente())
@@ -146,7 +146,7 @@ function filtrosPadrao() {
         usuario: "",
         situacaoUsuarios: "ATIVO",
         coleta: { status: "", busca: "" },
-        baixas: { status: "" },
+        baixas: { status: "", residuoId: "" },
         meus: { status: "" }
     };
 }
@@ -1392,6 +1392,10 @@ function configurarResiduos() {
     $("baixa-observacao").addEventListener("input", atualizarContadorObservacao);
     $("form-baixa").addEventListener("submit", salvarBaixa);
     montarFiltroStatus("baixas", "baixa", renderizarBaixas);
+    $("filtro-residuo-baixas").addEventListener("change", (evento) => {
+        estado.filtros.baixas.residuoId = evento.target.value;
+        carregar(["baixas"]);
+    });
 }
 
 /* ============================================================
@@ -1423,7 +1427,7 @@ function abrirBaixa(residuo, origem, baixa) {
 }
 
 function abrirEdicaoBaixa(baixa, origem) {
-    const residuo = estado.mapas.residuos.get(baixa.residuoId) || { id: baixa.residuoId, nome: baixa.residuoNome, quantidade: 0 };
+    const residuo = estado.mapas.residuos.get(baixa.residuoId) || { id: baixa.residuoId, nome: nomeResiduo(baixa.residuoId), quantidade: 0 };
     abrirBaixa(residuo, origem, baixa);
 }
 
@@ -1459,7 +1463,7 @@ async function salvarBaixa(evento) {
     estado.edicao.baixa = null;
     fecharDialogo($("dialogo-baixa"));
     if (editando) avisar(`Baixa nº ${baixa.id} atualizada.`);
-    else avisar(`Baixa de ${formatarQuantidade(baixa.quantidade)} em ${baixa.residuoNome} solicitada. O estoque só diminui depois da aprovação do administrador.`);
+    else avisar(`Baixa de ${formatarQuantidade(baixa.quantidade)} em ${nomeResiduo(baixa.residuoId)} solicitada. O estoque só diminui depois da aprovação do administrador.`);
     renderizarTudo();
 }
 
@@ -1472,14 +1476,14 @@ function podeEditarBaixa(baixa) {
 function confirmarAprovacaoBaixa(baixa, origem) {
     confirmar({
         titulo: "Aprovar baixa",
-        mensagem: `${formatarQuantidade(baixa.quantidade)} de ${baixa.residuoNome} sairão do estoque agora. Se o saldo atual não for suficiente, a aprovação é recusada.`,
+        mensagem: `${formatarQuantidade(baixa.quantidade)} de ${nomeResiduo(baixa.residuoId)} sairão do estoque agora. Se o saldo atual não for suficiente, a aprovação é recusada.`,
         rotulo: "Aprovar",
         carregando: "Aprovando…",
         perigo: false,
         origem,
         acao: () => api.criar(`/baixas-estoque/${baixa.id}/aprovar`),
         depois: async () => {
-            avisar(`Baixa nº ${baixa.id} aprovada. O estoque de ${baixa.residuoNome} foi atualizado.`);
+            avisar(`Baixa nº ${baixa.id} aprovada. O estoque de ${nomeResiduo(baixa.residuoId)} foi atualizado.`);
             await carregar(CHAVES_BAIXA);
         }
     });
@@ -1488,7 +1492,7 @@ function confirmarAprovacaoBaixa(baixa, origem) {
 function confirmarRemocaoBaixa(baixa, origem) {
     confirmar({
         titulo: "Remover baixa",
-        mensagem: `A solicitação nº ${baixa.id} (${formatarQuantidade(baixa.quantidade)} de ${baixa.residuoNome}) será apagada definitivamente e não aparecerá mais no histórico. O estoque não muda.`,
+        mensagem: `A solicitação nº ${baixa.id} (${formatarQuantidade(baixa.quantidade)} de ${nomeResiduo(baixa.residuoId)}) será apagada definitivamente e não aparecerá mais no histórico. O estoque não muda.`,
         rotulo: "Remover",
         carregando: "Removendo…",
         origem,
@@ -1503,7 +1507,7 @@ function confirmarRemocaoBaixa(baixa, origem) {
 function confirmarCancelamentoBaixa(baixa, origem) {
     confirmar({
         titulo: "Cancelar baixa",
-        mensagem: `${formatarQuantidade(baixa.quantidade)} de ${baixa.residuoNome} voltarão ao estoque. A baixa continua no histórico como cancelada e não pode ser reaprovada.`,
+        mensagem: `${formatarQuantidade(baixa.quantidade)} de ${nomeResiduo(baixa.residuoId)} voltarão ao estoque. A baixa continua no histórico como cancelada e não pode ser reaprovada.`,
         rotulo: "Cancelar baixa",
         carregando: "Cancelando…",
         origem,
@@ -1539,21 +1543,36 @@ function linhaBaixa(baixa) {
     const linha = criar("tr");
     linha.append(
         celula(formatarDataHora(baixa.dataCriacao), "nowrap"),
-        celula(baixa.residuoNome, "forte"),
+        celula(nomeResiduo(baixa.residuoId), "forte"),
         celula(formatarQuantidade(baixa.quantidade), "num forte"),
         celula(baixa.observacao),
         celula(marcadorStatus("baixa", baixa.status)),
-        celula(baixa.criadaPorNome, "secundario"),
+        celula(nomeUsuario(baixa.criadaPorId), "secundario"),
         celulaAcoes(acoesBaixa(baixa))
     );
     return linha;
+}
+
+// O filtro de resíduo vai para a API (residuoId); o de status é feito aqui para os chips manterem as contagens.
+function rotaBaixas() {
+    const residuoId = estado.filtros.baixas.residuoId;
+    return residuoId ? `/baixas-estoque?residuoId=${encodeURIComponent(residuoId)}` : "/baixas-estoque";
+}
+
+function preencherFiltroResiduoBaixas() {
+    const select = $("filtro-residuo-baixas");
+    select.replaceChildren(new Option("Todos os resíduos", ""));
+    [...estado.dados.residuos].sort(porNome).forEach((residuo) => select.append(new Option(residuo.nome, String(residuo.id))));
+    [...estado.dados.residuosInativos].sort(porNome).forEach((residuo) => select.append(new Option(`${residuo.nome} (inativo)`, String(residuo.id))));
+    garantirOpcao(select, estado.filtros.baixas.residuoId, `Resíduo nº ${estado.filtros.baixas.residuoId}`);
 }
 
 function renderizarBaixas() {
     const filtro = estado.filtros.baixas;
     const todas = estado.dados.baixas;
     const itens = todas.filter((baixa) => !filtro.status || baixa.status === filtro.status);
-    const vazio = todas.length ? "Nenhuma baixa com esse status." : "Nenhuma baixa registrada.";
+    const vazio = filtro.status || filtro.residuoId ? "Nenhuma baixa com esse filtro." : "Nenhuma baixa registrada.";
+    preencherFiltroResiduoBaixas();
     preencherTabela($("lista-baixas"), 7, itens, linhaBaixa, vazio);
     atualizarContagem("contagem-baixas", itens.length, "baixa", "baixas");
     atualizarFiltroStatus("baixas", todas);
