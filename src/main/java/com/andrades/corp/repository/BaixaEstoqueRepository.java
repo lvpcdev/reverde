@@ -1,15 +1,19 @@
 package com.andrades.corp.repository;
 
 import com.andrades.corp.entities.BaixaEstoque;
-import org.springframework.data.repository.Repository;
+import com.andrades.corp.enums.StatusBaixa;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-@org.springframework.stereotype.Repository
-public interface BaixaEstoqueRepository extends Repository<BaixaEstoque, Long> {
-    BaixaEstoque save(BaixaEstoque baixaEstoque);
+@Repository
+public interface BaixaEstoqueRepository extends JpaRepository<BaixaEstoque, Long> {
+    List<BaixaEstoque> findAllByOrderByDataCriacaoDescIdDesc();
 
-    List<BaixaEstoque> findAllByOrderByDataHoraDescIdDesc();
+    List<BaixaEstoque> findByResiduoIdOrderByDataCriacaoDescIdDesc(Long residuoId);
 
-    List<BaixaEstoque> findByResiduoIdOrderByDataHoraDescIdDesc(Long residuoId);
+    List<BaixaEstoque> findByStatusOrderByDataCriacaoDescIdDesc(StatusBaixa status);
+
+    List<BaixaEstoque> findByResiduoIdAndStatusOrderByDataCriacaoDescIdDesc(Long residuoId, StatusBaixa status);
 }

@@ -198,7 +198,8 @@
     --cor-fundo: var(--st-andamento-fundo);
 }
 
-[data-status="CONCLUIDO"] {
+[data-status="CONCLUIDO"],
+[data-status="APROVADO"] {
     --cor: var(--st-concluido);
     --cor-fundo: var(--st-concluido-fundo);
 }
@@ -1868,14 +1869,6 @@ textarea {
 
 .bloco-baixas {
     margin-top: 48px;
-}
-
-.bloco-baixas-topo {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
 }
 
 /* ============================================================

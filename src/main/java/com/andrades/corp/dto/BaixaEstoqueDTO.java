@@ -1,5 +1,6 @@
 package com.andrades.corp.dto;
 
+import com.andrades.corp.enums.StatusBaixa;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -21,13 +22,10 @@ public final class BaixaEstoqueDTO {
     public record BaixaEstoqueResponseDTO(
             Long id,
             Long residuoId,
-            String residuoNome,
             Integer quantidade,
             String observacao,
-            Long usuarioId,
-            String usuarioNome,
-            LocalDateTime dataHora,
-            Integer saldoAnterior,
-            Integer saldoPosterior
+            StatusBaixa status,
+            Long criadaPorId,
+            LocalDateTime dataCriacao
     ) {}
 }
