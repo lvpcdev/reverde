@@ -16,11 +16,9 @@ Sem uma ferramenta digital organizada, o processo fica muito complicado, dificul
 A partir do que o projeto implementa, identificamos três perfis:
 
 1. **Cliente (pessoa física ou jurídica)**
-   Quem precisa descartar resíduos eletrônicos. Pode se cadastrar, autenticar, registrar solicitações de coleta e consultar o histórico das próprias solicitações.
-
+   Quem precisa descartar resíduos eletrônicos. A pessoa física se cadastra sozinha; a pessoa jurídica é cadastrada por um usuário interno e recebe uma senha provisória. Depois do cadastro, autentica-se, registra solicitações de coleta e consulta o histórico das próprias solicitações.
 2. **Funcionário**
-   Usuário interno que opera o sistema no dia a dia: mantém resíduos, pontos de coleta, pedidos (coleta), atualiza o status das solicitações, cadastra pessoa jurídica, lista, inativa e reativa.. Todo usuário interno é criado com este perfil.
-
+   Usuário interno que opera o sistema no dia a dia: mantém resíduos, pontos de coleta e pedidos de coleta, cadastra pessoas jurídicas, atualiza o status das solicitações e inativa e reativa cadastros. Todo usuário interno é criado com este perfil.
 3. **Administrador**
    Possui as mesmas capacidades do funcionário e, adicionalmente, é o único que cria usuários internos, altera perfis e anonimiza cadastros. Existe uma conta padrão do sistema, criada na inicialização, que não pode ser inativada, anonimizada nem ter o perfil alterado.
 
@@ -32,10 +30,9 @@ O projeto tem como foco o gerenciamento de resíduos eletrônicos e das operaç�
 **Dentro do escopo**
 - Cadastro e gerenciamento de resíduos eletrônicos, com nome, categoria e quantidade em estoque (esta última alterada apenas por pedidos).
 - Cadastro e gerenciamento de pontos de coleta.
-- Cadastro de clientes, pessoas físicas e jurídicas.
+- Cadastro de clientes: pessoa física (autocadastro) e pessoa jurídica (cadastrada por um usuário interno).
 - Gerenciamento de usuários internos e de seus perfis de acesso.
 - Registro e gerenciamento de pedidos de coleta, com acompanhamento de status e reflexo no estoque.
-- Gerenciamento de pedidos de venda, como funcionalidade administrativa complementar ao Projeto Integrador.
 - Inativação e anonimização de cadastros.
 - Interface web para operação das funcionalidades pelo funcionário, pelo administrador e pelo cliente.
 
@@ -55,16 +52,17 @@ Cada história segue o formato "Como [perfil], quero [ação] para [benefício]"
 
 ### HU01 — Cadastro de cliente
 
-Como cliente, quero me cadastrar como pessoa física ou jurídica para poder solicitar descartes.
-
+Como pessoa física, quero me cadastrar para poder solicitar descartes. Como funcionário ou administrador, quero cadastrar uma pessoa jurídica para que ela possa solicitar descartes.
 **Critérios de aceitação**
 - Dados válidos (nome, telefone, endereço, CPF ou CNPJ e senha; para pessoa jurídica, também a razão social) criam o cadastro com situação ATIVO.
+- O cadastro de pessoa jurídica só é aceito com credenciais de um usuário interno ativo; sem elas, é rejeitado.
+- Ao cadastrar uma pessoa jurídica, o sistema gera uma senha provisória e a devolve na resposta.
 - Documento já cadastrado é rejeitado com conflito. Se o cadastro existente estiver inativo, a mensagem orienta a reativá-lo.
 - CPF/CNPJ inválido, campo obrigatório em branco ou senha fora do tamanho é rejeitado  com mensagem de validação.
 
 **Regras de negócio**
 - RN01: CPF e CNPJ devem ser válidos (o CNPJ aceita formato alfanumérico) e únicos.
-- RN02: a senha tem de 6 a 50 caracteres e é armazenada apenas com hash (BCrypt).
+- RN02: a é armazenada com hash (BCrypt).
 - RN03: nome, telefone e endereço são obrigatórios.
 
 ---
@@ -188,3 +186,4 @@ Como administrador, quero controlar a situação dos cadastros e anonimizar dado
 **Regras de negócio**
 - RN19: a situação segue ATIVO → INATIVO ou ANONIMIZADO; INATIVO → ATIVO ou ANONIMIZADO; ANONIMIZADO é final.
 - RN20: cadastros inativos ou anonimizados não entram em novos pedidos.
+- RN21: pessoa jurídica só é cadastrada por usuário interno ativo; a senha inicial é provisória, gerada pelo sistema.
