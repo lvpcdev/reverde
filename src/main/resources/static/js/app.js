@@ -18,15 +18,25 @@ const STATUS = {
         AGENDADO: "Agendado",
         CONCLUIDO: "Concluído",
         CANCELADO: "Cancelado"
+    },
+    baixa: {
+        PENDENTE: "Pendente",
+        APROVADO: "Aprovado",
+        CANCELADO: "Cancelado"
     }
 };
 
-// Espelha PedidoColeta.Status.podeIrPara no backend.
+// Espelha PedidoColeta.Status.podeIrPara e StatusBaixa.podeIrPara no backend.
 const TRANSICOES = {
     coleta: {
         PENDENTE: ["AGENDADO", "CONCLUIDO", "CANCELADO"],
         AGENDADO: ["CONCLUIDO", "CANCELADO"],
         CONCLUIDO: ["CANCELADO"],
+        CANCELADO: []
+    },
+    baixa: {
+        PENDENTE: ["APROVADO"],
+        APROVADO: ["CANCELADO"],
         CANCELADO: []
     }
 };
@@ -57,6 +67,7 @@ const FONTES = {
     pontosInativos: "/pontos-coleta/inativos",
     usuarios: "/usuarios",
     usuariosInativos: "/usuarios/inativos",
+    baixas: () => api.obter(rotaBaixas()),
     coleta: "/pedidos-coleta",
     meus: "/pedidos-coleta/meus",
     conta: () => api.obter(rotaContaCliente())
@@ -68,7 +79,7 @@ function fontesDoPerfil() {
     if (perfilAtual() === "cliente") return ["pontos", "meus", "conta"];
     const fontes = [
         "residuos", "residuosInativos", "fisicas", "fisicasInativas", "juridicas", "juridicasInativas",
-        "pontos", "pontosInativos", "coleta"
+        "pontos", "pontosInativos", "coleta", "baixas"
     ];
     if (ehAdmin()) fontes.push("usuarios", "usuariosInativos");
     return fontes;
@@ -115,6 +126,7 @@ function dadosVazios() {
         pontosInativos: [],
         usuarios: [],
         usuariosInativos: [],
+        baixas: [],
         coleta: [],
         meus: [],
         conta: null
@@ -134,6 +146,7 @@ function filtrosPadrao() {
         usuario: "",
         situacaoUsuarios: "ATIVO",
         coleta: { status: "", busca: "" },
+        baixas: { status: "", residuoId: "" },
         meus: { status: "" }
     };
 }
@@ -151,7 +164,7 @@ const estado = {
     dados: dadosVazios(),
     mapas: { pessoas: new Map(), residuos: new Map(), usuarios: new Map(), pontos: new Map() },
     filtros: filtrosPadrao(),
-    edicao: { residuo: null, pessoa: null, pedido: null, ponto: null, conclusao: null },
+    edicao: { residuo: null, baixa: null, pessoa: null, pedido: null, ponto: null, conclusao: null },
     confirmacao: null,
     autorizacao: null,
     senhaProvisoria: null
@@ -382,6 +395,13 @@ function formatarData(valor) {
     const [ano, mes, dia] = String(valor).slice(0, 10).split("-");
     if (!ano || !mes || !dia) return String(valor);
     return `${dia}/${mes}/${ano}`;
+}
+
+// Data e hora vêm do LocalDateTime da API (aaaa-mm-ddThh:mm:ss).
+function formatarDataHora(valor) {
+    if (!valor) return "—";
+    const hora = String(valor).slice(11, 16);
+    return hora ? `${formatarData(valor)} ${hora}` : formatarData(valor);
 }
 
 function formatarQuantidade(valor) {
@@ -998,6 +1018,7 @@ function renderizarTudo() {
     if (perfil === "funcionario") {
         renderizarPainel();
         renderizarResiduos();
+        renderizarBaixas();
         renderizarPessoas();
         renderizarPontos();
         renderizarPedidos("coleta");
@@ -1284,6 +1305,13 @@ function linhaResiduo(residuo) {
             botaoAcao("Inativar", `Inativar resíduo ${residuo.nome}`, (evento) => confirmarSituacaoResiduo(residuo, false, evento.currentTarget))
         ]
         : [botaoAcao("Reativar", `Reativar resíduo ${residuo.nome}`, (evento) => confirmarSituacaoResiduo(residuo, true, evento.currentTarget))];
+    // Funcionário e administrador solicitam baixa, só em resíduo ativo (a API recusa os inativos).
+    if (ativo) {
+        const semSaldo = Number(residuo.quantidade) <= 0;
+        const baixar = botaoAcao("Solicitar baixa", semSaldo ? `Resíduo ${residuo.nome} sem estoque para baixa` : `Solicitar baixa no estoque de ${residuo.nome}`, (evento) => abrirBaixa(residuo, evento.currentTarget));
+        baixar.disabled = semSaldo;
+        acoes.unshift(baixar);
+    }
     linha.append(
         celula(`#${residuo.id}`, "num codigo"),
         celula(residuo.nome, "forte"),
@@ -1361,6 +1389,193 @@ function configurarResiduos() {
     });
     $("novo-residuo").addEventListener("click", (evento) => abrirResiduo(null, evento.currentTarget));
     $("form-residuo").addEventListener("submit", salvarResiduo);
+    $("baixa-observacao").addEventListener("input", atualizarContadorObservacao);
+    $("form-baixa").addEventListener("submit", salvarBaixa);
+    montarFiltroStatus("baixas", "baixa", renderizarBaixas);
+    $("filtro-residuo-baixas").addEventListener("change", (evento) => {
+        estado.filtros.baixas.residuoId = evento.target.value;
+        carregar(["baixas"]);
+    });
+}
+
+/* ============================================================
+   BAIXA DE ESTOQUE: funcionário e administrador solicitam;
+   só o administrador aprova, remove ou cancela
+   ============================================================ */
+const OBSERVACAO_BAIXA_MAXIMO = 255;
+const CHAVES_BAIXA = ["residuos", "residuosInativos", "baixas"];
+
+function atualizarContadorObservacao() {
+    const tamanho = $("baixa-observacao").value.length;
+    $("baixa-observacao-contador").textContent = `${formatarQuantidade(tamanho)} de ${OBSERVACAO_BAIXA_MAXIMO} caracteres`;
+}
+
+// Sem "baixa": solicitação nova; com "baixa": edição de uma pendente.
+function abrirBaixa(residuo, origem, baixa) {
+    const form = $("form-baixa");
+    form.reset();
+    limparErros(form);
+    estado.edicao.baixa = { residuo, baixa: baixa || null };
+    $("titulo-dialogo-baixa").textContent = baixa ? `Editar baixa nº ${baixa.id}` : "Solicitar baixa de estoque";
+    $("baixa-salvar").textContent = baixa ? "Salvar" : "Solicitar baixa";
+    $("baixa-residuo").value = residuo.nome;
+    $("baixa-estoque-atual").value = formatarQuantidade(residuo.quantidade);
+    $("baixa-quantidade").value = baixa ? String(baixa.quantidade) : "";
+    $("baixa-observacao").value = baixa ? baixa.observacao || "" : "";
+    atualizarContadorObservacao();
+    abrirDialogo($("dialogo-baixa"), origem);
+}
+
+function abrirEdicaoBaixa(baixa, origem) {
+    const residuo = estado.mapas.residuos.get(baixa.residuoId) || { id: baixa.residuoId, nome: nomeResiduo(baixa.residuoId), quantidade: 0 };
+    abrirBaixa(residuo, origem, baixa);
+}
+
+async function salvarBaixa(evento) {
+    evento.preventDefault();
+    const form = evento.currentTarget;
+    limparErros(form);
+    const edicao = estado.edicao.baixa;
+    if (!edicao) return;
+    const { residuo, baixa: editando } = edicao;
+    const campoQuantidade = $("baixa-quantidade");
+    const campoObservacao = $("baixa-observacao");
+    const erros = [];
+    const quantidade = Number(campoQuantidade.value);
+    if (!campoQuantidade.value || !Number.isInteger(quantidade) || quantidade <= 0) {
+        erros.push([campoQuantidade, "Informe um número inteiro maior que zero."]);
+    } else if (quantidade > Number(residuo.quantidade)) {
+        erros.push([campoQuantidade, `A quantidade não pode passar do estoque atual (${formatarQuantidade(residuo.quantidade)}).`]);
+    }
+    const observacao = campoObservacao.value.trim();
+    if (!observacao) erros.push([campoObservacao, "Informe a observação."]);
+    else if (observacao.length > OBSERVACAO_BAIXA_MAXIMO) erros.push([campoObservacao, `Use no máximo ${OBSERVACAO_BAIXA_MAXIMO} caracteres.`]);
+    if (reportarErros(erros)) return;
+    const corpo = { quantidade, observacao };
+    let baixa = null;
+    const sucesso = await enviar(form, editando ? "Salvando…" : "Solicitando…", async () => {
+        baixa = editando
+            ? await api.atualizar(`/baixas-estoque/${editando.id}`, corpo)
+            : await api.criar(`/residuos/${residuo.id}/baixas-estoque`, corpo);
+        await buscarDados(CHAVES_BAIXA);
+    });
+    if (!sucesso) return;
+    estado.edicao.baixa = null;
+    fecharDialogo($("dialogo-baixa"));
+    if (editando) avisar(`Baixa nº ${baixa.id} atualizada.`);
+    else avisar(`Baixa de ${formatarQuantidade(baixa.quantidade)} em ${nomeResiduo(baixa.residuoId)} solicitada. O estoque só diminui depois da aprovação do administrador.`);
+    renderizarTudo();
+}
+
+// Só a pendente é editável: o funcionário edita as que solicitou, o administrador edita todas.
+function podeEditarBaixa(baixa) {
+    if (baixa.status !== "PENDENTE") return false;
+    return ehAdmin() || Boolean(estado.usuario && baixa.criadaPorId === estado.usuario.id);
+}
+
+function confirmarAprovacaoBaixa(baixa, origem) {
+    confirmar({
+        titulo: "Aprovar baixa",
+        mensagem: `${formatarQuantidade(baixa.quantidade)} de ${nomeResiduo(baixa.residuoId)} sairão do estoque agora. Se o saldo atual não for suficiente, a aprovação é recusada.`,
+        rotulo: "Aprovar",
+        carregando: "Aprovando…",
+        perigo: false,
+        origem,
+        acao: () => api.criar(`/baixas-estoque/${baixa.id}/aprovar`),
+        depois: async () => {
+            avisar(`Baixa nº ${baixa.id} aprovada. O estoque de ${nomeResiduo(baixa.residuoId)} foi atualizado.`);
+            await carregar(CHAVES_BAIXA);
+        }
+    });
+}
+
+function confirmarRemocaoBaixa(baixa, origem) {
+    confirmar({
+        titulo: "Remover baixa",
+        mensagem: `A solicitação nº ${baixa.id} (${formatarQuantidade(baixa.quantidade)} de ${nomeResiduo(baixa.residuoId)}) será apagada definitivamente e não aparecerá mais no histórico. O estoque não muda.`,
+        rotulo: "Remover",
+        carregando: "Removendo…",
+        origem,
+        acao: () => api.excluir(`/baixas-estoque/${baixa.id}`),
+        depois: async () => {
+            avisar(`Baixa nº ${baixa.id} removida.`);
+            await carregar(CHAVES_BAIXA);
+        }
+    });
+}
+
+function confirmarCancelamentoBaixa(baixa, origem) {
+    confirmar({
+        titulo: "Cancelar baixa",
+        mensagem: `${formatarQuantidade(baixa.quantidade)} de ${nomeResiduo(baixa.residuoId)} voltarão ao estoque. A baixa continua no histórico como cancelada e não pode ser reaprovada.`,
+        rotulo: "Cancelar baixa",
+        carregando: "Cancelando…",
+        origem,
+        acao: () => api.criar(`/baixas-estoque/${baixa.id}/cancelar`),
+        depois: async () => {
+            avisar(`Baixa nº ${baixa.id} cancelada. A quantidade voltou ao estoque.`);
+            await carregar(CHAVES_BAIXA);
+        }
+    });
+}
+
+function acoesBaixa(baixa) {
+    const acoes = [];
+    if (podeEditarBaixa(baixa)) {
+        acoes.push(botaoAcao("Editar", `Editar baixa nº ${baixa.id}`, (evento) => abrirEdicaoBaixa(baixa, evento.currentTarget)));
+    }
+    if (!ehAdmin()) return acoes;
+    const proximos = TRANSICOES.baixa[baixa.status] || [];
+    if (proximos.includes("APROVADO")) {
+        acoes.push(botaoAcao("Aprovar", `Aprovar baixa nº ${baixa.id}`, (evento) => confirmarAprovacaoBaixa(baixa, evento.currentTarget)));
+    }
+    // Remover é exclusão física e só vale para a pendente; não é uma transição de status.
+    if (baixa.status === "PENDENTE") {
+        acoes.push(botaoAcao("Remover", `Remover baixa nº ${baixa.id}`, (evento) => confirmarRemocaoBaixa(baixa, evento.currentTarget)));
+    }
+    if (proximos.includes("CANCELADO")) {
+        acoes.push(botaoAcao("Cancelar", `Cancelar baixa nº ${baixa.id}`, (evento) => confirmarCancelamentoBaixa(baixa, evento.currentTarget)));
+    }
+    return acoes;
+}
+
+function linhaBaixa(baixa) {
+    const linha = criar("tr");
+    linha.append(
+        celula(formatarDataHora(baixa.dataCriacao), "nowrap"),
+        celula(nomeResiduo(baixa.residuoId), "forte"),
+        celula(formatarQuantidade(baixa.quantidade), "num forte"),
+        celula(baixa.observacao),
+        celula(marcadorStatus("baixa", baixa.status)),
+        celula(nomeUsuario(baixa.criadaPorId), "secundario"),
+        celulaAcoes(acoesBaixa(baixa))
+    );
+    return linha;
+}
+
+// O filtro de resíduo vai para a API (residuoId); o de status é feito aqui para os chips manterem as contagens.
+function rotaBaixas() {
+    const residuoId = estado.filtros.baixas.residuoId;
+    return residuoId ? `/baixas-estoque?residuoId=${encodeURIComponent(residuoId)}` : "/baixas-estoque";
+}
+
+function preencherFiltroResiduoBaixas() {
+    const select = $("filtro-residuo-baixas");
+    select.replaceChildren(new Option("Todos os resíduos", ""));
+    [...estado.dados.residuos].sort(porNome).forEach((residuo) => select.append(new Option(residuo.nome, String(residuo.id))));
+    [...estado.dados.residuosInativos].sort(porNome).forEach((residuo) => select.append(new Option(`${residuo.nome} (inativo)`, String(residuo.id))));
+    garantirOpcao(select, estado.filtros.baixas.residuoId, `Resíduo nº ${estado.filtros.baixas.residuoId}`);
+}
+
+function renderizarBaixas() {
+    const filtro = estado.filtros.baixas;
+    const todas = estado.dados.baixas;
+    const itens = todas.filter((baixa) => !filtro.status || baixa.status === filtro.status);
+    const vazio = filtro.status || filtro.residuoId ? "Nenhuma baixa com esse filtro." : "Nenhuma baixa registrada.";
+    preencherFiltroResiduoBaixas();
+    preencherTabela($("lista-baixas"), 7, itens, linhaBaixa, vazio);
+    atualizarContagem("contagem-baixas", itens.length, "baixa", "baixas");
+    atualizarFiltroStatus("baixas", todas);
 }
 
 /* ============================================================
