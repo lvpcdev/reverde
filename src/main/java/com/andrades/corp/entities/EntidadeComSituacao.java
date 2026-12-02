@@ -10,7 +10,7 @@ import jakarta.persistence.MappedSuperclass;
 @MappedSuperclass
 public abstract class EntidadeComSituacao {
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, columnDefinition = "varchar(20) default 'ATIVO'")
+    @Column(nullable = false, length = 20)
     private Situacao situacao;
 
     public EntidadeComSituacao() {

@@ -24,10 +24,10 @@ public class Usuario extends EntidadeComSituacao{
     private String senha;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, columnDefinition = "varchar(20) default 'FUNCIONARIO'")
+    @Column(nullable = false, length = 20)
     private Perfil perfil;
 
-    @Column(nullable = false, columnDefinition = "boolean default false")
+    @Column(nullable = false)
     private boolean contaDoSistema;
 
     public Usuario() {

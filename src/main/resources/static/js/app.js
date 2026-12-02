@@ -18,29 +18,15 @@ const STATUS = {
         AGENDADO: "Agendado",
         CONCLUIDO: "Concluído",
         CANCELADO: "Cancelado"
-    },
-    venda: {
-        PENDENTE: "Pendente",
-        PAGO: "Pago",
-        ENVIADO: "Enviado",
-        ENTREGUE: "Entregue",
-        CANCELADO: "Cancelado"
     }
 };
 
-// Espelha PedidoColeta.Status.podeIrPara e PedidoVenda.Status.podeIrPara no backend.
+// Espelha PedidoColeta.Status.podeIrPara no backend.
 const TRANSICOES = {
     coleta: {
         PENDENTE: ["AGENDADO", "CONCLUIDO", "CANCELADO"],
         AGENDADO: ["CONCLUIDO", "CANCELADO"],
         CONCLUIDO: ["CANCELADO"],
-        CANCELADO: []
-    },
-    venda: {
-        PENDENTE: ["PAGO", "CANCELADO"],
-        PAGO: ["ENVIADO", "ENTREGUE", "CANCELADO"],
-        ENVIADO: ["ENTREGUE", "CANCELADO"],
-        ENTREGUE: ["CANCELADO"],
         CANCELADO: []
     }
 };
@@ -56,12 +42,6 @@ const PEDIDOS = {
         nome: "coleta",
         colunas: 8,
         efeito: "O estoque dos resíduos aumenta quando o pedido é concluído. Cancelar, excluir ou alterar os itens reverte esse efeito."
-    },
-    venda: {
-        rota: "/pedidos-venda",
-        nome: "venda",
-        colunas: 8,
-        efeito: "O estoque dos resíduos diminui quando o pedido é entregue. Cancelar, excluir ou alterar os itens reverte esse efeito."
     }
 };
 
@@ -78,7 +58,6 @@ const FONTES = {
     usuarios: "/usuarios",
     usuariosInativos: "/usuarios/inativos",
     coleta: "/pedidos-coleta",
-    venda: "/pedidos-venda",
     meus: "/pedidos-coleta/meus",
     conta: () => api.obter(rotaContaCliente())
 };
@@ -89,7 +68,7 @@ function fontesDoPerfil() {
     if (perfilAtual() === "cliente") return ["pontos", "meus", "conta"];
     const fontes = [
         "residuos", "residuosInativos", "fisicas", "fisicasInativas", "juridicas", "juridicasInativas",
-        "pontos", "pontosInativos", "coleta", "venda"
+        "pontos", "pontosInativos", "coleta"
     ];
     if (ehAdmin()) fontes.push("usuarios", "usuariosInativos");
     return fontes;
@@ -106,7 +85,6 @@ const TELAS = {
     meus: { titulo: "Meus pedidos", perfis: ["cliente"] },
     conta: { titulo: "Minha conta", perfis: ["cliente"] },
     coletas: { titulo: "Pedidos de coleta", perfis: ["funcionario"] },
-    vendas: { titulo: "Pedidos de venda", perfis: ["funcionario"] },
     usuarios: { titulo: "Usuários", perfis: ["funcionario"], admin: true },
     sobre: { titulo: "Sobre a Reverde", perfis: ["funcionario", "cliente"] }
 };
@@ -121,9 +99,7 @@ const CHAVE_USUARIO_ANTIGA = "residuos-usuario";
 const SENHA_MINIMO = 6;
 const SENHA_MAXIMO = 50;
 
-const formatoMoeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const formatoNumero = new Intl.NumberFormat("pt-BR");
-const formatoDataHora = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" });
 
 const consultaTemaEscuro = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
@@ -140,7 +116,6 @@ function dadosVazios() {
         usuarios: [],
         usuariosInativos: [],
         coleta: [],
-        venda: [],
         meus: [],
         conta: null
     };
@@ -159,7 +134,6 @@ function filtrosPadrao() {
         usuario: "",
         situacaoUsuarios: "ATIVO",
         coleta: { status: "", busca: "" },
-        venda: { status: "", busca: "" },
         meus: { status: "" }
     };
 }
@@ -408,17 +382,6 @@ function formatarData(valor) {
     const [ano, mes, dia] = String(valor).slice(0, 10).split("-");
     if (!ano || !mes || !dia) return String(valor);
     return `${dia}/${mes}/${ano}`;
-}
-
-function formatarDataHora(valor) {
-    if (!valor) return "—";
-    const data = new Date(valor);
-    if (Number.isNaN(data.getTime())) return formatarData(valor);
-    return formatoDataHora.format(data);
-}
-
-function formatarMoeda(valor) {
-    return formatoMoeda.format(Number(valor) || 0);
 }
 
 function formatarQuantidade(valor) {
@@ -1038,7 +1001,6 @@ function renderizarTudo() {
         renderizarPessoas();
         renderizarPontos();
         renderizarPedidos("coleta");
-        renderizarPedidos("venda");
         renderizarUsuarios();
     } else if (perfil === "cliente") {
         renderizarInicio();
@@ -1185,18 +1147,14 @@ function todosResiduos() {
 }
 
 function renderizarIndicadoresPainel() {
-    const { residuos, residuosInativos, fisicas, juridicas, coleta, venda } = estado.dados;
+    const { residuos, residuosInativos, fisicas, juridicas, coleta } = estado.dados;
     const todos = todosResiduos();
     const comEstoque = todos.filter((residuo) => Number(residuo.quantidade) > 0).length;
-    const valorVendas = venda
-        .filter((pedido) => pedido.status !== "CANCELADO")
-        .reduce((soma, pedido) => soma + (Number(pedido.valorTotal) || 0), 0);
     renderizarIndicadores("painel-indicadores", [
         { rotulo: "Itens em estoque", valor: somaEstoque(todos), cat: "4", detalhe: [formatarQuantidade(comEstoque), comEstoque === 1 ? "resíduo com saldo" : "resíduos com saldo"] },
         { rotulo: "Resíduos ativos", valor: residuos.length, cat: "0", detalhe: [formatarQuantidade(residuosInativos.length), residuosInativos.length === 1 ? "inativo" : "inativos"] },
         { rotulo: "Pessoas ativas", valor: fisicas.length + juridicas.length, cat: "1", detalhe: [null, `${plural(fisicas.length, "física", "físicas")} · ${plural(juridicas.length, "jurídica", "jurídicas")}`] },
-        { rotulo: "Pedidos de coleta", valor: coleta.length, status: "PENDENTE", detalhe: [formatarQuantidade(contarStatus(coleta, "PENDENTE", "AGENDADO")), "em aberto"] },
-        { rotulo: "Pedidos de venda", valor: venda.length, status: "AGENDADO", detalhe: [formatarMoeda(valorVendas), "em vendas ativas"] }
+        { rotulo: "Pedidos de coleta", valor: coleta.length, status: "PENDENTE", detalhe: [formatarQuantidade(contarStatus(coleta, "PENDENTE", "AGENDADO")), "em aberto"] }
     ]);
 }
 
@@ -1260,16 +1218,6 @@ function renderizarPainel() {
         [formatarQuantidade(coletas.length), criar("span")]
     );
 
-    const vendas = estado.dados.venda;
-    const somaValores = (lista) => lista.reduce((soma, pedido) => soma + (Number(pedido.valorTotal) || 0), 0);
-    renderizarResumo(
-        "painel-venda",
-        Object.keys(STATUS.venda).map((status) => {
-            const doStatus = vendas.filter((pedido) => pedido.status === status);
-            return [marcadorStatus("venda", status), [formatarQuantidade(doStatus.length), formatarMoeda(somaValores(doStatus))]];
-        }),
-        [formatarQuantidade(vendas.length), formatarMoeda(somaValores(vendas))]
-    );
 }
 
 /* ============================================================
@@ -1462,7 +1410,7 @@ function confirmarAnonimizarPessoa(pessoa, origem) {
         acao: () => api.criar(`/pessoas/fisica/${pessoa.id}/anonimizar`),
         depois: async () => {
             avisar("Cadastro anonimizado.");
-            await carregar(["fisicas", "fisicasInativas", "coleta", "venda"]);
+            await carregar(["fisicas", "fisicasInativas", "coleta"]);
         }
     });
 }
@@ -1883,9 +1831,9 @@ function configurarPontos() {
 }
 
 /* ============================================================
-   PEDIDOS (funcionário: coleta e venda; cliente: solicitar e ver)
+   PEDIDOS (funcionário: coleta; cliente: solicitar e ver)
    ============================================================ */
-// Item de coleta: texto livre do cliente (descricao). Item de venda: resíduo do estoque.
+// Item de coleta: texto livre do cliente (descricao); o resíduo só é vinculado na conclusão.
 function textoItem(item) {
     const nome = item.descricao ? item.descricao : nomeResiduo(item.residuoId);
     return `${nome} × ${formatarQuantidade(item.quantidade)}`;
@@ -1921,13 +1869,8 @@ function linhaPedido(tipo, pedido) {
     const linha = criar("tr");
     const cancelado = pedido.status === "CANCELADO";
     const celulas = [celula(`#${pedido.id}`, "num codigo"), celulaPessoa(pedido.pessoaId)];
-    if (tipo === "coleta") {
-        celulas.push(celula(formatarData(pedido.dataDesejada), "nowrap"), celula(nomePonto(pedido.pontoColetaId)));
-    } else {
-        celulas.push(celula(formatarDataHora(pedido.dataCriacao), "nowrap"));
-    }
+    celulas.push(celula(formatarData(pedido.dataDesejada), "nowrap"), celula(nomePonto(pedido.pontoColetaId)));
     celulas.push(celulaItens(pedido.itens));
-    if (tipo === "venda") celulas.push(celula(formatarMoeda(pedido.valorTotal), "num nowrap forte"));
     celulas.push(celula(marcadorStatus(tipo, pedido.status)), celula(textoAtendimento(tipo, pedido), "secundario"));
     const textoAbrir = cancelado ? "Ver" : "Editar";
     const acoes = [
@@ -1961,7 +1904,7 @@ function renderizarPedidos(tipo) {
     atualizarFiltroStatus(tipo, todos);
 }
 
-// chave: "coleta", "venda" ou "meus" (estado.filtros[chave]); tipoStatus: conjunto de STATUS.
+// chave: "coleta" ou "meus" (estado.filtros[chave]); tipoStatus: conjunto de STATUS.
 function montarFiltroStatus(chave, tipoStatus, aoMudar) {
     const grupo = $(`filtro-status-${chave}`);
     const opcoes = [["", "Todos"], ...Object.entries(STATUS[tipoStatus])];
@@ -2058,20 +2001,13 @@ function preencherSelectStatus(select, tipo, atual) {
 function camposDaLinha(linha) {
     return {
         descricao: linha.querySelector(".item-descricao input"),
-        residuo: linha.querySelector(".item-residuo select"),
-        quantidade: linha.querySelector(".item-quantidade input"),
-        preco: linha.querySelector(".item-preco input")
+        quantidade: linha.querySelector(".item-quantidade input")
     };
 }
 
-function tipoDoFormularioPedido() {
-    return $("form-pedido").dataset.tipo;
-}
-
-// Primeiro campo editável da linha: descrição na coleta, resíduo na venda.
+// Primeiro campo editável da linha: a descrição do item.
 function primeiroCampoDaLinha(linha) {
-    const campos = camposDaLinha(linha);
-    return tipoDoFormularioPedido() === "coleta" ? campos.descricao : campos.residuo;
+    return camposDaLinha(linha).descricao;
 }
 
 function linhasItens() {
@@ -2086,12 +2022,8 @@ function adicionarLinhaItem(item) {
         campo.id = `item-${contadorItens}-${nome}`;
         campo.closest(".campo").querySelector("label").htmlFor = campo.id;
     });
-    // O select de resíduo só é usado na venda; na coleta o item é texto livre.
-    if (tipoDoFormularioPedido() === "venda") preencherSelectResiduos(campos.residuo, item ? item.residuoId : null, true);
-    else campos.residuo.replaceChildren();
     campos.descricao.value = item && item.descricao ? item.descricao : "";
     campos.quantidade.value = item && item.quantidade ? String(item.quantidade) : "";
-    campos.preco.value = item && item.precoUnitario !== undefined && item.precoUnitario !== null ? Number(item.precoUnitario).toFixed(2) : "";
     $("pedido-itens").append(linha);
     return linha;
 }
@@ -2101,9 +2033,7 @@ function removerLinhaItem(linha) {
     if (linhas.length === 1) {
         const campos = camposDaLinha(linha);
         campos.descricao.value = "";
-        campos.residuo.value = "";
         campos.quantidade.value = "";
-        campos.preco.value = "";
         atualizarItens();
         primeiroCampoDaLinha(linha).focus();
         return;
@@ -2115,19 +2045,6 @@ function removerLinhaItem(linha) {
     if (proxima) primeiroCampoDaLinha(proxima).focus();
 }
 
-function atualizarTotalPedido() {
-    const venda = $("form-pedido").dataset.tipo === "venda";
-    $("pedido-resumo").hidden = !venda;
-    if (!venda) return;
-    const total = linhasItens().reduce((soma, linha) => {
-        const campos = camposDaLinha(linha);
-        const quantidade = Number(campos.quantidade.value);
-        const preco = Number(campos.preco.value);
-        return quantidade > 0 && preco > 0 ? soma + quantidade * preco : soma;
-    }, 0);
-    $("pedido-total").textContent = formatarMoeda(total);
-}
-
 const MAXIMO_ITENS_COLETA = 30;
 
 function atualizarItens() {
@@ -2135,22 +2052,7 @@ function atualizarItens() {
     linhas.forEach((linha, indice) => {
         linha.querySelector(".item-remover").setAttribute("aria-label", `Remover item ${indice + 1}`);
     });
-    if (tipoDoFormularioPedido() === "venda") {
-        // Na venda, cada resíduo aparece uma vez só no pedido.
-        const escolhidos = linhas.map((linha) => camposDaLinha(linha).residuo.value);
-        linhas.forEach((linha) => {
-            const select = camposDaLinha(linha).residuo;
-            [...select.options].forEach((opcao) => {
-                opcao.disabled = opcao.value !== "" && opcao.value !== select.value && escolhidos.includes(opcao.value);
-            });
-        });
-        const primeiro = linhas.length ? camposDaLinha(linhas[0]).residuo : null;
-        const disponiveis = primeiro ? [...primeiro.options].filter((opcao) => opcao.value !== "").length : 0;
-        $("adicionar-item").disabled = linhas.length >= disponiveis;
-    } else {
-        $("adicionar-item").disabled = linhas.length >= MAXIMO_ITENS_COLETA;
-    }
-    atualizarTotalPedido();
+    $("adicionar-item").disabled = linhas.length >= MAXIMO_ITENS_COLETA;
 }
 
 // Itens de um pedido de coleta já criado: só leitura (a equipe não altera o que o cliente pediu).
@@ -2181,16 +2083,11 @@ function renderizarItensFixos(pedido, cliente) {
     );
 }
 
-function textoInfoPedido(tipo, pedido) {
+function textoInfoPedido(pedido) {
     const partes = [];
-    if (tipo === "coleta") {
-        partes.push(pedido.usuarioId === null || pedido.usuarioId === undefined
-            ? "Solicitado pelo cliente, aguardando atendimento"
-            : `Atendido por ${nomeUsuario(pedido.usuarioId)}`);
-    } else {
-        partes.push(`Registrado por ${nomeUsuario(pedido.usuarioId)}`);
-        if (pedido.dataCriacao) partes.push(`criado em ${formatarDataHora(pedido.dataCriacao)}`);
-    }
+    partes.push(pedido.usuarioId === null || pedido.usuarioId === undefined
+        ? "Solicitado pelo cliente, aguardando atendimento"
+        : `Atendido por ${nomeUsuario(pedido.usuarioId)}`);
     if (pedido.status === "CANCELADO") partes.push("pedido cancelado, somente leitura");
     return `${partes.join(" · ")}.`;
 }
@@ -2216,7 +2113,7 @@ function prepararDialogoPedido(tipo, pedido, opcoes = {}) {
     else titulo = `${leitura ? "Pedido" : "Editar pedido"} de ${nome} nº ${pedido.id}`;
     $("titulo-dialogo-pedido").textContent = titulo;
     const info = $("pedido-info");
-    info.textContent = cliente ? textoInfoPedidoCliente(pedido) : pedido ? textoInfoPedido(tipo, pedido) : "";
+    info.textContent = cliente ? textoInfoPedidoCliente(pedido) : pedido ? textoInfoPedido(pedido) : "";
     info.hidden = !info.textContent;
     const coleta = tipo === "coleta";
     // Coleta já criada: o PUT só aceita data, status e ponto; pessoa e itens ficam fixos.
@@ -2266,10 +2163,6 @@ function abrirNovoPedido(tipo, origem) {
         avisar("Não há pessoas ativas para criar pedidos.", "erro");
         return;
     }
-    if (tipo === "venda" && !estado.dados.residuos.length) {
-        avisar("Cadastre ou reative ao menos um resíduo antes de criar pedidos de venda.", "erro");
-        return;
-    }
     if (tipo === "coleta" && !estado.dados.pontos.length) {
         avisar("Cadastre ou reative ao menos um ponto de coleta antes de criar pedidos de coleta.", "erro");
         return;
@@ -2311,31 +2204,18 @@ function abrirPedidoCliente(pedido, origem) {
 
 const DESCRICAO_ITEM_MAXIMO = 120;
 
-// Coleta: { descricao, quantidade }. Venda: { residuoId, quantidade, precoUnitario }.
-function coletarItens(tipo, erros) {
+// Item de coleta: { descricao, quantidade }.
+function coletarItens(erros) {
     return linhasItens().map((linha) => {
         const campos = camposDaLinha(linha);
-        let item;
-        if (tipo === "coleta") {
-            const descricao = campos.descricao.value.trim();
-            if (!descricao) erros.push([campos.descricao, "Descreva o item."]);
-            else if (descricao.length > DESCRICAO_ITEM_MAXIMO) erros.push([campos.descricao, `Use no máximo ${DESCRICAO_ITEM_MAXIMO} caracteres.`]);
-            item = { descricao };
-        } else {
-            if (!campos.residuo.value) erros.push([campos.residuo, "Selecione o resíduo."]);
-            item = { residuoId: Number(campos.residuo.value) };
-        }
+        const descricao = campos.descricao.value.trim();
+        if (!descricao) erros.push([campos.descricao, "Descreva o item."]);
+        else if (descricao.length > DESCRICAO_ITEM_MAXIMO) erros.push([campos.descricao, `Use no máximo ${DESCRICAO_ITEM_MAXIMO} caracteres.`]);
         const quantidade = Number(campos.quantidade.value);
         if (!campos.quantidade.value || !Number.isInteger(quantidade) || quantidade <= 0) {
             erros.push([campos.quantidade, "Informe um número inteiro maior que zero."]);
         }
-        item.quantidade = quantidade;
-        if (tipo === "venda") {
-            const preco = Number(campos.preco.value);
-            if (!campos.preco.value || !Number.isFinite(preco) || preco <= 0) erros.push([campos.preco, "Informe um preço maior que zero."]);
-            item.precoUnitario = Math.round(preco * 100) / 100;
-        }
-        return item;
+        return { descricao, quantidade };
     });
 }
 
@@ -2355,14 +2235,10 @@ async function salvarPedido(evento) {
     const data = $("pedido-data");
     if (coleta && !data.value) erros.push([data, "Informe a data desejada."]);
     else if (cliente && data.value < hojeIso()) erros.push([data, "A data desejada não pode estar no passado."]);
-    const itens = itensFixos ? [] : coletarItens(tipo, erros);
+    const itens = itensFixos ? [] : coletarItens(erros);
     if (reportarErros(erros)) return;
     if (!itensFixos && !itens.length) {
         mostrarErroForm(form, "Adicione ao menos um item.");
-        return;
-    }
-    if (tipo === "venda" && new Set(itens.map((item) => item.residuoId)).size !== itens.length) {
-        mostrarErroForm(form, "Não repita o mesmo resíduo em mais de um item.");
         return;
     }
 
@@ -2530,12 +2406,6 @@ function configurarPedidos(tipo) {
 
 function configurarDialogoPedido() {
     const itens = $("pedido-itens");
-    itens.addEventListener("change", (evento) => {
-        if (evento.target.matches(".item-residuo select")) atualizarItens();
-    });
-    itens.addEventListener("input", (evento) => {
-        if (evento.target.matches("input")) atualizarTotalPedido();
-    });
     itens.addEventListener("click", (evento) => {
         const botao = evento.target.closest(".item-remover");
         if (botao) removerLinhaItem(botao.closest(".item-linha"));
@@ -2621,7 +2491,7 @@ function anonimizarUsuario(usuario, origem) {
         acao: () => api.criar(`/usuarios/${usuario.id}/anonimizar`),
         depois: async () => {
             avisar("Usuário anonimizado.");
-            await carregar(["usuarios", "usuariosInativos", "coleta", "venda"]);
+            await carregar(["usuarios", "usuariosInativos", "coleta"]);
         }
     });
 }
@@ -3039,7 +2909,7 @@ function restaurarFiltros() {
     $("painel-residuos").setAttribute("aria-labelledby", "aba-residuos-todas");
     selecionarAba($("abas-pessoas"), "fisica");
     $("painel-pessoas").setAttribute("aria-labelledby", "aba-pessoas-fisica");
-    ["busca-residuos", "busca-pessoas", "busca-pontos", "busca-coleta", "busca-venda", "busca-usuarios"].forEach((id) => {
+    ["busca-residuos", "busca-pessoas", "busca-pontos", "busca-coleta", "busca-usuarios"].forEach((id) => {
         $(id).value = "";
     });
     $("resultado-busca-ponto").hidden = true;
@@ -3177,7 +3047,6 @@ function iniciar() {
     configurarPessoas();
     configurarPontos();
     configurarPedidos("coleta");
-    configurarPedidos("venda");
     configurarDialogoPedido();
     configurarUsuarios();
     configurarCliente();
