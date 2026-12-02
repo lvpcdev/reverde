@@ -443,6 +443,27 @@
                     </table>
                 </div>
             </div>
+            <section class="bloco-baixas" id="bloco-baixas" aria-labelledby="titulo-baixas" hidden>
+                <div class="bloco-baixas-topo">
+                    <h2 id="titulo-baixas">Histórico de baixas</h2>
+                    <p class="contagem" id="contagem-baixas"></p>
+                </div>
+                <div class="tabela-rolagem">
+                    <table class="tabela">
+                        <caption class="sr-only">Histórico de baixas de estoque</caption>
+                        <thead>
+                        <tr>
+                            <th scope="col">Data</th>
+                            <th scope="col">Resíduo</th>
+                            <th scope="col" class="num">Quantidade</th>
+                            <th scope="col">Observação</th>
+                            <th scope="col">Usuário</th>
+                        </tr>
+                        </thead>
+                        <tbody id="lista-baixas"></tbody>
+                    </table>
+                </div>
+            </section>
         </section>
 
         <section class="tela" id="tela-pessoas" data-tela="pessoas" aria-labelledby="titulo-pessoas" hidden>
@@ -816,11 +837,46 @@
                 <label for="residuo-categoria">Categoria</label>
                 <select id="residuo-categoria"></select>
             </div>
-            <p class="nota">O estoque começa em zero e só muda por meio de pedidos.</p>
+            <p class="nota">O estoque começa em zero e muda por meio de pedidos de coleta ou de baixas feitas pelo administrador.</p>
         </div>
         <div class="dialogo-rodape">
             <button type="button" class="botao" data-fechar>Cancelar</button>
             <button type="submit" class="botao botao-primario">Salvar</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="dialogo" id="dialogo-baixa" aria-labelledby="titulo-dialogo-baixa">
+    <form id="form-baixa" novalidate>
+        <div class="dialogo-cabecalho">
+            <h2 id="titulo-dialogo-baixa">Dar baixa no estoque</h2>
+        </div>
+        <div class="dialogo-corpo">
+            <p class="erro-form" role="alert" hidden></p>
+            <div class="grade-campos">
+                <div class="campo">
+                    <label for="baixa-residuo">Resíduo</label>
+                    <input id="baixa-residuo" type="text" readonly>
+                </div>
+                <div class="campo">
+                    <label for="baixa-estoque-atual">Estoque atual</label>
+                    <input id="baixa-estoque-atual" type="text" readonly>
+                </div>
+            </div>
+            <div class="campo">
+                <label for="baixa-quantidade">Quantidade</label>
+                <input id="baixa-quantidade" type="number" min="1" step="1" inputmode="numeric">
+            </div>
+            <div class="campo">
+                <label for="baixa-observacao">Observação</label>
+                <textarea id="baixa-observacao" rows="3" maxlength="255" aria-describedby="baixa-observacao-contador"></textarea>
+                <p class="dica" id="baixa-observacao-contador"></p>
+            </div>
+            <p class="nota">A baixa fica registrada no histórico com o seu nome e não pode ser alterada nem apagada.</p>
+        </div>
+        <div class="dialogo-rodape">
+            <button type="button" class="botao" data-fechar>Cancelar</button>
+            <button type="submit" class="botao botao-primario">Dar baixa</button>
         </div>
     </form>
 </dialog>
