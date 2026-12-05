@@ -34,9 +34,10 @@ class ArvoreAVLTest {
         arvore.inserir(12);
 
 
-        lista = arvore.emOrdem(n -> n > 100);
-        assertEquals(List.of(1,2,10,12,15),lista);
+        lista = arvore.emOrdem();
+        assertEquals(List.of(1, 2, 10, 12, 15), lista);
 
+        assertEquals(List.of(12, 15), arvore.emOrdem(n -> n > 10));
 
     }
 
