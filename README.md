@@ -50,7 +50,7 @@ Java 21, Spring Boot 3.3.4, Spring Data JPA/Hibernate, PostgreSQL, JWT, BCrypt e
 .\mvnw.cmd spring-boot:run      # Windows (PowerShell)
 ```
 
-(Também é possível executar a classe `PdcLixoEletronicoApplication` pelo IntelliJ, com as variáveis configuradas na execução.)
+(Também é possível executar a classe `ReverdeApplication` pelo IntelliJ, com as variáveis configuradas na execução.)
 
 3. Abra `http://localhost:8080` e entre com o administrador configurado.
 
