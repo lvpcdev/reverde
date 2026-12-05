@@ -10,7 +10,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/cadastro.css">
+    <link rel="stylesheet" href="css/sobre.css">
     <script src="js/app.js" defer></script>
+    <script src="js/cadastro-etapas.js" defer></script>
     <script src="js/cena-login.js" defer></script>
 </head>
 <body>
@@ -165,8 +168,9 @@
                     </g></g>
                     <g class="caminha" style="animation-name:pc-anda-3"><g class="pessoa" style="animation-delay:-3.6s">
                         <use href="#pc-pessoa-m" x="40" y="132" width="85" height="227" style="--camisa:#6E8F63;--calca:#2f3f4f;--pele:#C98F6B;--cabelo:#2a1d16"/>
-                        <g class="aparelho" style="animation-name:pc-entrega-3"><g transform="rotate(-8 82 232)"><rect x="-10" y="198" width="190" height="102" rx="6" fill="url(#pc-grad-tela)" stroke="#0a0d0b" stroke-width="3"/><path d="M-4 204 100 204 60 296 -4 296Z" fill="rgba(255,255,255,.07)"/></g>
-                            <circle cx="62" cy="240" r="5.5" fill="#C98F6B"/><circle cx="104" cy="240" r="5.5" fill="#C98F6B"/></g>
+                        <g class="aparelho" style="animation-name:pc-entrega-3"><g transform="rotate(-8 82 232)"><rect x="-10" y="198" width="190" height="102" rx="6" fill="url(#pc-grad-tela)" stroke="#0a0d0b" stroke-width="3"/><path d="M-4 204 100 204 60 296 -4 296Z" fill="rgba(255,255,255,.07)"/>
+                            <!-- mãos segurando a TV por baixo, nas bordas (não sobre a tela); acompanham a inclinação -->
+                            <circle cx="30" cy="298" r="6.5" fill="#C98F6B"/><circle cx="136" cy="298" r="6.5" fill="#C98F6B"/></g></g>
                     </g></g>
                     <rect class="linha-chao" x="-30" y="404" width="960" height="6" rx="3"/>
                 </g>
@@ -229,33 +233,59 @@
                 <p class="acesso-texto">Cadastro de pessoa física para solicitar descartes e acompanhar seus pedidos.</p>
                 <form id="form-cadastro" novalidate>
                     <p class="erro-form" role="alert" hidden></p>
-                    <div class="campo">
-                        <label for="cad-nome">Nome</label>
-                        <input id="cad-nome" name="nome" type="text" autocomplete="name" maxlength="150">
+                    <div class="etapas-progresso">
+                        <p class="etapas-texto" id="cad-etapa-texto" aria-live="polite">Etapa 1 de 3 · Seus dados</p>
+                        <div class="etapas-barras" aria-hidden="true"><i class="ativa"></i><i></i><i></i></div>
                     </div>
-                    <div class="campo">
-                        <label for="cad-cpf">CPF</label>
-                        <input id="cad-cpf" name="cpf" type="text" inputmode="numeric" autocomplete="username" maxlength="14" placeholder="000.000.000-00">
-                    </div>
-                    <div class="campo">
-                        <label for="cad-telefone">Telefone</label>
-                        <input id="cad-telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" placeholder="(00) 00000-0000">
-                    </div>
-                    <div class="campo">
-                        <label for="cad-nascimento">Data de nascimento <span class="opcional">(opcional)</span></label>
-                        <input id="cad-nascimento" name="nascimento" type="date" autocomplete="bday">
-                    </div>
-                    <div class="campo">
-                        <label for="cad-senha">Senha</label>
-                        <input id="cad-senha" name="senha" type="password" autocomplete="new-password" maxlength="50" aria-describedby="cad-senha-dica">
-                        <p class="dica" id="cad-senha-dica">De 6 a 50 caracteres. Pode ter acentos e símbolos.</p>
-                    </div>
-                    <div class="campo">
-                        <label for="cad-confirmar">Confirmar senha</label>
-                        <input id="cad-confirmar" name="confirmar" type="password" autocomplete="new-password" maxlength="50">
-                    </div>
-                    <p class="dica acesso-nota">É uma empresa? O cadastro de pessoa jurídica é feito pela nossa equipe: procure um dos nossos pontos de coleta.</p>
-                    <button type="submit" class="botao botao-primario botao-largo"><span class="botao-texto">Criar conta</span><svg class="seta" aria-hidden="true" focusable="false"><use href="#simbolo-seta"/></svg></button>
+
+                    <fieldset class="etapa" data-etapa="1">
+                        <legend class="sr-only">Etapa 1 de 3: nome e CPF</legend>
+                        <div class="campo">
+                            <label for="cad-nome">Nome</label>
+                            <input id="cad-nome" name="nome" type="text" autocomplete="name" maxlength="150">
+                        </div>
+                        <div class="campo">
+                            <label for="cad-cpf">CPF</label>
+                            <input id="cad-cpf" name="cpf" type="text" inputmode="numeric" autocomplete="username" maxlength="14" placeholder="000.000.000-00">
+                        </div>
+                        <p class="dica acesso-nota">É uma empresa? O cadastro de pessoa jurídica é feito pela nossa equipe: procure um dos nossos pontos de coleta.</p>
+                        <div class="etapa-acoes">
+                            <button type="button" class="botao botao-primario botao-largo" data-proxima><span class="botao-texto">Continuar</span><svg class="seta" aria-hidden="true" focusable="false"><use href="#simbolo-seta"/></svg></button>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="etapa" data-etapa="2" hidden>
+                        <legend class="sr-only">Etapa 2 de 3: telefone e data de nascimento</legend>
+                        <div class="campo">
+                            <label for="cad-telefone">Telefone</label>
+                            <input id="cad-telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" placeholder="(00) 00000-0000">
+                        </div>
+                        <div class="campo">
+                            <label for="cad-nascimento">Data de nascimento <span class="opcional">(opcional)</span></label>
+                            <input id="cad-nascimento" name="nascimento" type="date" autocomplete="bday">
+                        </div>
+                        <div class="etapa-acoes">
+                            <button type="button" class="botao botao-voltar" data-voltar>Voltar</button>
+                            <button type="button" class="botao botao-primario botao-largo" data-proxima><span class="botao-texto">Continuar</span><svg class="seta" aria-hidden="true" focusable="false"><use href="#simbolo-seta"/></svg></button>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="etapa" data-etapa="3" hidden>
+                        <legend class="sr-only">Etapa 3 de 3: senha</legend>
+                        <div class="campo">
+                            <label for="cad-senha">Senha</label>
+                            <input id="cad-senha" name="senha" type="password" autocomplete="new-password" maxlength="50" aria-describedby="cad-senha-dica">
+                            <p class="dica" id="cad-senha-dica">De 6 a 50 caracteres. Pode ter acentos e símbolos.</p>
+                        </div>
+                        <div class="campo">
+                            <label for="cad-confirmar">Confirmar senha</label>
+                            <input id="cad-confirmar" name="confirmar" type="password" autocomplete="new-password" maxlength="50">
+                        </div>
+                        <div class="etapa-acoes">
+                            <button type="button" class="botao botao-voltar" data-voltar>Voltar</button>
+                            <button type="submit" class="botao botao-primario botao-largo"><span class="botao-texto">Criar conta</span><svg class="seta" aria-hidden="true" focusable="false"><use href="#simbolo-seta"/></svg></button>
+                        </div>
+                    </fieldset>
                 </form>
                 <p class="acesso-alternar">Já tem conta? <button type="button" class="link" id="ir-login">Entrar</button></p>
             </div>
@@ -605,7 +635,7 @@
                     <div class="chips" role="group" aria-labelledby="rotulo-status-coleta" id="filtro-status-coleta"></div>
                 </div>
                 <div class="campo campo-busca">
-                    <label for="busca-coleta">Buscar por pessoa, ponto ou número</label>
+                    <label for="busca-coleta">Buscar por nome, ponto ou número</label>
                     <div class="busca">
                         <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                         <input type="search" id="busca-coleta" autocomplete="off" placeholder="Nome, ponto ou nº do pedido">
@@ -796,32 +826,48 @@
                 <div class="tela-titulo">
                     <span class="eyebrow" data-rotulo="Institucional">Institucional</span>
                     <h1 id="titulo-sobre" tabindex="-1">Sobre a Reverde</h1>
-                    <p class="tela-descricao">A Reverde, da Andrades's Corporation, recebe, classifica e devolve à cadeia produtiva o lixo eletrônico de pessoas e empresas.</p>
+                    <p class="tela-descricao">O Reverde é o software de gestão de lixo eletrônico da Andrades's Corporation: da coleta ao estoque e à venda dos resíduos, para pessoas físicas e empresas.</p>
                 </div>
                 <svg class="logo logo-grande sobre-logo" aria-hidden="true" focusable="false"><use href="#simbolo-logo"/></svg>
             </div>
+
+            <section class="sobre-empresa" aria-labelledby="titulo-empresa">
+                <figure class="sobre-brasao">
+                    <img class="logo-andrades logo-andrades-claro" src="img/andrades-logo-claro.jpg" width="512" height="512" alt="Símbolo da Andrades's Corporation: rosto estilizado, de traços simples, com cabelo escuro, óculos, bigode e sorriso" loading="lazy">
+                    <img class="logo-andrades logo-andrades-escuro" src="img/andrades-logo-escuro.jpg" width="512" height="512" alt="Símbolo da Andrades's Corporation: rosto estilizado, de traços simples, com cabelo escuro, óculos, bigode e sorriso" loading="lazy">
+                </figure>
+                <div class="sobre-empresa-texto">
+                    <span class="eyebrow">Quem somos</span>
+                    <h2 id="titulo-empresa">Andrades's Corporation</h2>
+                    <p>Somos uma empresa de distribuição de software. O Reverde é um dos softwares que distribuímos, voltado à tecnologia ambiental.</p>
+                    <p>Nosso símbolo é um rosto estilizado que representa o coração da empresa: seu fundador e CEO, Gabriel Andrade. Os óculos trazem elegância, inovação e a ideia de transparência e clareza; o sorriso traduz acessibilidade e cuidado, que guiam tudo o que desenvolvemos.</p>
+                    <p class="sobre-slogan">Elegância e vanguarda ao destino certo.</p>
+                </div>
+            </section>
+
             <dl class="indicadores sobre-grade">
                 <div class="indicador" data-cat="0">
                     <dt>Missão</dt>
-                    <dd><p class="sobre-texto">Dar destino correto ao lixo eletrônico, tornando o descarte simples para pessoas e empresas e devolvendo os materiais à cadeia produtiva com segurança e transparência.</p></dd>
+                    <dd><p class="sobre-texto">Desenvolver e distribuir softwares elegantes, acessíveis e confiáveis que resolvem problemas reais, como o Reverde, que facilita o descarte correto do lixo eletrônico de pessoas e empresas, reduzindo o impacto ambiental e incentivando a reciclagem.</p></dd>
                 </div>
                 <div class="indicador" data-cat="1">
                     <dt>Visão</dt>
-                    <dd><p class="sobre-texto">Ser referência regional em logística reversa de eletrônicos, reconhecida pela confiança da comunidade e pelo impacto ambiental positivo.</p></dd>
-                </div>
-                <div class="indicador" data-cat="4">
-                    <dt>Valores</dt>
-                    <dd>
-                        <ul class="sobre-lista">
-                            <li>Responsabilidade ambiental</li>
-                            <li>Transparência em cada etapa</li>
-                            <li>Respeito às pessoas e aos seus dados</li>
-                            <li>Simplicidade e acessibilidade</li>
-                            <li>Economia circular</li>
-                        </ul>
-                    </dd>
+                    <dd><p class="sobre-texto">Ser reconhecida em Goiás como empresa de distribuição de software de referência em soluções de impacto social e ambiental, levando o Reverde a ser a plataforma de gestão de lixo eletrônico de referência e ampliando o alcance para outras regiões do Brasil.</p></dd>
                 </div>
             </dl>
+
+            <section class="sobre-valores" aria-labelledby="titulo-valores">
+                <h2 id="titulo-valores">Valores</h2>
+                <ul class="valores-grade">
+                    <li class="valor" data-cat="0"><strong class="valor-nome">Sustentabilidade</strong><span class="valor-texto">Priorizamos decisões que protegem o meio ambiente e estimulam a reciclagem.</span></li>
+                    <li class="valor" data-cat="1"><strong class="valor-nome">Transparência</strong><span class="valor-texto">Informamos com clareza onde, como e o que pode ser descartado.</span></li>
+                    <li class="valor" data-cat="2"><strong class="valor-nome">Inovação</strong><span class="valor-texto">Usamos tecnologia para resolver um problema real da sociedade.</span></li>
+                    <li class="valor" data-cat="3"><strong class="valor-nome">Responsabilidade social</strong><span class="valor-texto">Promovemos a conscientização e a educação ambiental.</span></li>
+                    <li class="valor" data-cat="4"><strong class="valor-nome">Acessibilidade</strong><span class="valor-texto">Construímos um sistema fácil de usar para qualquer pessoa, física ou jurídica.</span></li>
+                    <li class="valor" data-cat="0"><strong class="valor-nome">Elegância</strong><span class="valor-texto">Priorizamos a qualidade, tanto visual quanto funcional, de nossas aplicações.</span></li>
+                    <li class="valor" data-cat="1"><strong class="valor-nome">Trabalho em equipe</strong><span class="valor-texto">Colaboramos com respeito, e cada integrante contribui com suas habilidades.</span></li>
+                </ul>
+            </section>
         </section>
     </main>
 </div>
