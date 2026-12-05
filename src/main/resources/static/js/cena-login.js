@@ -23,11 +23,14 @@
     }
 
     /* ---------- floresta, samambaias e folhas ---------- */
-    function floresta(elemento, { n, cor, hmin, hmax, semente, opacidade = 1 }) {
+    function floresta(elemento, { n, cor, hmin, hmax, semente, opacidade = 1, topo = "-4%" }) {
         if (!elemento) return;
+        /* a camada começa um pouco acima da tela: o recorte reto das copas fica fora da vista
+           e o parallax vertical nunca deixa uma faixa vazia no alto */
+        elemento.style.top = topo;
         const r = aleatorio(semente);
         /* a cor vem de uma variável CSS, que muda com o tema */
-        let svg = `<svg viewBox="0 0 1600 760" preserveAspectRatio="xMidYMax slice" style="opacity:${opacidade}" focusable="false"><g style="fill:${cor}">`;
+        let svg = `<svg viewBox="0 0 1600 760" preserveAspectRatio="xMidYMax slice" style="opacity:${opacidade};overflow:visible" focusable="false"><g style="fill:${cor}">`;
         for (let i = 0; i < n; i++) {
             const x = (i + 0.5) / n * 1700 - 50 + (r() - 0.5) * 70;
             const h = hmin + r() * (hmax - hmin);
@@ -271,9 +274,9 @@
         acesso.classList.toggle("acesso-claro", tema === "light");
     }
 
-    floresta(cena.querySelector('[data-floresta="longe"]'), { n: 34, cor: "var(--arvore-longe)", hmin: 360, hmax: 520, semente: 7, opacidade: 0.95 });
-    floresta(cena.querySelector('[data-floresta="meio"]'), { n: 22, cor: "var(--arvore-meio)", hmin: 420, hmax: 640, semente: 13 });
-    floresta(cena.querySelector('[data-floresta="perto"]'), { n: 12, cor: "var(--arvore-perto)", hmin: 560, hmax: 760, semente: 29 });
+    floresta(cena.querySelector('[data-floresta="longe"]'), { n: 38, cor: "var(--arvore-longe)", hmin: 380, hmax: 560, semente: 7, opacidade: 0.95 });
+    floresta(cena.querySelector('[data-floresta="meio"]'), { n: 24, cor: "var(--arvore-meio)", hmin: 470, hmax: 720, semente: 13 });
+    floresta(cena.querySelector('[data-floresta="perto"]'), { n: 12, cor: "var(--arvore-perto)", hmin: 600, hmax: 780, semente: 29 });
     samambaia(cena.querySelector(".samambaia-esq"), 5);
     samambaia(cena.querySelector(".samambaia-dir"), 19);
     folhas(cena.querySelector(".folhas"));
