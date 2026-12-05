@@ -1,7 +1,8 @@
 package com.andrades.corp.dto;
 
+import com.andrades.corp.enums.Perfil;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import org.hibernate.validator.constraints.br.CPF;
 
@@ -17,7 +18,6 @@ public final class UsuarioDTO {
             String telefone,
 
             @NotBlank(message = "A senha não pode estar em branco.")
-            @Pattern(regexp = "[\\x20-\\x7E]+", message = "A senha só pode ter caracteres sem acento.")
             @Size(max = 50, min = 6, message = "A senha deve ter entre 6 e 50 caracteres.")
             String senha
     ){}
@@ -25,14 +25,30 @@ public final class UsuarioDTO {
             Long id,
             String cpf,
             String nome,
-            String telefone
+            String telefone,
+            Perfil perfil
     ){}
     public record LoginRequestDTO(
             @NotBlank(message = "O CPF é obrigatório.")
             String cpf,
 
             @NotBlank(message = "A senha é obrigatória.")
-            @Pattern(regexp = "[\\x20-\\x7E]+", message = "A senha só pode ter caracteres sem acento.")
             String senha
     ){}
+
+    public record AlterarPerfilRequestDTO(
+            @NotNull(message = "O perfil é obrigatório.")
+            Perfil perfil
+
+    ){}
+
+
+    public record LoginUsuarioResponseDTO(
+            Long id,
+            String cpf,
+            String nome,
+            String telefone,
+            Perfil perfil,
+            String token
+    ) {}
 }

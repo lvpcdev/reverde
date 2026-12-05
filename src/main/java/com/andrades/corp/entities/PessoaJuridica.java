@@ -14,12 +14,6 @@ public class PessoaJuridica extends Pessoa {
     @Column(nullable = false)
     private String razaoSocial;
 
-    public PessoaJuridica(Long codigo, String nome, String telefone, String endereco, String cnpj, String razaoSocial) {
-        super(codigo, nome, telefone, endereco);
-        this.cnpj = cnpj;
-        this.razaoSocial = razaoSocial;
-    }
-
     public PessoaJuridica() {
 
     }

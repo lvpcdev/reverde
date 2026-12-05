@@ -8,10 +8,8 @@ public final class PessoaJuridicaDTO {
             @NotBlank(message = "O nome não pode estar em branco.")
             String nome,
 
+            @NotBlank(message = "O telefone não pode estar em branco.")
             String telefone,
-
-            @NotBlank(message = "O endereço não pode estar em branco.")
-            String endereco,
 
             @CNPJ(format = CNPJ.Format.ALPHANUMERIC, message = "CNPJ deve ser válido.")
             @NotBlank(message = "O CNPJ não pode estar em branco.")
@@ -26,9 +24,17 @@ public final class PessoaJuridicaDTO {
             Long id,
             String nome,
             String telefone,
-            String endereco,
             String cnpj,
             String razaoSocial
     ) {
     }
+
+    public record PessoaJuridicaCriadaResponseDTO(
+            PessoaJuridicaResponseDTO pessoa,
+            String senhaProvisoria
+    ){}
+
+    public record SenhaProvisoriaResponseDTO(
+            String senhaProvisoria
+    ) {}
 }

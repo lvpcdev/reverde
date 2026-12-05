@@ -15,11 +15,7 @@ public class PessoaFisica extends Pessoa {
 
     private LocalDate dataNascimento;
 
-    public PessoaFisica(Long codigo, String nome, String telefone, String endereco, String cpf, LocalDate dataNascimento) {
-        super(codigo, nome, telefone, endereco);
-        this.cpf = cpf;
-        this.dataNascimento = dataNascimento;
-    }
+
 
     public PessoaFisica() {
     }
@@ -38,5 +34,14 @@ public class PessoaFisica extends Pessoa {
 
     public void setCpf(String cpf) {
         this.cpf = cpf;
+    }
+
+    @Override
+    protected void limparDadosPessoais() {
+        cpf = "ANON-" + id;
+        nome = "ANONIMIZADO";
+        telefone = "ANONIMIZADO";
+        senha = "ANON-" + id;
+        dataNascimento = null;
     }
 }

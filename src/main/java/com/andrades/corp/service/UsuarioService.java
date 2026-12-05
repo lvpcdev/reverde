@@ -2,10 +2,14 @@ package com.andrades.corp.service;
 
 import com.andrades.corp.dto.UsuarioDTO.*;
 import com.andrades.corp.entities.Usuario;
+import com.andrades.corp.enums.Papel;
+import com.andrades.corp.enums.Perfil;
+import com.andrades.corp.enums.Situacao;
 import com.andrades.corp.repository.UsuarioRepository;
-import com.andrades.corp.security.Criptografia;
-import org.springframework.beans.factory.annotation.Value;
+import com.andrades.corp.security.Autenticado;
+import com.andrades.corp.security.JWTService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -15,27 +19,33 @@ import java.util.List;
 @Service
 public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
-    private final Criptografia criptografia;
-    private final int chave;
+    private final PasswordEncoder passwordEncoder;
+    private final JWTService jwtService;
 
-    public UsuarioService(@Value("${app.criptografia.chave}") int chave, Criptografia criptografia, UsuarioRepository usuarioRepository) {
-        this.chave = chave;
-        this.criptografia = criptografia;
+    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder, JWTService jwtService) {
         this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     @Transactional
-    public UsuarioResponseDTO criar(UsuarioRequestDTO dto) {
+    public UsuarioResponseDTO criar(UsuarioRequestDTO dto, Autenticado autenticado) {
+        exigirAdministrador(autenticado);
+
         String cpf = normalizarCpf(dto.cpf());
 
-        if (usuarioRepository.existsByCpf(cpf))
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe um usuário com este CPF.");
+        usuarioRepository.findByCpf(cpf).ifPresent(existente -> {
+            String mensagem = existente.estaAtivo()
+                    ? "Já existe um usuário com este CPF."
+                    : "Já existem um usuário com este CPF, mas a conta está inativa. Reative-a.";
+            throw new ResponseStatusException(HttpStatus.CONFLICT, mensagem);
+        });
 
         Usuario usuario = new Usuario();
         usuario.setCpf(cpf);
         usuario.setNome(dto.nome());
         usuario.setTelefone(dto.telefone());
-        usuario.setSenha(criptografia.criptografar(dto.senha(), chave));
+        usuario.setSenha(passwordEncoder.encode(dto.senha()));
 
         return toDTO(usuarioRepository.save(usuario));
     }
@@ -57,25 +67,73 @@ public class UsuarioService {
 
     @Transactional(readOnly = true)
     public List<UsuarioResponseDTO> listarTodos() {
-        return usuarioRepository.findAll().stream().map(this::toDTO).toList();
+        return usuarioRepository.findBySituacao(Situacao.ATIVO).stream().map(this::toDTO).toList();
     }
 
     @Transactional(readOnly = true)
-    public UsuarioResponseDTO autenticar(LoginRequestDTO dto) {
-        String cpf = normalizarCpf(dto.cpf());
-        Usuario usuario = usuarioRepository.findByCpf(cpf).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "CPF ou senha inválidos."));
-
-
-        if (!usuario.getSenha().equals(criptografia.criptografar(dto.senha(), chave)))
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "CPF ou senha inválidos.");
-
-        return toDTO(usuario);
+    public List<UsuarioResponseDTO> listarInativos() {
+        return usuarioRepository.findBySituacao(Situacao.INATIVO).stream().map(this::toDTO).toList();
     }
 
+    @Transactional(readOnly = true)
+    public LoginUsuarioResponseDTO autenticar(LoginRequestDTO dto) {
+        Usuario usuario = conferirCredenciais(dto.cpf(), dto.senha());
+        String token = jwtService.gerar(usuario.getId(), Papel.valueOf(usuario.getPerfil().name()));
+        return new LoginUsuarioResponseDTO(usuario.getId(), usuario.getCpf(), usuario.getNome(), usuario.getTelefone(), usuario.getPerfil(), token);
+    }
+
+    public Usuario exigirAdministrador(Autenticado autenticado) {
+        Usuario usuario = exigirUsuarioAtivo(autenticado);
+        if (usuario.getPerfil() != Perfil.ADMINISTRADOR) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Somente perfis administradores podem executar essa ação.");
+        return usuario;
+    }
+
+    public Usuario exigirUsuarioAtivo(Autenticado autenticado) {
+        Usuario usuario = buscarUsuario(autenticado.id());
+        if (!usuario.estaAtivo()) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuário inativo.");
+        return usuario;
+    }
+
+    @Transactional
+    public void inativar(Long id) {
+        Usuario usuario = buscarUsuario(id);
+        usuario.inativar();
+        usuarioRepository.save(usuario);
+    }
+
+    @Transactional
+    public void reativar(Long id) {
+        Usuario usuario = buscarUsuario(id);
+        usuario.reativar();
+        usuarioRepository.save(usuario);
+    }
+
+    @Transactional
+    public void anonimizar(Long id, Autenticado autenticado) {
+        Usuario usuarioAdministrador = exigirAdministrador(autenticado);
+        if (usuarioAdministrador.getId().equals(id)) throw new ResponseStatusException(HttpStatus.CONFLICT, "O administrador não pode anonimizar a própria conta.");
+
+        Usuario usuario = buscarUsuario(id);
+        usuario.anonimizar();
+        usuarioRepository.save(usuario);
+    }
+
+    @Transactional
+    public UsuarioResponseDTO alterarPerfil(Long id, AlterarPerfilRequestDTO dto, Autenticado autenticado) {
+        Usuario usuarioAdministrador = exigirAdministrador(autenticado);
+        if (usuarioAdministrador.getId().equals(id)) throw new ResponseStatusException(HttpStatus.CONFLICT, "O administrador não pode mudar a própria conta.");
+
+        Usuario usuario = buscarUsuario(id);
+        usuario.alterarPerfil(dto.perfil());
+        return toDTO(usuarioRepository.save(usuario));
+    }
+
+
     private void atualizarDados(Usuario usuario, UsuarioRequestDTO dto, String cpf) {
+        if (!usuario.estaAtivo()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Só é possível alterar usuários ativos.");
         usuario.setCpf(cpf);
         usuario.setNome(dto.nome());
-        usuario.setSenha(criptografia.criptografar(dto.senha(), chave));
+        usuario.setSenha(passwordEncoder.encode(dto.senha()));
         usuario.setTelefone(dto.telefone());
     }
 
@@ -88,12 +146,26 @@ public class UsuarioService {
                 usuario.getId(),
                 usuario.getCpf(),
                 usuario.getNome(),
-                usuario.getTelefone()
+                usuario.getTelefone(),
+                usuario.getPerfil()
         );
     }
 
     private String normalizarCpf(String cpf) {
         return cpf.replaceAll("\\D", "");
+    }
+
+    private Usuario conferirCredenciais(String cpf, String senha) {
+        Usuario usuario = usuarioRepository.findByCpf(normalizarCpf(cpf)).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "CPF ou senha inválidos."));
+
+        if (!passwordEncoder.matches(senha, usuario.getSenha()))
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "CPF ou senha inválidos.");
+
+        if (!usuario.estaAtivo()) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuário inativo.");
+        }
+
+        return usuario;
     }
 
 }

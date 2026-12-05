@@ -1,12 +1,14 @@
 package com.andrades.corp.service;
 
+import com.andrades.corp.dto.PessoaFisicaDTO.*;
 import com.andrades.corp.entities.PessoaFisica;
+import com.andrades.corp.enums.Situacao;
 import com.andrades.corp.repository.PessoaFisicaRepository;
+import com.andrades.corp.security.Autenticado;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import com.andrades.corp.dto.PessoaFisicaDTO.PessoaFisicaResponseDTO;
-import com.andrades.corp.dto.PessoaFisicaDTO.PessoaFisicaRequestDTO;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -14,30 +16,68 @@ import java.util.List;
 @Service
 public class PessoaFisicaService {
     private final PessoaFisicaRepository pessoaFisicaRepository;
+    private final UsuarioService usuarioService;
+    private final PasswordEncoder passwordEncoder;
+    private final ClienteService clienteService;
 
-    public PessoaFisicaService(PessoaFisicaRepository pessoaFisicaRepository) {
+    public PessoaFisicaService(PessoaFisicaRepository pessoaFisicaRepository, UsuarioService usuarioService, PasswordEncoder passwordEncoder, ClienteService clienteService) {
         this.pessoaFisicaRepository = pessoaFisicaRepository;
+        this.usuarioService = usuarioService;
+        this.passwordEncoder = passwordEncoder;
+        this.clienteService = clienteService;
     }
 
     @Transactional
-    public PessoaFisicaResponseDTO criar(PessoaFisicaRequestDTO dto) {
+    public PessoaFisicaResponseDTO criar(PessoaFisicaCadastroRequestDTO dto) {
         String cpf = normalizarCpf(dto.cpf());
 
-        if (pessoaFisicaRepository.existsByCpf(cpf))
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe uma pessoa física com este CPF.");
+        pessoaFisicaRepository.findByCpf(cpf).ifPresent(existente -> {
+            String mensagem = existente.estaAtivo()
+                    ? "Já existe uma pessoa física com este CPF."
+                    : "Já existe uma pessoa física com este CPF, mas o cadastro está inativo. Reative-o.";
+            throw new ResponseStatusException(HttpStatus.CONFLICT, mensagem);
+        });
 
         PessoaFisica pessoaFisica = new PessoaFisica();
         pessoaFisica.setNome(dto.nome());
         pessoaFisica.setTelefone(dto.telefone());
-        pessoaFisica.setEndereco(dto.endereco());
         pessoaFisica.setCpf(cpf);
+        pessoaFisica.setSenha(passwordEncoder.encode(dto.senha()));
         pessoaFisica.setDataNascimento(dto.dataNascimento());
 
         return toDTO(pessoaFisicaRepository.save(pessoaFisica));
     }
 
+
+    @Transactional(readOnly = true)
+    public List<PessoaFisicaResponseDTO> listarTodos() {
+        return pessoaFisicaRepository.findBySituacao(Situacao.ATIVO).stream().map(this::toDTO).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<PessoaFisicaResponseDTO> listarInativos() {
+        return pessoaFisicaRepository.findBySituacao(Situacao.INATIVO).stream().map(this::toDTO).toList();
+    }
+
     @Transactional
-    public PessoaFisicaResponseDTO atualizar(PessoaFisicaRequestDTO dto, Long id) {
+    public void inativar(Long id) {
+        PessoaFisica pessoaFisica = buscarPessoaFisica(id);
+        pessoaFisica.inativar();
+        pessoaFisicaRepository.save(pessoaFisica);
+    }
+
+    @Transactional
+    public void reativar(Long id) {
+        PessoaFisica pessoaFisica = buscarPessoaFisica(id);
+        pessoaFisica.reativar();
+        pessoaFisicaRepository.save(pessoaFisica);
+    }
+
+    @Transactional
+    public PessoaFisicaResponseDTO atualizar(PessoaFisicaRequestDTO dto, Long id, Autenticado autenticado) {
+        clienteService.exigirClienteAtivo(autenticado);
+        clienteService.exigirProprio(autenticado, id);
+
         PessoaFisica pessoaFisica = buscarPessoaFisica(id);
         String cpf = normalizarCpf(dto.cpf());
         if (pessoaFisicaRepository.existsByCpfAndIdNot(cpf, id))
@@ -47,20 +87,25 @@ public class PessoaFisicaService {
     }
 
     @Transactional(readOnly = true)
-    public PessoaFisicaResponseDTO buscarPorId(Long id) {
+    public PessoaFisicaResponseDTO buscarPorId(Long id, Autenticado autenticado) {
+        clienteService.exigirProprio(autenticado, id);
         return toDTO(buscarPessoaFisica(id));
     }
 
-    @Transactional(readOnly = true)
-    public List<PessoaFisicaResponseDTO> listarTodos() {
-        return pessoaFisicaRepository.findAll().stream().map(this::toDTO).toList();
+    @Transactional
+    public void anonimizar(Long id, Autenticado autenticado) {
+        usuarioService.exigirAdministrador(autenticado);
+
+        PessoaFisica pessoaFisica = buscarPessoaFisica(id);
+        pessoaFisica.anonimizar();
+        pessoaFisicaRepository.save(pessoaFisica);
     }
 
     private void atualizarDados(PessoaFisica pessoaFisica, PessoaFisicaRequestDTO dto, String cpf) {
+        if (!pessoaFisica.estaAtivo()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Só é possível alterar cadastros ativos");
         pessoaFisica.setCpf(cpf);
         pessoaFisica.setNome(dto.nome());
         pessoaFisica.setTelefone(dto.telefone());
-        pessoaFisica.setEndereco(dto.endereco());
         pessoaFisica.setDataNascimento(dto.dataNascimento());
     }
 
@@ -73,7 +118,6 @@ public class PessoaFisicaService {
                 pessoaFisica.getId(),
                 pessoaFisica.getNome(),
                 pessoaFisica.getTelefone(),
-                pessoaFisica.getEndereco(),
                 pessoaFisica.getCpf(),
                 pessoaFisica.getDataNascimento()
         );

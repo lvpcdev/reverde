@@ -4,8 +4,8 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class PdcLixoEletronicoApplication {
+public class ReverdeApplication {
     public static void main(String[] args) {
-        SpringApplication.run(PdcLixoEletronicoApplication.class);
+        SpringApplication.run(ReverdeApplication.class);
     }
 }
