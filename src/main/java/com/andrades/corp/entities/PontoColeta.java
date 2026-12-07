@@ -21,7 +21,6 @@ public class PontoColeta extends EntidadeComSituacao implements Comparable<Ponto
 
     }
 
-    //Getters
     public Long getId(){
         return id;
     }
@@ -32,7 +31,6 @@ public class PontoColeta extends EntidadeComSituacao implements Comparable<Ponto
         return endereco;
     }
 
-    //Setters
     public void setId(Long id){
         this.id = id;
     }

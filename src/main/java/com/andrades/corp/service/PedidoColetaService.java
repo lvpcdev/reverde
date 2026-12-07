@@ -154,7 +154,7 @@ public class PedidoColetaService {
         Map<Long, Integer> efeitoAntes = calcularEfeito(pedido);
         pedido.setUsuario(usuario);
         pedido.setStatus(Status.CONCLUIDO);
-        Map<Long, Integer> efeitoDepois = calcularEfeito(pedido); // agora conta os itens vinculados
+        Map<Long, Integer> efeitoDepois = calcularEfeito(pedido);
         aplicarDiferenca(efeitoAntes, efeitoDepois);
 
         return toDTO(pedidoColetaRepository.save(pedido));
